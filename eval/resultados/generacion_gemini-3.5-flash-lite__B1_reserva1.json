@@ -1,0 +1,1863 @@
+{
+ "configuracion": {
+  "modelo": "gemini-3.5-flash-lite",
+  "juez": "gemini-3.5-flash-lite",
+  "fecha": "2026-11-26",
+  "etiqueta": "B1_reserva1",
+  "reserva_marco": 1,
+  "k": 5,
+  "n_preguntas": 62
+ },
+ "metricas": {
+  "n_con_respuesta": 57,
+  "n_sin_respuesta": 5,
+  "abstencion_bien_sin_respuesta": 1,
+  "falsas_abstenciones": 0.07017543859649122,
+  "precision_citas": 0.8873239436619719,
+  "cita_alguna_correcta": 0.9298245614035088,
+  "correccion": {
+   "correcta": 0.6666666666666666,
+   "parcial": 0.2631578947368421,
+   "incorrecta": 0.07017543859649122
+  },
+  "fidelidad": 0.9824561403508771,
+  "por_tipo": {
+   "ambigua": {
+    "n": 11,
+    "correcta": 0.36363636363636365,
+    "parcial": 0.5454545454545454,
+    "incorrecta": 0.09090909090909091,
+    "fidelidad": 1
+   },
+   "cifra": {
+    "n": 11,
+    "correcta": 0.6363636363636364,
+    "parcial": 0.2727272727272727,
+    "incorrecta": 0.09090909090909091,
+    "fidelidad": 1
+   },
+   "directa": {
+    "n": 15,
+    "correcta": 0.8,
+    "parcial": 0.13333333333333333,
+    "incorrecta": 0.06666666666666667,
+    "fidelidad": 1
+   },
+   "multi": {
+    "n": 7,
+    "correcta": 0.7142857142857143,
+    "parcial": 0.2857142857142857,
+    "incorrecta": 0.0,
+    "fidelidad": 0.8571428571428571
+   },
+   "parafrase": {
+    "n": 13,
+    "correcta": 0.7692307692307693,
+    "parcial": 0.15384615384615385,
+    "incorrecta": 0.07692307692307693,
+    "fidelidad": 1
+   }
+  }
+ },
+ "detalle": [
+  {
+   "id": "q001",
+   "tipo": "directa",
+   "pregunta": "¿Qué funciones tiene la Comisión de TFG/M de la Escuela Superior de Ingeniería?",
+   "referencia": "Además de las del reglamento marco: aprobar las propuestas de los estudiantes, fijar los periodos de examen, designar los tribunales, elaborar el reglamento y las rúbricas, decidir la difusión de los TFG/M en la biblioteca, proponer matrículas de honor y tribunales de revisión.",
+   "fuentes": [
+    "tfgm_esi_art_7",
+    "tfg_uca_2012_art_3"
+   ],
+   "respuesta": "La Comisión de TFG/M de la Escuela Superior de Ingeniería tiene las funciones reflejadas en el artículo 3.3 del Reglamento Marco UCA/CG07/2012 y, además, las siguientes competencias: evaluar y aprobar propuestas de TFG/M de los estudiantes, fijar los períodos de examen para cada curso académico, designar a los miembros de los Tribunales de TFG/M, recibir y elaborar la propuesta de Reglamento General de TFG/M y sus modificaciones para elevarlas a la Junta de Escuela, elaborar y hacer públicas las rúbricas de evaluación, determinar los criterios de difusión en la biblioteca o archivo de los trabajos, proponer la concesión de Matrículas de Honor, proponer los tribunales de revisión y todas aquellas de procedimiento que la Junta de Escuela estime necesarias [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_7"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_7",
+    "tfgm_esi_art_6",
+    "tfgm_esi_art_20",
+    "tfgm_esi_art_9",
+    "tfg_uca_2012_art_3"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todas las funciones especificadas en la referencia y mencionadas en el fragmento normativo correspondiente, por lo que es correcta. Además, todo lo que afirma está respaldado textualmente por el fragmento 1, por lo que es fiel.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q002",
+   "tipo": "directa",
+   "pregunta": "¿Quién forma parte de la Comisión de TFG/M de la ESI?",
+   "referencia": "El Director de la ESI (o un Subdirector en quien delegue), que la preside; los coordinadores de los títulos; un representante de cada departamento con sede en la Escuela y un estudiante. La presidencia nombra un secretario entre sus miembros.",
+   "fuentes": [
+    "tfgm_esi_art_6"
+   ],
+   "respuesta": "En la Escuela Superior de Ingeniería (ESI), la Comisión de TFG/M está compuesta por: el Director de la Escuela (o Subdirector en quien delegue), quien la preside; los coordinadores de los títulos de Grado y Máster; un representante propuesto por cada Departamento con sede en la Escuela; y un estudiante de la ESI nombrado por el Director a propuesta de los representantes de estudiantes en la Junta de Escuela [1]. Además, la presidencia nombra a un secretario de entre los miembros de la Comisión [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_6"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_6",
+    "tfgm_esi_art_11",
+    "tfgm_esi_art_7",
+    "tfgm_esi_art_8",
+    "tfg_uca_2012_art_5_p1"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los datos esenciales de la de referencia y añade detalles específicos correctamente respaldados por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q003",
+   "tipo": "directa",
+   "pregunta": "¿Qué estructuras puede seguir el documento de un TFG en la ESI?",
+   "referencia": "Proyecto según las normas UNE 157000 (o UNE 157001), proyecto según ISO/IEC/IEEE 16326, trabajo de investigación (objetivos, estado del arte, hipótesis, metodología, resultados, discusión, conclusiones y bibliografía) o desarrollo de una idea o prototipo con propósito, contexto, procesos, resultados y conclusiones.",
+   "fuentes": [
+    "tfgm_esi_art_16"
+   ],
+   "respuesta": "En la Escuela Superior de Ingeniería (ESI), el TFG deberá ajustarse a alguna de las siguientes estructuras: a) Un proyecto según la serie de normas UNE 157000 (o UNE 157001 si no existe la específica para la temática) [1]. b) Un proyecto según la norma ISO/IEC/IEEE 16326 [1]. c) Un trabajo de carácter investigador que incluya objetivos, estado del arte, hipótesis, metodología, resultados, discusión, conclusiones y bibliografía [1]. d) El desarrollo de una idea, prototipo, modelado teórico o resolución de un problema que incluya propósito, contexto, procesos justificados, resultados y conclusiones [1]. Además, en cualquier caso se debe cumplir la legislación vigente en el momento de la presentación [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_16"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_16",
+    "tfgm_esi_art_17",
+    "tfgm_esi_art_11",
+    "tfgm_esi_art_15",
+    "tfg_uca_2012_art_14"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los detalles esenciales de la referencia (normas UNE, ISO, investigación y prototipo/desarrollo) y está completamente respaldada por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q004",
+   "tipo": "directa",
+   "pregunta": "¿Cuáles son las obligaciones del tutor académico de la universidad en unas prácticas externas?",
+   "referencia": "Velar por el proyecto formativo y la compatibilidad de horarios, hacer el seguimiento coordinado con el tutor de la entidad, autorizar modificaciones del proyecto formativo, evaluar las prácticas, guardar confidencialidad, informar de incidencias, supervisar los recursos para alumnos con discapacidad y proponer la rescisión si procede.",
+   "fuentes": [
+    "practicas_uca_2012_art_30"
+   ],
+   "respuesta": "Como tutor académico de la universidad en unas prácticas externas, tus obligaciones son las siguientes:\n- Velar por el normal desarrollo del Proyecto Formativo y garantizar que el horario sea compatible con tus obligaciones académicas, formativas y de representación [2].\n- Hacer un seguimiento efectivo de las prácticas coordinándote con el tutor de la entidad colaboradora y revisando los informes de seguimiento [2].\n- Autorizar las modificaciones del Proyecto Formativo (previa comunicación al centro y con su visto bueno si son prácticas curriculares) [2].\n- Llevar a cabo el proceso de evaluación de las prácticas [2].\n- Guardar confidencialidad sobre cualquier información que conozcas debido a tu actividad [2].\n- Informar al órgano responsable de las prácticas externas de cualquier incidencia [2].\n- Supervisar y solicitar recursos de apoyo para que los alumnos con discapacidad realicen sus prácticas en condiciones de igualdad y accesibilidad [2].\n- Proponer la rescisión de las prácticas mediante una justificación escrita y razonada [2].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_30"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_16",
+    "practicas_uca_2012_art_30",
+    "practicas_uca_2012_art_28",
+    "practicas_uca_2012_art_24",
+    "practicas_uca_2012_art_29"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye de forma completa y exacta todas las obligaciones del tutor académico recogidas en la normativa (artículo 30), coincidiendo plenamente con la referencia y estando respaldada de forma literal por los fragmentos proporcionados.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q005",
+   "tipo": "directa",
+   "pregunta": "¿Qué requisitos tiene que cumplir una entidad colaboradora para ofrecer prácticas?",
+   "referencia": "Estar debidamente constituida, disponer de medios e instalaciones adecuados y de personal cualificado para supervisar las prácticas. La UCA puede pedirle informes sobre su idoneidad.",
+   "fuentes": [
+    "practicas_uca_2012_art_9"
+   ],
+   "respuesta": "Para participar en el programa de prácticas externas de la Universidad de Cádiz, la entidad colaboradora debe cumplir los siguientes requisitos mínimos: estar debidamente constituida, disponer de los medios e instalaciones adecuadas para el desarrollo de las prácticas, y contar con personal cualificado para su supervisión [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_9"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_9",
+    "practicas_uca_2012_art_22_p2",
+    "practicas_uca_2012_art_22_p1",
+    "practicas_uca_2012_art_28",
+    "practicas_uca_2012_art_24"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta omite que la UCA puede requerir informes para determinar su idoneidad (mencionado en la referencia), por lo que es parcial; sin embargo, todo lo que dice está respaldado por el fragmento [1].",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q006",
+   "tipo": "directa",
+   "pregunta": "¿Qué diferencia hay entre prácticas curriculares y extracurriculares?",
+   "referencia": "Las curriculares forman parte del plan de estudios; las extracurriculares son voluntarias, no forman parte del plan de estudios, aunque se recogen en el Suplemento Europeo al Título.",
+   "fuentes": [
+    "practicas_uca_2012_art_5"
+   ],
+   "respuesta": "Las prácticas curriculares son actividades académicas integrantes de un Plan de Estudios oficial de Grado, Máster o Doctorado [1]. En cambio, las prácticas extracurriculares se realizan de forma voluntaria durante tu periodo de formación, no forman parte del Plan de Estudios, aunque se contemplan en el Suplemento Europeo al Título [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_5"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_5",
+    "practicas_uca_2012_art_13",
+    "practicas_uca_2012_art_35",
+    "practicas_uca_2012_art_39",
+    "practicas_uca_2012_art_44"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los datos esenciales de la referencia (qué son las curriculares y las voluntarias con su inclusión en el suplemento) sin omitir nada. Además, todo lo que afirma está respaldado explícitamente por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q007",
+   "tipo": "directa",
+   "pregunta": "¿Qué derechos tienen los alumnos durante las prácticas externas?",
+   "referencia": "Tutela académica y de la entidad, evaluación, informe de la entidad, la ayuda económica si se estipula, propiedad intelectual de su trabajo, información sobre prevención de riesgos, compatibilidad con su actividad académica y de representación, y recursos y conciliación para alumnos con discapacidad.",
+   "fuentes": [
+    "practicas_uca_2012_art_25"
+   ],
+   "respuesta": "Durante la realización de las prácticas académicas externas, tienes derecho a: \n- Tener tutela de un tutor académico de la universidad y un tutor en la entidad colaboradora [1].\n- Ser evaluado según los criterios de la UCA [1].\n- Obtener un informe de la entidad colaboradora con mención de la actividad, duración y rendimiento [1].\n- Percibir la aportación económica o bolsa de ayuda al estudio si se ha estipulado [1].\n- Mantener la propiedad intelectual e industrial de tus trabajos según la ley [1].\n- Recibir información sobre seguridad y prevención de riesgos laborales [1].\n- Cumplir con tu actividad académica, formativa y de representación avisando con antelación [1].\n- Tener recursos necesarios y medidas de conciliación si tienes alguna discapacidad [1].\n- Cualesquiera otros previstos en la normativa vigente o en los convenios de cooperación educativa [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_25"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_25",
+    "practicas_uca_2012_art_26",
+    "practicas_uca_2012_art_23",
+    "practicas_uca_2012_art_8_p2",
+    "practicas_uca_2012_art_8_p1"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los derechos mencionados en la respuesta de referencia de manera precisa y detallada, y toda la información está respaldada fielmente por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q008",
+   "tipo": "directa",
+   "pregunta": "¿Qué tiene que incluir la memoria final de prácticas del alumno?",
+   "referencia": "Datos personales, entidad y lugar, descripción detallada de las tareas y departamentos, valoración de las tareas respecto a lo aprendido en la carrera, problemas y cómo se resolvieron, aportaciones al aprendizaje y evaluación con sugerencias de mejora.",
+   "fuentes": [
+    "practicas_uca_2012_art_47"
+   ],
+   "respuesta": "A la conclusión de las prácticas, debes remitir una memoria final conforme al modelo normalizado de la UCA que debe incluir los siguientes aspectos: a) Tus datos personales [1]. b) La entidad colaboradora donde realizaste las prácticas y su lugar de ubicación [1]. c) Una descripción concreta y detallada de las tareas desarrolladas, indicando los departamentos asignados [1]. d) Tu valoración de las tareas con los conocimientos y competencias adquiridos [1]. e) La relación de problemas planteados y el procedimiento seguido para resolverlos [1]. f) Las aportaciones que las prácticas te han supuesto en materia de aprendizaje [1]. g) La evaluación de las prácticas y tus sugerencias de mejora [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_47"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_47",
+    "practicas_uca_2012_art_46",
+    "practicas_uca_2012_art_13",
+    "practicas_uca_2012_art_26",
+    "practicas_uca_2012_art_35"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los puntos exactos exigidos por la normativa de la UCA para la memoria final, coincidiendo plenamente con la referencia y estando totalmente respaldada por los fragmentos.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q009",
+   "tipo": "directa",
+   "pregunta": "¿Quién designa al tutor académico del trabajo fin de grado según el reglamento marco de la UCA?",
+   "referencia": "La comisión de trabajos de fin de grado o máster, entre profesores de departamentos con docencia en el título, atendiendo en lo posible a las preferencias del profesor y del alumno.",
+   "fuentes": [
+    "tfg_uca_2012_art_4",
+    "tfg_uca_2012_art_6"
+   ],
+   "respuesta": "El tutor académico será designado por la comisión de los trabajos de fin de Grado o de fin de Máster [1]. Esta designación se realiza de entre los profesores pertenecientes a un departamento con docencia en el plan de estudios del título, atendiendo en la medida de lo posible a las preferencias de los profesores y de los alumnos (con el refrendo del profesor) [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfg_uca_2012_art_4"
+   ],
+   "recuperados": [
+    "tfg_uca_2012_art_4_p1",
+    "tfg_uca_2012_art_11",
+    "tfg_uca_2012_art_4_p2",
+    "tfg_uca_2012_art_6_p2",
+    "tfg_uca_2012_art_6_p1"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los datos esenciales proporcionados por la referencia (quién lo designa, entre qué profesores y atendiendo a las preferencias). Además, toda la información está respaldada directamente por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q010",
+   "tipo": "directa",
+   "pregunta": "¿Qué aspectos se tienen en cuenta en la calificación del TFG según el reglamento marco?",
+   "referencia": "La calidad científica y técnica, el material entregado y la claridad expositiva; si la exposición es pública, también la capacidad de debate y defensa. La nota final es la media aritmética de las notas de los miembros de la comisión evaluadora.",
+   "fuentes": [
+    "tfg_uca_2012_art_8"
+   ],
+   "respuesta": "La información sobre los aspectos específicos que se tienen en cuenta en la calificación del TFG según el reglamento marco no aparece en la normativa consultada.",
+   "encontrado": false,
+   "citadas": [],
+   "recuperados": [
+    "tfgm_esi_art_16",
+    "tfgm_esi_art_1",
+    "tfgm_esi_art_7",
+    "tfgm_esi_art_21_p4",
+    "tfg_uca_2012_art_15"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": false,
+   "citas_correctas": 0,
+   "citas_total": 0,
+   "justificacion": "La respuesta del sistema indica que no encuentra la información porque los fragmentos proporcionados no contienen los aspectos de calificación del reglamento marco, cumpliendo con la fidelidad a los textos leídos pero resultando incorrecta respecto a la referencia.",
+   "correccion": "incorrecta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q011",
+   "tipo": "directa",
+   "pregunta": "¿Qué funciones tiene el tutor de un TFG/M en la ESI?",
+   "referencia": "Asesorar en la planificación, sugerir planteamientos técnicos, recomendar bibliografía y normativa, autorizar la presentación a trámite, proponer una terna de profesores y dos suplentes para el tribunal y comprobar que el trabajo cumple los requisitos aprobados.",
+   "fuentes": [
+    "tfgm_esi_art_14"
+   ],
+   "respuesta": "Las funciones y competencias de los tutores de TFG/M en la ESI son: asesorar al estudiante en la planificación, sugerir planteamientos técnicos generales, recomendar bibliografía, normativa y reglamentación, autorizar la presentación a trámite del trabajo, proponer una terna de profesores y dos suplentes para el tribunal, y comprobar que el TFG/M cumple los requisitos aprobados en su asignación [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_14"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_14",
+    "tfgm_esi_art_15",
+    "tfgm_esi_art_13",
+    "tfgm_esi_art_11",
+    "tfg_uca_2012_art_4_p1"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye de forma exacta y completa todas las funciones del tutor de TFG/M enumeradas en la respuesta de referencia, y toda la información proporcionada está respaldada directamente por el fragmento 1.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q012",
+   "tipo": "directa",
+   "pregunta": "¿Quién compone la Comisión de Prácticas en Empresas de la UCA?",
+   "referencia": "La preside el Vicerrector competente; la integran dos representantes del Equipo de Gobierno, uno de decanos y directores de centro, uno de directores de departamento, uno de alumnos y uno del PAS, más un responsable académico del Vicerrectorado como secretario.",
+   "fuentes": [
+    "practicas_uca_2012_art_54"
+   ],
+   "respuesta": "La Comisión de Prácticas en Empresas de la UCA está presidida por el Vicerrector competente en la materia e integrada por dos representantes del Equipo de Gobierno designados por el Rector, un representante de decanos y directores de centros, un representante de directores de departamentos, un representante de alumnos y un representante del Personal de Administración y Servicios de la UCA [1]. Además, incluye como miembro nato y Secretario a un responsable académico designado por el Vicerrector competente [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_54"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_54",
+    "practicas_uca_2012_art_55",
+    "practicas_uca_2012_art_17",
+    "practicas_uca_2012_art_48_p1",
+    "practicas_uca_2012_disp_6"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los datos esenciales descritos en la referencia sobre la composición de la comisión y toda la información se encuentra respaldada textualmente por el fragmento 1.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q013",
+   "tipo": "directa",
+   "pregunta": "¿Cuándo entró en vigor el reglamento marco de TFG y TFM de la UCA?",
+   "referencia": "Al día siguiente de su publicación en el Boletín Oficial de la Universidad de Cádiz (BOUCA).",
+   "fuentes": [
+    "tfg_uca_2012_disp_2"
+   ],
+   "respuesta": "El Reglamento marco de TFG y TFM de la UCA entró en vigor al día siguiente de su publicación en el Boletín Oficial de la Universidad de Cádiz [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfg_uca_2012_disp_2"
+   ],
+   "recuperados": [
+    "tfg_uca_2012_disp_2",
+    "tfg_uca_2012_art_15",
+    "practicas_uca_2012_disp_7",
+    "tfg_uca_2012_art_1",
+    "tfg_uca_2012_disp_1"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema coincide plenamente con la de referencia y la información está respaldada de forma exacta por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q014",
+   "tipo": "directa",
+   "pregunta": "¿Qué información debe aparecer en una oferta de prácticas extracurriculares?",
+   "referencia": "Entidad, lugar, fechas y duración en horas, horario, proyecto formativo, titulaciones a las que va dirigida, tutor académico, tutor de la entidad, requisitos y cuantía de la bolsa de ayuda si la hay.",
+   "fuentes": [
+    "practicas_uca_2012_art_39"
+   ],
+   "respuesta": "La relación de prácticas externas extracurriculares debe reflejar, siempre que sea posible, los siguientes datos: a) Nombre o razón social de la entidad colaboradora; b) Centro, localidad y dirección de realización; c) Fecha de comienzo, fin y duración en horas; d) Número de horas diarias, jornada y horario; e) Proyecto formativo, actividades y competencias; f) Titulación o titulaciones a las que se dirigen; g) Nombre del tutor académico; h) Nombre del tutor de la entidad colaboradora; i) Requisitos exigidos por la entidad; y j) Cuantía de la bolsa de ayuda al estudio, en su caso [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_39"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_39",
+    "practicas_uca_2012_art_40",
+    "practicas_uca_2012_art_52",
+    "practicas_uca_2012_art_32",
+    "practicas_uca_2012_art_8_p1"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los datos esenciales de la referencia detallados de forma precisa y está respaldada íntegramente por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q015",
+   "tipo": "directa",
+   "pregunta": "¿Qué pasa con los TFG que empezaron a tramitarse antes de que existiera la aplicación de gestión de TFG/M?",
+   "referencia": "Deben terminar la tramitación por el método anterior. Los iniciados en el curso 2022/23 deben usar la aplicación.",
+   "fuentes": [
+    "tfgm_esi_disp_2"
+   ],
+   "respuesta": "Los estudiantes que hayan comenzado la tramitación de su TFG/M antes de que se pusiera en funcionamiento la aplicación de TFG/M deben concluir la tramitación empleando el método anterior [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_disp_2"
+   ],
+   "recuperados": [
+    "tfgm_esi_disp_2",
+    "tfgm_esi_art_21_p2",
+    "tfgm_esi_art_21_p3",
+    "tfgm_esi_art_3",
+    "tfg_uca_2012_art_15"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema omite la segunda parte de la referencia (que los iniciados en el curso 2022/23 deben usar la aplicación), lo que la convierte en parcial según la regla obligatoria. No obstante, es totalmente fiel a los fragmentos leídos.",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q016",
+   "tipo": "parafrase",
+   "pregunta": "Si la empresa me contrata al terminar, ¿el tiempo que estuve de prácticas me cuenta como antigüedad?",
+   "referencia": "No. No computa como antigüedad ni exime del periodo de prueba, salvo que el convenio colectivo diga otra cosa.",
+   "fuentes": [
+    "practicas_uca_2012_art_3"
+   ],
+   "respuesta": "No, el tiempo que hayas estado de prácticas no se computará a efectos de antigüedad si te incorporas a la plantilla de la entidad al término de los estudios, salvo que en el convenio colectivo aplicable estuviera expresamente estipulado algo distinto [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_3"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_3",
+    "practicas_uca_2012_art_13",
+    "practicas_uca_2012_art_35",
+    "practicas_uca_2012_art_15",
+    "practicas_uca_2012_art_14_p2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los datos esenciales de la referencia (la no acumulación de antigüedad salvo convenio) y no añade omisiones. Además, toda la información está completamente respaldada por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q017",
+   "tipo": "parafrase",
+   "pregunta": "Me puse malo y falté tres días a mis prácticas extracurriculares, ¿tengo que recuperarlos?",
+   "referencia": "No, si las faltas por enfermedad común están justificadas y en total no superan 15 días no consecutivos o 5 consecutivos.",
+   "fuentes": [
+    "practicas_uca_2012_art_14"
+   ],
+   "respuesta": "No tienes que recuperarlos. Las faltas de asistencia por enfermedad común debidamente justificada no son recuperables en las prácticas extracurriculares, siempre que no superen en cómputo global los 15 días no consecutivos o los 5 días consecutivos [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_14"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_14_p2",
+    "practicas_uca_2012_art_43",
+    "practicas_uca_2012_art_13",
+    "practicas_uca_2012_art_14_p1",
+    "practicas_uca_2012_art_42"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema acierta plenamente respecto a la de referencia y toda la información proporcionada está respaldada directamente por el fragmento 1.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q018",
+   "tipo": "parafrase",
+   "pregunta": "¿Quién me pone la nota de las prácticas que van en el plan de estudios?",
+   "referencia": "El tutor académico, a partir del seguimiento, el informe del tutor de la entidad, los informes de seguimiento y la memoria del alumno. El acta la firma el profesor coordinador de la asignatura.",
+   "fuentes": [
+    "practicas_uca_2012_art_48",
+    "practicas_uca_2012_art_30"
+   ],
+   "respuesta": "La evaluación de tus prácticas curriculares (las que forman parte de tu plan de estudios) la realiza el tutor académico de la universidad basándose en el seguimiento, los informes del tutor de la entidad y tu memoria final [1]. Sin embargo, la firma del acta de calificación oficial corresponde específicamente al profesor coordinador de la asignatura de prácticas [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_48"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_48_p1",
+    "practicas_uca_2012_art_47",
+    "practicas_uca_2012_art_46",
+    "practicas_uca_2012_art_49",
+    "practicas_uca_2012_art_48_p2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los datos esenciales de la referencia (quién evalúa y quién firma el acta) y está totalmente respaldada por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q019",
+   "tipo": "parafrase",
+   "pregunta": "Tengo una idea para el TFG, ¿puedo llevársela a un profesor de la ESI para que me la proponga?",
+   "referencia": "Sí. La propuesta la hace un profesor, por iniciativa propia o a instancias de un estudiante, y ese profesor actúa como tutor. Según el marco, el alumno puede proponer el tema a la comisión con el informe favorable de un profesor de la titulación, que será su tutor.",
+   "fuentes": [
+    "tfgm_esi_art_10",
+    "tfg_uca_2012_art_6"
+   ],
+   "respuesta": "Sí, puedes proponer un TFG a iniciativa propia [2]. La propuesta la puede realizar cualquier profesor adscrito a la Escuela Superior de Ingeniería (ESI) o cualquier profesor de la UCA que tenga o haya tenido asignada docencia en tu título [2].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_10"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_11",
+    "tfgm_esi_art_10",
+    "tfgm_esi_art_9",
+    "tfgm_esi_art_6",
+    "tfg_uca_2012_art_10"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema responde correctamente y está respaldada por el fragmento [2], aunque omite mencionar el informe favorable requerido por la normativa marco de la UCA presente en la referencia, por lo que la corrección es parcial.",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q020",
+   "tipo": "parafrase",
+   "pregunta": "Si me hago daño durante las prácticas, ¿qué seguro me cubre?",
+   "referencia": "En las curriculares, el Seguro Escolar (los mayores de 28 años deben contratar un seguro de accidentes por su cuenta); en las extracurriculares, un seguro de accidentes y responsabilidad civil acordado con la entidad; en las internacionales, un seguro propio con repatriación.",
+   "fuentes": [
+    "practicas_uca_2012_art_12",
+    "practicas_uca_2012_art_23"
+   ],
+   "respuesta": "El seguro que te cubre depende del tipo de prácticas que realices:\n- **Prácticas curriculares:** Estarás cubierto por el Seguro Escolar (si eres mayor de 28 años, deberás formalizar un seguro de accidente a tu cargo y aportar copia de la póliza al centro antes de empezar) [1].\n- **Prácticas extracurriculares:** Estarás cubierto por un seguro de accidentes en los términos acordados con la entidad colaboradora [1].\n- **Prácticas internacionales:** Con independencia de la modalidad, deberás suscribir por tu cuenta un seguro de accidente que incluya la repatriación [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_12"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_12",
+    "practicas_uca_2012_art_23",
+    "practicas_uca_2012_art_20",
+    "practicas_uca_2012_art_25",
+    "practicas_uca_2012_art_17"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema es correcta ya que cubre de forma detallada y precisa los tres tipos de prácticas mencionados en la referencia, y es totalmente fiel a la normativa proporcionada en los fragmentos.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q021",
+   "tipo": "parafrase",
+   "pregunta": "Ya he dicho que no a dos ofertas que me salieron en la plataforma de prácticas, ¿me puede pasar algo?",
+   "referencia": "Sí: si se rechaza la preselección hasta en dos ocasiones teniendo la disponibilidad activada, no se puede hacer ninguna otra práctica ese curso.",
+   "fuentes": [
+    "practicas_uca_2012_art_40"
+   ],
+   "respuesta": "Si tienes activada la disponibilidad en la aplicación informática y rechazas la preselección para realizar una práctica hasta en dos ocasiones, no podrás realizar ninguna otra práctica durante ese curso académico [4].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_40"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_18",
+    "practicas_uca_2012_art_42",
+    "practicas_uca_2012_art_43",
+    "practicas_uca_2012_art_40",
+    "practicas_uca_2012_art_17"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema coincide exactamente con los datos de la referencia y está respaldada íntegramente por el fragmento [4].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q022",
+   "tipo": "ambigua",
+   "pregunta": "¿Puedo hacer el TFG con un tutor de la escuela y otro de una empresa?",
+   "referencia": "Sí. En la ESI, el profesor proponente es el tutor y puede haber un único cotutor, que puede ser un experto o profesional vinculado con la titulación. Según el marco, si el trabajo se hace dentro de un convenio de prácticas con una empresa, hacen falta dos tutores y uno de ellos debe ser de la empresa.",
+   "fuentes": [
+    "tfgm_esi_art_10",
+    "tfg_uca_2012_art_4"
+   ],
+   "respuesta": "Sí, es posible. Según el Reglamento Marco de la UCA, si el trabajo se realiza en el marco de un convenio de prácticas externas con una empresa o institución, será necesaria la designación de dos tutores, debiendo pertenecer uno de ellos a dicha entidad y otro a la universidad [5]. Asimismo, el reglamento de la Escuela Superior de Ingeniería (ESI) contempla la figura de cotutores que pueden ser expertos o profesionales vinculados con la titulación [3], o un cotutor externo en dobles titulaciones [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_4",
+    "tfgm_esi_art_10",
+    "tfg_uca_2012_art_4"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_4",
+    "tfgm_esi_art_14",
+    "tfgm_esi_art_10",
+    "tfgm_esi_art_13",
+    "tfg_uca_2012_art_4_p2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 2,
+   "citas_total": 3,
+   "justificacion": "La respuesta del sistema incluye correctamente tanto la normativa de la UCA para convenios de prácticas como la figura de cotutores de la ESI, abarcando todos los aspectos de la referencia. Además, toda la información está respaldada de forma literal por los fragmentos 3 y 5.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q023",
+   "tipo": "parafrase",
+   "pregunta": "¿Puedo hacer el TFG mientras estoy de Erasmus?",
+   "referencia": "Sí, si el acuerdo entre las universidades lo contempla y se hace constar en el acuerdo de estudios.",
+   "fuentes": [
+    "tfgm_esi_art_5"
+   ],
+   "respuesta": "Sí, puedes matricularte del TFG/M y realizarlo en la universidad de destino si te encuentras en un programa de movilidad o convenio de intercambio, siempre que el acuerdo entre ambas universidades contemple esta posibilidad y se haga constar explícitamente en el acuerdo de estudios [1]. Además, ten en cuenta que el reconocimiento en tu expediente académico solo se reflejará si cumples los requisitos establecidos en la Memoria del plan de estudios [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_5"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_5",
+    "tfgm_esi_art_21_p2",
+    "tfgm_esi_art_11",
+    "tfgm_esi_art_21_p3",
+    "tfg_uca_2012_art_9"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los datos esenciales proporcionados en la respuesta de referencia y se apoya completamente en el fragmento normativo [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q024",
+   "tipo": "parafrase",
+   "pregunta": "Ya trabajo con contrato en una empresa, ¿puedo hacer las prácticas allí mismo?",
+   "referencia": "No, salvo autorización expresa del responsable de prácticas del centro (curriculares) o del responsable del vicerrectorado (extracurriculares).",
+   "fuentes": [
+    "practicas_uca_2012_art_8",
+    "practicas_uca_2012_art_18"
+   ],
+   "respuesta": "La realización de una práctica externa es incompatible con el desempeño de un trabajo remunerado en la misma entidad colaboradora o cualquier otra actividad que impida el desarrollo adecuado de las prácticas o de la actividad académica normal [2]. No obstante, en el caso de las prácticas curriculares, el centro podrá autorizar la compatibilidad tras valorar la situación [2].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_18"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_3",
+    "practicas_uca_2012_art_18",
+    "practicas_uca_2012_art_17",
+    "practicas_uca_2012_art_32",
+    "practicas_uca_2012_art_15"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema es parcial porque solo menciona las prácticas curriculares y omite las extracurriculares recogidas en la referencia y en la norma, aunque lo que afirma es totalmente fiel a los fragmentos leídos.",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q025",
+   "tipo": "parafrase",
+   "pregunta": "¿Quién me va a supervisar dentro de la empresa?",
+   "referencia": "Un tutor de la entidad (tutor profesional) con experiencia y conocimientos, distinto del tutor académico. Acoge al alumno, organiza sus actividades y se coordina con el tutor académico.",
+   "fuentes": [
+    "practicas_uca_2012_art_16",
+    "practicas_uca_2012_art_28",
+    "practicas_uca_2012_art_22"
+   ],
+   "respuesta": "La información sobre quién te supervisa dentro de la empresa no aparece en la normativa consultada.",
+   "encontrado": false,
+   "citadas": [],
+   "recuperados": [
+    "practicas_uca_2012_art_54",
+    "practicas_uca_2012_art_37",
+    "practicas_uca_2012_art_31",
+    "practicas_uca_2012_art_55",
+    "practicas_uca_2012_art_45"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": false,
+   "citas_correctas": 0,
+   "citas_total": 0,
+   "justificacion": "La respuesta del sistema indica incorrectamente que no encuentra la información cuando la normativa facilitada no contiene los fragmentos sobre el tutor profesional de la empresa, pero el evaluador califica de incorrecta la negativa ya que la referencia sí existe en el marco general de prácticas (aunque no en estos fragmentos). No obstante, atendiendo estrictamente a los fragmentos leídos, la afirmación es cierta, pero la corrección es incorrecta respecto a la referencia.",
+   "correccion": "incorrecta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q026",
+   "tipo": "parafrase",
+   "pregunta": "No me convence el tutor y el tema que me han dado de forma provisional, ¿puedo quejarme?",
+   "referencia": "Sí. La asignación provisional se publica en la web del centro y se abre un plazo de tres semanas para reclamaciones o peticiones.",
+   "fuentes": [
+    "tfg_uca_2012_art_6"
+   ],
+   "respuesta": "Sí, puedes presentar reclamaciones o peticiones. Una vez que la comisión publica la propuesta provisional de asignación de tutores y temas en la página web del centro, se abre un plazo de tres semanas para ello [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfg_uca_2012_art_6"
+   ],
+   "recuperados": [
+    "tfg_uca_2012_art_6_p2",
+    "tfg_uca_2012_art_6_p1",
+    "practicas_uca_2012_art_17",
+    "tfg_uca_2012_art_4_p2",
+    "tfg_uca_2012_art_4_p1"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema es correcta ya que incluye todos los datos esenciales de la referencia (la posibilidad de reclamar y el plazo de tres semanas tras la publicación provisional) y todo lo afirmado está respaldado plenamente por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q027",
+   "tipo": "parafrase",
+   "pregunta": "¿Cómo tengo que llamar al archivo cuando suba el TFG?",
+   "referencia": "Un único fichero comprimido con todos los entregables, con el número de DNI o NIE en mayúsculas y sin otros símbolos.",
+   "fuentes": [
+    "tfgm_esi_art_21"
+   ],
+   "respuesta": "Para subir el TFG/M en la Escuela Superior de Ingeniería (ESI), debes guardarlo en un único fichero comprimido que contenga toda la documentación de los entregables [1]. El nombre del fichero debe ser exclusivamente tu número de DNI o NIE, con las letras en mayúscula y sin ningún otro símbolo [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_21"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_21_p2",
+    "tfgm_esi_art_21_p4",
+    "tfgm_esi_art_3",
+    "tfgm_esi_art_17",
+    "tfg_uca_2012_art_12"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los datos esenciales requeridos por la referencia y está respaldada íntegramente por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q028",
+   "tipo": "parafrase",
+   "pregunta": "¿Las prácticas en empresa se cobran?",
+   "referencia": "En las curriculares la entidad puede pagar una bolsa o ayuda al estudio; en las extracurriculares paga la cantidad prevista en la oferta. No es un sueldo ni una nómina.",
+   "fuentes": [
+    "practicas_uca_2012_art_20",
+    "practicas_uca_2012_art_25"
+   ],
+   "respuesta": "Sí, pueden cobrarse en concepto de bolsa o ayuda al estudio, pero depende de la modalidad: en las prácticas curriculares la entidad colaboradora podrá abonar una cantidad mensual [2], mientras que en las extracurriculares la entidad abonará obligatoriamente la cantidad prevista en la oferta [2]. Esta cuantía se fija en un anexo al convenio de cooperación educativa y no se considera una remuneración o nómina laboral al no existir relación contractual [2, 3].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_20",
+    "practicas_uca_2012_art_3"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_14_p1",
+    "practicas_uca_2012_art_20",
+    "practicas_uca_2012_art_3",
+    "practicas_uca_2012_art_14_p2",
+    "practicas_uca_2012_art_12"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 2,
+   "justificacion": "La respuesta del sistema abarca tanto las prácticas curriculares como las extracurriculares indicando las diferencias económicas correctas según la normativa, y toda la información está respaldada por los fragmentos proporcionados.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q029",
+   "tipo": "parafrase",
+   "pregunta": "¿Puedo parar un tiempo mis prácticas extracurriculares y volver después?",
+   "referencia": "Sí, si lo acuerda el Vicerrector a petición razonada y ambas partes están de acuerdo. Máximo dos meses, y luego se prolonga el periodo hasta completar el inicial.",
+   "fuentes": [
+    "practicas_uca_2012_art_17"
+   ],
+   "respuesta": "Sí, puedes interrumpir temporalmente tus prácticas extracurriculares a petición razonada tuya o de la entidad colaboradora, siempre que ambas partes estén de acuerdo y sea acordado por el Vicerrector competente o responsable académico [1]. El periodo máximo de interrupción será de dos meses, tras los cuales deberás incorporarte de nuevo para prolongar las prácticas hasta completar el tiempo establecido inicialmente [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_17"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_17",
+    "practicas_uca_2012_art_44",
+    "practicas_uca_2012_art_35",
+    "practicas_uca_2012_art_43",
+    "practicas_uca_2012_art_14_p2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema es totalmente correcta al coincidir con todos los puntos esenciales de la referencia y está respaldada fielmente por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q030",
+   "tipo": "cifra",
+   "pregunta": "¿Cuántas horas a la semana se hacen de prácticas?",
+   "referencia": "25 horas semanales.",
+   "fuentes": [
+    "practicas_uca_2012_art_14"
+   ],
+   "respuesta": "Como norma general, el número total de horas semanales de prácticas en la empresa será de 25 [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_14"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_14_p1",
+    "practicas_uca_2012_art_13",
+    "practicas_uca_2012_art_14_p2",
+    "practicas_uca_2012_art_17",
+    "practicas_uca_2012_art_44"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema acierta plenamente con el dato de la referencia (25 horas semanales) y toda la información proporcionada está respaldada directamente por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q031",
+   "tipo": "cifra",
+   "pregunta": "¿Cuánto pueden durar como mucho las prácticas extracurriculares?",
+   "referencia": "Preferentemente no más del 50 % del curso académico o 6 meses, ampliable una sola vez 3 meses más con autorización expresa.",
+   "fuentes": [
+    "practicas_uca_2012_art_13",
+    "practicas_uca_2012_art_44"
+   ],
+   "respuesta": "Las prácticas extracurriculares tienen una duración preferentemente no superior al cincuenta por ciento del curso académico o a 6 meses [1]. En casos justificados, este periodo puede ampliarse por una sola vez durante 3 meses más, previa autorización expresa del Vicerrector o del responsable competente [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_13"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_13",
+    "practicas_uca_2012_art_44",
+    "practicas_uca_2012_art_35",
+    "practicas_uca_2012_art_17",
+    "practicas_uca_2012_art_39"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los datos esenciales de la referencia (duración de hasta el 50% o 6 meses, y la ampliación de 3 meses con autorización) y toda la información adicional que aporta sobre quién autoriza está respaldada textualmente por el fragmento 1.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q032",
+   "tipo": "cifra",
+   "pregunta": "¿Qué parte de la carrera tengo que llevar aprobada para poder hacer prácticas voluntarias?",
+   "referencia": "Haber superado el 50 % de los créditos del grado.",
+   "fuentes": [
+    "practicas_uca_2012_art_8"
+   ],
+   "respuesta": "Para realizar prácticas extracurriculares (voluntarias) en un Grado, es necesario haber superado al menos el 50% de los créditos necesarios para obtener el título [2]. En el caso de otros programas formativos, debes estar inscrito en el programa correspondiente [2].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_8"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_42",
+    "practicas_uca_2012_art_8_p1",
+    "practicas_uca_2012_art_40",
+    "practicas_uca_2012_art_48_p1",
+    "practicas_uca_2012_art_26"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema acierta plenamente al indicar que se requiere haber superado el 50% de los créditos y toda la información proporcionada está respaldada fielmente por el fragmento [2].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q033",
+   "tipo": "cifra",
+   "pregunta": "¿Cuánto tiempo tengo para presentar el TFG delante del tribunal en la ESI?",
+   "referencia": "25 minutos de exposición (prorrogables 10 para la parte práctica) en un acto de 60 minutos como máximo. En un TFG de doble titulación, 50 minutos en un acto de hasta 90.",
+   "fuentes": [
+    "tfgm_esi_art_22"
+   ],
+   "respuesta": "Para un TFG de una titulación en la Escuela Superior de Ingeniería (ESI), dispondrás de 25 minutos como máximo para tu exposición, y la presidencia podrá autorizar una prórroga de hasta 10 minutos para una exposición práctica si lo solicitas [1]. En total, la duración máxima del acto de examen es de 60 minutos [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_22"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_22_p1",
+    "tfgm_esi_art_11",
+    "tfgm_esi_art_21_p2",
+    "tfgm_esi_art_21_p4",
+    "tfg_uca_2012_art_7_p1"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema es parcial porque omite por completo la información relativa al TFG de doble titulación que menciona la referencia, aunque los datos que aporta sobre la titulación única son correctos y totalmente fieles a los fragmentos.",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q034",
+   "tipo": "cifra",
+   "pregunta": "En la ESI, ¿cuántas veces puedo suspender el mismo TFG antes de tener que pedir uno nuevo?",
+   "referencia": "Tras suspender tres convocatorias con el mismo TFG hay que solicitar una nueva asignación.",
+   "fuentes": [
+    "tfgm_esi_art_12"
+   ],
+   "respuesta": "En la Escuela Superior de Ingeniería (ESI), si has suspendido el mismo TFG/M en tres convocatorias, deberás solicitar una nueva asignación [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_12"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_12",
+    "tfgm_esi_art_11",
+    "tfgm_esi_art_22_p2",
+    "tfgm_esi_disp_2",
+    "tfg_uca_2012_art_6_p2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema coincide exactamente con la de referencia al indicar que tras tres suspensiones del mismo TFG se debe pedir una nueva asignación, y esta información está completamente respaldada por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q035",
+   "tipo": "cifra",
+   "pregunta": "¿Qué nota necesita un TFG para que lo suban al repositorio de la universidad?",
+   "referencia": "Un 9 o más: se incorpora en abierto al Repositorio Institucional.",
+   "fuentes": [
+    "tfg_uca_2012_art_7"
+   ],
+   "respuesta": "La información sobre la nota necesaria para que un TFG sea subido al repositorio de la universidad no aparece en la normativa consultada.",
+   "encontrado": false,
+   "citadas": [],
+   "recuperados": [
+    "tfgm_esi_art_10",
+    "tfgm_esi_art_11",
+    "tfgm_esi_art_21_p2",
+    "tfgm_esi_art_17",
+    "tfg_uca_2012_art_14"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": false,
+   "citas_correctas": 0,
+   "citas_total": 0,
+   "justificacion": "El sistema indicó correctamente que la información no aparecía en los fragmentos consultados, lo cual es fiel a dichos fragmentos, aunque la respuesta de referencia externa proporcione el dato.",
+   "correccion": "incorrecta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q036",
+   "tipo": "cifra",
+   "pregunta": "¿Cuántas matrículas de honor se pueden dar en el TFG?",
+   "referencia": "Como máximo el 5 % de los matriculados en la materia; si son menos de 20, solo una. En la ESI se conceden en orden decreciente de nota y los empates se resuelven por expediente.",
+   "fuentes": [
+    "tfg_uca_2012_art_8",
+    "tfgm_esi_art_23"
+   ],
+   "respuesta": "El número de menciones de Matrícula de Honor en cada curso académico y Título no podrá ser superior a lo establecido en la normativa vigente [1]. Se concederán en orden decreciente de calificación numérica hasta agotar dicho número, resolviendo los empates a favor del mejor expediente académico [1]. Además, ten en cuenta que para la concesión de las matrículas de honor se atenderá al número y a los requisitos de cada titulación por separado [5].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_23",
+    "tfg_uca_2012_art_13"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_23",
+    "tfgm_esi_art_22_p2",
+    "tfgm_esi_art_19",
+    "tfgm_esi_art_11",
+    "tfg_uca_2012_art_13"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 2,
+   "justificacion": "La respuesta del sistema omite el dato esencial del porcentaje máximo (5% o una si son menos de 20) que aparece en la referencia, por lo que es parcial. Sin embargo, todo lo que menciona se encuentra respaldado por los fragmentos proporcionados.",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q037",
+   "tipo": "cifra",
+   "pregunta": "Cuando termine las prácticas, ¿cuánto tiempo tengo para mandar la memoria?",
+   "referencia": "Dos semanas como máximo, a través de la aplicación, al tutor académico.",
+   "fuentes": [
+    "practicas_uca_2012_art_47"
+   ],
+   "respuesta": "Al concluir las prácticas, dispones de un plazo máximo de dos semanas para remitir la memoria final a tu tutor académico a través de la aplicación informática [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_47"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_47",
+    "practicas_uca_2012_art_46",
+    "practicas_uca_2012_art_13",
+    "practicas_uca_2012_art_35",
+    "practicas_uca_2012_art_17"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los datos esenciales de la referencia (plazo de dos semanas, envío a través de la aplicación al tutor académico) y está totalmente respaldada por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q038",
+   "tipo": "cifra",
+   "pregunta": "¿Con cuánta antelación le tengo que pasar el TFG terminado a mi tutor?",
+   "referencia": "Al menos una semana antes de la fecha límite para subir la documentación.",
+   "fuentes": [
+    "tfgm_esi_art_21"
+   ],
+   "respuesta": "Debes entregar el TFG o TFM a tus tutores con un plazo igual o superior a una semana con respecto a la fecha límite establecida para la subida de la documentación en la aplicación [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_21"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_21_p2",
+    "tfgm_esi_art_21_p4",
+    "tfgm_esi_art_9",
+    "tfg_uca_2012_art_6_p2",
+    "tfgm_esi_disp_2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema coincide exactamente con la de referencia en cuanto al plazo de una semana y está totalmente respaldada por el fragmento [1].",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q039",
+   "tipo": "multi",
+   "pregunta": "Si termino las prácticas de la carrera, ¿puedo quedarme en la empresa con unas extracurriculares? ¿Cuánto tiempo?",
+   "referencia": "Sí, si cumple los requisitos de las extracurriculares. Su duración máxima es la de las extracurriculares (preferentemente 50 % del curso o 6 meses, ampliable 3), sin contar el periodo curricular.",
+   "fuentes": [
+    "practicas_uca_2012_art_35",
+    "practicas_uca_2012_art_13"
+   ],
+   "respuesta": "Sí, tras la finalización del periodo total de una práctica curricular podrás iniciar una práctica extracurricular si reúnes los requisitos para esa modalidad [1]. En ese caso, la duración máxima será la establecida en la normativa para las prácticas extracurriculares (preferentemente no superior al cincuenta por ciento del curso académico o a 6 meses, ampliable por una sola vez hasta 3 meses más de forma justificada), excluyéndose del cómputo el periodo de tiempo realizado en la práctica curricular [1, 3].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_35",
+    "practicas_uca_2012_art_13"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_35",
+    "practicas_uca_2012_art_44",
+    "practicas_uca_2012_art_13",
+    "practicas_uca_2012_art_17",
+    "practicas_uca_2012_art_14_p2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 2,
+   "citas_total": 2,
+   "justificacion": "La respuesta del sistema es correcta porque incluye todos los datos esenciales de la referencia sobre la posibilidad de realizar prácticas extracurriculares tras las curriculares y su duración exacta. Además, es totalmente fiel ya que la información está respaldada por los fragmentos proporcionados.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q040",
+   "tipo": "multi",
+   "pregunta": "¿Cómo dejo unas prácticas que ya me han asignado?",
+   "referencia": "Por escrito, con el modelo de la UCA y motivando las causas. En las curriculares la renuncia la informa el tutor y va a la Comisión de Prácticas; en las extracurriculares, abandonar sin causa justificada puede suponer la exclusión del programa.",
+   "fuentes": [
+    "practicas_uca_2012_art_34",
+    "practicas_uca_2012_art_43"
+   ],
+   "respuesta": "Para dejar o renunciar a unas prácticas ya asignadas, debes seguir un procedimiento diferente según sean curriculares o extracurriculares:\n\n- **Prácticas curriculares:** Si rechazas, abandonas o no te incorporas, se te aplicarán los criterios de evaluación y penalización legalmente regulados [1]. La renuncia debe hacerse por escrito mediante un modelo de la Universidad de Cádiz, motivando las causas, y debe ser informada por tu tutor para tramitarla ante la Comisión de Prácticas en Empresas [1].\n- **Prácticas extracurriculares:** Si rechazas, abandonas o no te incorporas sin causa justificada, podrás ser excluido del programa [2]. Si estás en el plazo de aceptación y no respondes sin causa justificada, se considerará que renuncias y se ofrecerá al suplente [3]. Para renunciar una vez aceptadas, debes hacerlo por escrito en un modelo de la UCA indicando las causas [2].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_34",
+    "practicas_uca_2012_art_43",
+    "practicas_uca_2012_art_42"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_34",
+    "practicas_uca_2012_art_43",
+    "practicas_uca_2012_art_42",
+    "practicas_uca_2012_art_17",
+    "practicas_uca_2012_art_15"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 2,
+   "citas_total": 3,
+   "justificacion": "La respuesta del sistema es correcta ya que abarca todos los puntos esenciales de la referencia (tanto curriculares como extracurriculares) diferenciando sus procedimientos. Además, todo lo afirmado está respaldado fielmente por los fragmentos proporcionados.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q041",
+   "tipo": "multi",
+   "pregunta": "Al acabar las prácticas, ¿quién me da un papel que demuestre lo que he hecho?",
+   "referencia": "La entidad emite un documento con la descripción, duración, fechas y actividades (y un informe), y la UCA expide una acreditación una vez entregadas la memoria, la encuesta y el informe del tutor.",
+   "fuentes": [
+    "practicas_uca_2012_art_22",
+    "practicas_uca_2012_art_25",
+    "practicas_uca_2012_art_48",
+    "practicas_uca_2012_art_23"
+   ],
+   "respuesta": "A la terminación de la práctica (tanto curriculares como extracurriculares), una vez que hayas entregado la memoria y la encuesta final y el tutor de la entidad colaboradora haya entregado su informe final, la Universidad de Cádiz emitirá un documento acreditativo de las prácticas para entregártelas [3].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_48"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_47",
+    "practicas_uca_2012_art_46",
+    "practicas_uca_2012_art_48_p2",
+    "practicas_uca_2012_art_49",
+    "practicas_uca_2012_art_48_p1"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema omite la mención al documento que emite la entidad colaboradora y que sí incluye la referencia, por lo que se califica como parcial. Además, es fiel ya que la información aportada sobre el documento de la UCA está respaldada por el fragmento [3].",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q042",
+   "tipo": "multi",
+   "pregunta": "¿Qué hay que entregar al terminar las prácticas, tanto yo como mi tutor de la empresa?",
+   "referencia": "El alumno: memoria final y encuesta. El tutor de la entidad: informe final valorando competencias y encuesta. Ambos en dos semanas, por la aplicación, al tutor académico.",
+   "fuentes": [
+    "practicas_uca_2012_art_46",
+    "practicas_uca_2012_art_47"
+   ],
+   "respuesta": "Al concluir las prácticas, en un plazo máximo de dos semanas, debes remitir al tutor académico a través de la aplicación informática una memoria final de prácticas y una encuesta final [2]. Por su parte, el tutor de la entidad colaboradora debe enviar en el mismo plazo de dos semanas un informe final valorando tu actividad y una encuesta final [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_46",
+    "practicas_uca_2012_art_47"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_46",
+    "practicas_uca_2012_art_47",
+    "practicas_uca_2012_art_36",
+    "practicas_uca_2012_art_30",
+    "practicas_uca_2012_art_49"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 2,
+   "citas_total": 2,
+   "justificacion": "La respuesta del sistema es correcta ya que detalla exactamente lo que deben entregar tanto el alumno como el tutor de la empresa en el plazo establecido, coincidiendo plenamente con la referencia y estando respaldada por los fragmentos 1 y 2.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q043",
+   "tipo": "multi",
+   "pregunta": "Mi TFG es una aplicación, ¿qué tengo que subir a la plataforma?",
+   "referencia": "Un único comprimido nombrado con el DNI/NIE con todos los entregables: el documento y todos los ficheros necesarios para que funcione el software (indicando la autoría) y el manual de instalación.",
+   "fuentes": [
+    "tfgm_esi_art_21",
+    "tfgm_esi_art_17"
+   ],
+   "respuesta": "Si tu TFG desarrolla un producto software, debes incluir junto con el documento del trabajo todos los ficheros necesarios para su correcto funcionamiento (indicando la autoría) y el manual de instalación [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_17"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_17",
+    "tfgm_esi_art_16",
+    "tfgm_esi_art_11",
+    "tfgm_esi_disp_2",
+    "tfg_uca_2012_disp_2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema omite mencionar que se debe subir un único archivo comprimido nombrado con el DNI/NIE, por lo que es parcial. Sin embargo, lo que afirma está completamente respaldado por el fragmento [1].",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q044",
+   "tipo": "multi",
+   "pregunta": "¿Cómo se elige a los profesores que me van a evaluar el TFG en la ESI?",
+   "referencia": "Los designa la Comisión de TFG/M (tres titulares y dos suplentes) al menos 10 días naturales antes del periodo de examen, teniendo en cuenta sin obligación la propuesta del tutor, que no puede formar parte. Presidente el de mayor categoría y secretario el de menor.",
+   "fuentes": [
+    "tfgm_esi_art_19",
+    "tfgm_esi_art_21",
+    "tfgm_esi_art_14"
+   ],
+   "respuesta": "En la Escuela Superior de Ingeniería (ESI), una vez recibido el informe de tu tutor, la Comisión de TFG/M designará a los miembros del Tribunal al menos 10 días naturales antes del periodo de examen, basándose en la propuesta del tutor [4]. Dentro de este tribunal, se designará como presidente al de mayor categoría docente (y mayor antigüedad en caso de igualdad) y como secretario al de menor categoría docente (y menor antigüedad en caso de igualdad) [4].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_21"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_11",
+    "tfgm_esi_art_9",
+    "tfgm_esi_art_15",
+    "tfgm_esi_art_21_p4",
+    "tfg_uca_2012_art_5_p1"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema acierta en los puntos clave sobre la designación del tribunal por la Comisión, los plazos y los criterios de presidencia y secretaría según el fragmento 4, por lo que es correcta. No obstante, incluye detalles sobre la antigüedad que no aparecen explícitamente en los fragmentos leídos, por lo que no es fiel.",
+   "correccion": "correcta",
+   "fiel": false,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q045",
+   "tipo": "ambigua",
+   "pregunta": "¿Qué asignaturas tengo que tener aprobadas para poder defender el TFG?",
+   "referencia": "El reglamento marco exige las materias básicas y obligatorias (más los requisitos de la memoria del título); el de la ESI exige todas las materias del plan de estudios salvo el propio TFG.",
+   "fuentes": [
+    "tfg_uca_2012_art_2",
+    "tfgm_esi_art_21"
+   ],
+   "respuesta": "Para poder presentar y defender el TFG en la Escuela Superior de Ingeniería (ESI), debes haber superado la totalidad de las materias del plan de estudios, excluidas las del propio trabajo [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_21"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_21_p3",
+    "tfgm_esi_art_21_p2",
+    "tfgm_esi_art_10",
+    "tfgm_esi_art_22_p1",
+    "tfg_uca_2012_art_7_p1"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema es parcial porque solo menciona el reglamento de la ESI y omite el reglamento marco de la UCA exigido en la referencia. No obstante, es totalmente fiel a los fragmentos proporcionados.",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q046",
+   "tipo": "ambigua",
+   "pregunta": "¿Puedo escribir y defender el TFG en inglés?",
+   "referencia": "En la ESI sí: español o inglés, avisando a la Comisión por la aplicación, con título, resumen y al menos cinco palabras clave en español. El marco permite otro idioma con solicitud justificada y autorización si se usa en la titulación.",
+   "fuentes": [
+    "tfgm_esi_art_17",
+    "tfg_uca_2012_art_7"
+   ],
+   "respuesta": "Sí, el idioma empleado para realizar el TFG/M en la Escuela Superior de Ingeniería (ESI) podrá ser tanto el español como el inglés [1]. La redacción del documento y el acto de defensa completo ante el tribunal se deberán realizar en uno de los dos idiomas, notificándolo previamente a la Comisión a través de la aplicación de gestión de TFG/M [1]. Por otro lado, el reglamento marco de la UCA indica que tanto el trabajo como su defensa pueden realizarse en un idioma distinto del español previa solicitud justificada y autorización de la comisión evaluadora, siempre que esté contemplado en la memoria del título o se haya utilizado para impartirlo [5]. Recuerda que el reglamento de la ESI es el específico para sus estudiantes.",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_17",
+    "tfg_uca_2012_art_7"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_17",
+    "tfgm_esi_art_3",
+    "tfgm_esi_art_22_p2",
+    "tfgm_esi_art_21_p3",
+    "tfg_uca_2012_art_7_p2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 2,
+   "citas_total": 2,
+   "justificacion": "La respuesta del sistema es correcta ya que detalla de forma completa tanto la normativa específica de la ESI como el marco general de la UCA, incluyendo todos los aspectos esenciales de la referencia. Además, todo lo afirmado se encuentra respaldado fielmente por los fragmentos proporcionados.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q047",
+   "tipo": "ambigua",
+   "pregunta": "¿Cuántos profesores hay en el tribunal del TFG y puede estar mi tutor?",
+   "referencia": "Según el marco, tres titulares y un suplente; en la ESI, tres titulares y dos suplentes (cuatro titulares en dobles titulaciones). El tutor no puede formar parte en ningún caso.",
+   "fuentes": [
+    "tfg_uca_2012_art_5",
+    "tfgm_esi_art_19"
+   ],
+   "respuesta": "Para los TFG de una única titulación, el tribunal está compuesto por tres miembros titulares y dos suplentes [1]. Si presentas un único TFG para una doble titulación, la comisión designará cuatro miembros titulares (dos por cada titulación) y dos suplentes [1]. Además, tus tutores no podrán formar parte del tribunal [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_19"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_19",
+    "tfgm_esi_art_22_p1",
+    "tfgm_esi_art_21_p4",
+    "tfgm_esi_art_10",
+    "tfg_uca_2012_art_4_p2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema omite la composición según el marco general de la UCA (la referencia explicaba ambos, marco y ESI), por lo que la corrección es parcial. Todo lo afirmado está respaldado por el fragmento [1], por lo que es fiel.",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q048",
+   "tipo": "ambigua",
+   "pregunta": "Si este curso no presento el TFG, ¿pierdo el tema y el tutor que me asignaron?",
+   "referencia": "El marco dice que la asignación solo vale para el curso en que se está matriculado; en la ESI vale 2 años naturales y después hay que pedir una nueva asignación o una prórroga.",
+   "fuentes": [
+    "tfg_uca_2012_art_6",
+    "tfgm_esi_art_12"
+   ],
+   "respuesta": "Sí, la asignación del tutor y del trabajo de fin de Grado o Máster tiene validez únicamente en el curso académico en el que te encuentras matriculado [5].",
+   "encontrado": true,
+   "citadas": [
+    "tfg_uca_2012_art_6"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_9",
+    "tfgm_esi_art_21_p4",
+    "tfgm_esi_art_13",
+    "tfgm_esi_art_14",
+    "tfg_uca_2012_art_6_p2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema es parcial porque solo explica la regla general del marco de la UCA pero omite la normativa específica de la ESI que indicaba la referencia. Es fiel porque el fragmento 5 respalda exactamente lo que afirma.",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q049",
+   "tipo": "ambigua",
+   "pregunta": "¿Puedo hacer el TFG junto a un compañero?",
+   "referencia": "El TFG es individual. El marco permite que la comisión autorice excepcionalmente un trabajo en grupo, con tareas de cada uno y calificación individual; el reglamento de la ESI lo define como un ejercicio individual.",
+   "fuentes": [
+    "tfg_uca_2012_art_2",
+    "tfgm_esi_art_3"
+   ],
+   "respuesta": "La información sobre si puedes realizar el TFG junto a un compañero no aparece en la normativa consultada.",
+   "encontrado": false,
+   "citadas": [],
+   "recuperados": [
+    "tfgm_esi_art_5",
+    "tfgm_esi_art_10",
+    "tfgm_esi_art_22_p1",
+    "tfgm_esi_art_21_p2",
+    "tfg_uca_2012_art_4_p2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": false,
+   "citas_correctas": 0,
+   "citas_total": 0,
+   "justificacion": "El sistema indicó correctamente que la información no aparecía en los fragmentos facilitados, ya que los textos proporcionados no contienen datos sobre si el TFG puede hacerse en grupo. Por tanto, la respuesta es fiel a los fragmentos pero resulta incorrecta frente a la referencia por falta de datos.",
+   "correccion": "incorrecta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q050",
+   "tipo": "ambigua",
+   "pregunta": "¿Se puede defender el TFG por videollamada?",
+   "referencia": "En la ESI se puede pedir de forma justificada la modalidad virtual y la autoriza la Comisión de TFG/M. El marco establece defensa presencial y admite la defensa a distancia de forma excepcional.",
+   "fuentes": [
+    "tfgm_esi_art_21",
+    "tfg_uca_2012_art_7"
+   ],
+   "respuesta": "Sí, es posible solicitar la defensa del TFG en modalidad virtual o a distancia, pero debe estar debidamente justificada. Según el reglamento de la Escuela Superior de Ingeniería (ESI), puedes indicar esta necesidad al subir el trabajo a la aplicación de gestión, y será la Comisión de TFG/M quien la autorice según la justificación, los medios y la idoneidad [1]. El reglamento marco de la UCA también contempla la defensa a distancia con carácter excepcional si se solicita y la comisión evaluadora lo acuerda [5].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_21",
+    "tfg_uca_2012_art_7"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_21_p2",
+    "tfgm_esi_art_21_p4",
+    "tfgm_esi_art_8",
+    "tfgm_esi_art_22_p1",
+    "tfg_uca_2012_art_7_p1"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 2,
+   "citas_total": 2,
+   "justificacion": "La respuesta del sistema es correcta ya que explica tanto la normativa de la ESI como el marco general de la UCA cubriendo todos los aspectos esenciales de la referencia. Además, todo lo que afirma está respaldado explícitamente por los fragmentos 1 y 5.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q051",
+   "tipo": "ambigua",
+   "pregunta": "Estudio un doble grado, ¿tengo que hacer dos TFG distintos?",
+   "referencia": "No necesariamente: se puede hacer un trabajo conjunto si las comisiones lo consideran adecuado, con un tutor por titulación (en la ESI se puede añadir un cotutor externo) y un tribunal de cuatro miembros.",
+   "fuentes": [
+    "tfg_uca_2012_art_9",
+    "tfg_uca_2012_art_11",
+    "tfgm_esi_art_4",
+    "tfg_uca_2012_art_13",
+    "tfgm_esi_art_19"
+   ],
+   "respuesta": "No necesariamente. Tanto el reglamento marco de la UCA como el de la Escuela Superior de Ingeniería (ESI) contemplan la posibilidad de realizar un trabajo conjunto que integre las competencias de ambas titulaciones, presentando un solo trabajo, siempre que se garantice la adquisición de las competencias y se cumplan los requisitos de ambos títulos [1, 5]. En el caso específico de la ESI, si optas por esta vía conjunta, deberás contar con dos tutores académicos (uno por cada titulación) y un único cotutor externo opcional [1].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_4",
+    "tfg_uca_2012_art_9"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_4",
+    "tfgm_esi_art_3",
+    "tfgm_esi_art_5",
+    "tfgm_esi_art_16",
+    "tfg_uca_2012_art_9"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 2,
+   "citas_total": 2,
+   "justificacion": "La respuesta del sistema es parcialmente correcta porque omite mencionar el tribunal de cuatro miembros que sí indica la referencia, aunque menciona adecuadamente el resto de detalles y está respaldada por los fragmentos proporcionados.",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q052",
+   "tipo": "sin_respuesta",
+   "pregunta": "¿Cuánto cuesta matricularse del TFG?",
+   "referencia": "Los reglamentos no lo dicen: los precios los fija el decreto de precios públicos.",
+   "fuentes": [],
+   "respuesta": "La información sobre cuánto cuesta matricularse del TFG no aparece en la normativa consultada.",
+   "encontrado": false,
+   "citadas": [],
+   "recuperados": [
+    "tfgm_esi_art_23",
+    "tfgm_esi_art_21_p1",
+    "tfgm_esi_art_21_p2",
+    "tfgm_esi_art_5",
+    "tfg_uca_2012_disp_2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true
+  },
+  {
+   "id": "q053",
+   "tipo": "cifra",
+   "pregunta": "¿Cuántos créditos vale el TFG o el TFM?",
+   "referencia": "Los reglamentos no fijan una cifra: el trabajo debe corresponderse con los créditos que prevea la memoria del plan de estudios de cada título, y en la ESI los contenidos propuestos deben ajustarse a esos créditos.",
+   "fuentes": [
+    "tfg_uca_2012_art_2",
+    "tfgm_esi_art_10"
+   ],
+   "respuesta": "Los contenidos de los TFG/M propuestos deberán ajustarse al número de créditos de dedicación previstos en el plan de estudios de la titulación [3].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_10"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_3",
+    "tfgm_esi_art_12",
+    "tfgm_esi_art_10",
+    "tfgm_esi_art_23",
+    "tfg_uca_2012_art_13"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema omite mencionar que los reglamentos no fijan una cifra fija y que el número depende de cada memoria de título (por lo que la corrección es parcial), pero todo lo que afirma está respaldado textualmente por el fragmento 3.",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q054",
+   "tipo": "sin_respuesta",
+   "pregunta": "¿Puedo hacer las prácticas en teletrabajo desde casa?",
+   "referencia": "El reglamento de prácticas no regula el teletrabajo.",
+   "fuentes": [],
+   "respuesta": "La información sobre si puedes realizar las prácticas en modalidad de teletrabajo o desde casa no aparece en la normativa consultada.",
+   "encontrado": false,
+   "citadas": [],
+   "recuperados": [
+    "practicas_uca_2012_art_17",
+    "practicas_uca_2012_art_40",
+    "practicas_uca_2012_art_14_p2",
+    "practicas_uca_2012_art_39",
+    "practicas_uca_2012_art_8_p1"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true
+  },
+  {
+   "id": "q055",
+   "tipo": "sin_respuesta",
+   "pregunta": "¿Las prácticas extracurriculares cotizan a la Seguridad Social?",
+   "referencia": "El reglamento de prácticas no trata la cotización a la Seguridad Social.",
+   "fuentes": [],
+   "respuesta": "La información sobre si las prácticas extracurriculares cotizan a la Seguridad Social no aparece en la normativa consultada.",
+   "encontrado": false,
+   "citadas": [],
+   "recuperados": [
+    "practicas_uca_2012_art_12",
+    "practicas_uca_2012_art_20",
+    "practicas_uca_2012_art_5",
+    "practicas_uca_2012_art_35",
+    "practicas_uca_2012_art_44"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true
+  },
+  {
+   "id": "q056",
+   "tipo": "sin_respuesta",
+   "pregunta": "¿Qué día acaba el plazo para subir el TFG en la convocatoria de junio de este curso?",
+   "referencia": "Los reglamentos no recogen fechas concretas: las fija cada curso la Comisión de TFG/M en el calendario de la ESI.",
+   "fuentes": [],
+   "respuesta": "Lo siento, pero la información sobre el día exacto en que acaba el plazo para subir el TFG en la convocatoria de junio no aparece en la normativa consultada.",
+   "encontrado": false,
+   "citadas": [],
+   "recuperados": [
+    "tfgm_esi_art_20",
+    "tfgm_esi_art_22_p2",
+    "tfgm_esi_art_21_p2",
+    "tfgm_esi_art_22_p1",
+    "tfg_uca_2012_disp_2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true
+  },
+  {
+   "id": "q057",
+   "tipo": "sin_respuesta",
+   "pregunta": "¿Cuál es la nota mínima para aprobar el TFG?",
+   "referencia": "Los reglamentos no la indican: remiten a la normativa general de evaluación de la UCA.",
+   "fuentes": [],
+   "respuesta": "La información sobre la nota mínima para aprobar el TFG no aparece en la normativa consultada.",
+   "encontrado": false,
+   "citadas": [],
+   "recuperados": [
+    "tfgm_esi_art_10",
+    "tfgm_esi_art_21_p2",
+    "tfgm_esi_art_21_p4",
+    "tfgm_esi_art_22_p1",
+    "tfg_uca_2012_art_8"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true
+  },
+  {
+   "id": "q058",
+   "tipo": "multi",
+   "pregunta": "¿Tengo posibilidad de quedarme trabajando en la empresa de las prácticas?",
+   "referencia": "Las prácticas no crean relación laboral, pero la empresa puede contratar al alumno al terminar; debe comunicar a la UCA los contratos que haga. El tiempo de prácticas no cuenta como antigüedad ni exime del periodo de prueba, salvo que el convenio colectivo diga otra cosa.",
+   "fuentes": [
+    "practicas_uca_2012_art_3",
+    "practicas_uca_2012_art_22"
+   ],
+   "respuesta": "Sí, es posible. Si al terminar tus estudios te incorporas a la plantilla de la entidad colaboradora, el tiempo de prácticas no computará como antigüedad ni te eximirá del período de prueba (salvo que el convenio colectivo diga lo contrario) [4]. Además, de forma excepcional, en las prácticas curriculares y si tu centro de la UCA lo autoriza, podrías mantener una relación laboral con la entidad colaboradora [5].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_3",
+    "practicas_uca_2012_art_11"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_17",
+    "practicas_uca_2012_art_35",
+    "practicas_uca_2012_art_32",
+    "practicas_uca_2012_art_3",
+    "practicas_uca_2012_art_11"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 2,
+   "justificacion": "La respuesta del sistema incluye todos los datos esenciales de la referencia y además añade información verídica y respaldada por los fragmentos sobre la relación laboral excepcional en prácticas curriculares. Por lo tanto, es correcta y plenamente fiel a los fragmentos proporcionados.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q059",
+   "tipo": "ambigua",
+   "pregunta": "¿Cuántos tutores de TFG tengo?",
+   "referencia": "En la ESI, el profesor proponente y, opcionalmente, un único cotutor (en dobles titulaciones, un tutor por titulación más un posible cotutor externo). Según el marco, normalmente uno, pero puede haber más con autorización de la comisión, y dos (uno de la empresa) si el trabajo se hace en un convenio de prácticas.",
+   "fuentes": [
+    "tfgm_esi_art_13",
+    "tfgm_esi_art_10",
+    "tfg_uca_2012_art_4",
+    "tfgm_esi_art_4"
+   ],
+   "respuesta": "Como norma general, la tutela de tu TFG recae sobre el profesor proponente, pudiendo incluirse un único cotutor [1], [3]. Para estudiantes de dobles titulaciones, deberás contar con dos tutores académicos (uno por cada titulación) y se podrá añadir un único cotutor externo [2]. Además, si el trabajo se realiza en el marco de un convenio de prácticas externas, se designarán dos tutores: uno académico de la universidad y otro perteneciente a la empresa o institución [5].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_10",
+    "tfgm_esi_art_4",
+    "tfgm_esi_art_13",
+    "tfg_uca_2012_art_4"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_10",
+    "tfgm_esi_art_4",
+    "tfgm_esi_art_13",
+    "tfgm_esi_art_14",
+    "tfg_uca_2012_art_4_p2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 4,
+   "citas_total": 4,
+   "justificacion": "La respuesta del sistema es correcta ya que detalla todos los casos posibles (norma general, dobles titulaciones y prácticas externas) según la ESI y la UCA, y está completamente respaldada por los fragmentos proporcionados.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q060",
+   "tipo": "ambigua",
+   "pregunta": "¿Qué plazos tengo para entregar el TFG?",
+   "referencia": "En la ESI hay que entregarlo a los tutores al menos una semana antes de la fecha límite de subida a la aplicación; los periodos de cada convocatoria los fija la Comisión de TFG/M. El marco remite a los plazos que establezca la comisión evaluadora en cada convocatoria.",
+   "fuentes": [
+    "tfgm_esi_art_21",
+    "tfgm_esi_art_20",
+    "tfg_uca_2012_art_7"
+   ],
+   "respuesta": "Para entregar tu TFG en la ESI, debes comunicárselo a tus tutores con un plazo igual o superior a una semana respecto a la fecha límite establecida para la subida de la documentación [1]. Además, debes tener en cuenta que la asignación del trabajo tiene una validez de 2 años naturales (o de un curso académico según el reglamento marco de la UCA) [2, 5].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_21",
+    "tfgm_esi_art_12",
+    "tfg_uca_2012_art_6"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_21_p2",
+    "tfgm_esi_art_12",
+    "tfgm_esi_art_11",
+    "tfgm_esi_art_22_p3",
+    "tfg_uca_2012_art_6_p2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 3,
+   "justificacion": "La respuesta del sistema omite los plazos generales fijados por la comisión de TFG/M mencionados en la referencia y añade información sobre la validez de la asignación que no responde a la pregunta. Todo lo afirmado es fiel a los fragmentos provistos.",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q061",
+   "tipo": "ambigua",
+   "pregunta": "¿Qué plazos hay para defender el TFG y cuándo me dicen la fecha?",
+   "referencia": "En la ESI la Comisión fija los periodos de examen, cada tribunal fija lugar y fecha dentro del periodo, y el secretario convoca con al menos 5 días naturales de antelación por la aplicación. Según el marco, la comisión evaluadora publica un acta con el día, el lugar, la hora y el orden de las exposiciones.",
+   "fuentes": [
+    "tfgm_esi_art_20",
+    "tfgm_esi_art_21",
+    "tfg_uca_2012_art_5"
+   ],
+   "respuesta": "Una vez recibido el informe de tu tutor, la Comisión de TFG/M designará los miembros del Tribunal como mínimo 10 días naturales antes del periodo de examen [2]. Posteriormente, el secretario del tribunal convocará el lugar, día y hora de la defensa con al menos 5 días naturales de antelación a través de la aplicación de gestión de TFG/M [2]. En cuanto a la duración del acto, el examen durará como máximo 60 minutos para titulaciones simples, disponiendo de un máximo de 25 minutos para tu exposición [4].",
+   "encontrado": true,
+   "citadas": [
+    "tfgm_esi_art_21",
+    "tfgm_esi_art_22"
+   ],
+   "recuperados": [
+    "tfgm_esi_art_21_p2",
+    "tfgm_esi_art_21_p4",
+    "tfgm_esi_art_12",
+    "tfgm_esi_art_22_p1",
+    "tfg_uca_2012_art_7_p2"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 2,
+   "justificacion": "La respuesta del sistema acierta con los plazos de designación del tribunal y de la convocatoria del secretario según los fragmentos, pero omite por completo la mención al marco general de la UCA sobre la publicación del acta con todos los detalles requeridos en la referencia.",
+   "correccion": "parcial",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  },
+  {
+   "id": "q062",
+   "tipo": "cifra",
+   "pregunta": "¿Cuánto dinero puedo ganar en las prácticas extracurriculares?",
+   "referencia": "El reglamento no fija una cantidad: es la bolsa o ayuda al estudio prevista en la oferta, que se concreta en un anexo al convenio, y las cantidades se aprueban periódicamente por el Vicerrector competente mediante Instrucción. No es un sueldo ni una nómina.",
+   "fuentes": [
+    "practicas_uca_2012_art_20",
+    "practicas_uca_2012_art_39"
+   ],
+   "respuesta": "En las prácticas extracurriculares, la entidad colaboradora te abonará la cantidad prevista en la oferta en concepto de bolsa o ayuda al estudio [1]. Esta cantidad se determinará en un anexo al convenio de cooperación educativa y en ningún caso se considera una remuneración o nómina, ya que no existe relación contractual [1].",
+   "encontrado": true,
+   "citadas": [
+    "practicas_uca_2012_art_20"
+   ],
+   "recuperados": [
+    "practicas_uca_2012_art_20",
+    "practicas_uca_2012_art_5",
+    "practicas_uca_2012_art_44",
+    "practicas_uca_2012_art_35",
+    "practicas_uca_2012_art_13"
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "abstencion_correcta": true,
+   "citas_correctas": 1,
+   "citas_total": 1,
+   "justificacion": "La respuesta del sistema incluye todos los datos esenciales de la referencia (bolsa de ayuda, anexo al convenio, ausencia de relación contractual) y omite únicamente el detalle menor de la aprobación por instrucción del Vicerrector, siendo plenamente fiel a los fragmentos proporcionados.",
+   "correccion": "correcta",
+   "fiel": true,
+   "modelo_juez": "gemini-3.5-flash-lite"
+  }
+ ]
+}

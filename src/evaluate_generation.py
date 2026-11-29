@@ -40,7 +40,7 @@ from google import genai
 from pydantic import BaseModel, Field
 
 from generate import MODELO_LLM, MODELOS_RESERVA, contexto, llamar, responder
-from retrieve import Buscador
+from retrieve import MODO_MARCO, RESERVA_MARCO, Buscador
 
 RAIZ = Path(__file__).resolve().parent.parent
 PREGUNTAS = RAIZ / "eval" / "questions.json"
@@ -206,14 +206,14 @@ def acuerdo(filas: list[dict]) -> None:
             print(f"  {i}: humano {h}, juez {nota(juez[i])} — {juez[i]['justificacion']}")
 
 
-def rejuzgar(filas: list[dict], cliente: genai.Client, modelo: str) -> None:
+def rejuzgar(filas: list[dict], cliente: genai.Client, modelo: str, reserva_marco: int) -> None:
     """Vuelve a pasar por el juez las respuestas ya generadas, sin generarlas de nuevo.
 
     Sirve para probar cambios en la rúbrica del juez sobre las MISMAS respuestas que se
     corrigieron a mano. Los fragmentos se reconstruyen con el buscador, que es
     determinista: se comprueba que salen los mismos que en la evaluación original.
     """
-    buscador = Buscador()
+    buscador = Buscador(reserva_marco=reserva_marco)
     con = [f for f in filas if f["fuentes"]]
     for i, f in enumerate(con, start=1):
         resultados = buscador.buscar(f["pregunta"], k=5)
@@ -239,9 +239,16 @@ def main() -> None:
     parser.add_argument("--acuerdo", action="store_true", help="medir el acuerdo juez-humano")
     parser.add_argument("--rejuzgar", action="store_true",
                         help="volver a juzgar las respuestas guardadas (tras cambiar la rúbrica)")
+    parser.add_argument("--reserva-marco", type=int, default=RESERVA_MARCO,
+                        help="puestos del top 5 reservados al reglamento marco (experimento B)")
+    parser.add_argument("--modo-marco", choices=["sustituir", "añadir"], default=MODO_MARCO,
+                        help="sustituir el último fragmento por el del marco o añadirlo (experimento B)")
+    parser.add_argument("--etiqueta", default="",
+                        help="nombre del experimento: guarda en generacion_<modelo>__<etiqueta>.json")
     args = parser.parse_args()
 
-    ruta = RESULTADOS / f"generacion_{args.modelo}.json"
+    sufijo = f"__{args.etiqueta}" if args.etiqueta else ""
+    ruta = RESULTADOS / f"generacion_{args.modelo}{sufijo}.json"
     guardado = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() and not args.de_nuevo else {}
     filas = guardado.get("detalle", [])
 
@@ -254,14 +261,15 @@ def main() -> None:
     if args.rejuzgar:
         if not filas:
             sys.exit(f"✗ Primero hay que evaluar: no existe {ruta.relative_to(RAIZ)}")
-        rejuzgar(filas, genai.Client(), args.modelo)
+        rejuzgar(filas, genai.Client(), args.modelo, args.reserva_marco)
         pendientes = []
     else:
         preguntas = json.loads(PREGUNTAS.read_text(encoding="utf-8"))
         hechas = {f["id"] for f in filas}
         pendientes = [q for q in preguntas if q["id"] not in hechas]
         print(f"{len(hechas)} preguntas ya evaluadas, {len(pendientes)} pendientes")
-        buscador, cliente = Buscador(), genai.Client()
+        buscador = Buscador(reserva_marco=args.reserva_marco, modo_marco=args.modo_marco)
+        cliente = genai.Client()
 
     RESULTADOS.mkdir(parents=True, exist_ok=True)
     for i, q in enumerate(pendientes, start=1):
@@ -275,6 +283,8 @@ def main() -> None:
     imprimir(metricas, args.modelo)
     ruta.write_text(json.dumps({
         "configuracion": {"modelo": args.modelo, "juez": args.modelo, "fecha": date.today().isoformat(),
+                          "etiqueta": args.etiqueta or "linea_base", "reserva_marco": args.reserva_marco,
+                          "modo_marco": args.modo_marco,
                           "k": 5, "n_preguntas": len(filas)},
         "metricas": metricas, "detalle": filas}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n-> {ruta.relative_to(RAIZ)}")

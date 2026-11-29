@@ -1716,3 +1716,73 @@ Cambios por pregunta respecto a A:
 la evaluación de la generación que el LLM aprovecha el fragmento del marco (las ambiguas
 deberían pasar de "parcial" a "correcta") y que el chunk extra no le confunde en las
 preguntas solo de la ESI.
+
+### Experimento B1: evaluación de la generación
+`python src/evaluate_generation.py --reserva-marco 1 --etiqueta B1_reserva1`. Para esto se
+añadieron `--reserva-marco` y `--etiqueta` a `evaluate_generation.py`. El índice es el del
+experimento A, que apenas cambiaba nada. El juez es el v2.
+
+| | Paso 7 (juez v2) | B1 |
+|---|---|---|
+| Corrección | 61 % · 28 % · 11 % | **67 % · 26 % · 7 %** |
+| Ambiguas correctas | 9 % | **36 %** |
+| Falsas abstenciones | 11 % | 7 % |
+| Fidelidad | 95 % | 98 % |
+| Precisión de las citas | 91 % | 89 % |
+
+**Pregunta a pregunta** (13 cambian):
+- **Mejoras causadas por B1 (7):** q022, q046, q050 y q059 (ambiguas, de parcial a correcta);
+  q048 (ambigua, de incorrecta a parcial); q053 y q044. En todas, el fragmento del marco
+  llegó al contexto y antes no.
+- **Empeoramientos causados por B1 (2):** q033 ("¿cuánto tiempo tengo… **en la ESI**?") y
+  q043 (qué subir si el TFG es una aplicación). En las dos, el puesto del marco **echó a un
+  fragmento de la ESI que tenía parte de la respuesta**: la duración en dobles titulaciones
+  y el "único comprimido con el DNI". Es el precio que ya se veía en las *multi*.
+- **Ruido (4):** q009 y q058 mejoran, y q019 empeora, sin que cambie lo que el marco aporta:
+  son variaciones de la generación y del juez. q060 pasa de "correcta" a "parcial", que es
+  lo que dijo la corrección humana: el juez v2 se había equivocado ahí.
+
+**Conclusión:** B1 mejora claramente, sobre todo las ambiguas (del 9 % al 36 % correctas),
+y no se inventa más (fidelidad 98 %). **Se adopta.** Su único coste es que *sustituye* el
+5.º fragmento, y a veces ese fragmento era útil.
+
+**Idea siguiente (B1+):** *añadir* el fragmento del marco como 6.º, en vez de sustituir el
+5.º. Así no se pierde nada de la ESI, a cambio de un fragmento más de contexto para el LLM.
+
+### Experimento B1+: añadir el fragmento del marco en vez de sustituir
+- **Hipótesis:** el único coste de B1 era que el fragmento del marco echaba al 5.º de la ESI.
+  Si se *añade* como 6.º, se recuperan q033 y q043 sin perder las mejoras.
+- **Cambio:** en `retrieve.py`, `MODO_MARCO = "añadir"`. La ventana de 5 no se toca y el
+  marco va detrás, así que en las preguntas de TFG el LLM recibe 6 fragmentos; en las de
+  prácticas, 5. En `evaluate_generation.py` se elige con `--modo-marco`.
+
+| | Paso 7 | B1 | **B1+** |
+|---|---|---|---|
+| Correcta · parcial · incorrecta | 61 · 28 · 11 % | 67 · 26 · 7 % | **72 · 21 · 7 %** |
+| Ambiguas correctas | 9 % | 36 % | **45 %** |
+| Multi correctas | 57 % | 71 % | **86 %** |
+| Falsas abstenciones | 11 % | 7 % | 7 % |
+| Fidelidad | 95 % | 98 % | **100 %** |
+
+**Pregunta a pregunta respecto a B1** (8 cambian):
+- **Causados por B1+ (4, todos mejoras):** **q033 y q043 se recuperan**, justo lo que
+  predecía la hipótesis, porque ahora conservan su fragmento de la ESI. Mejoran también
+  q019 y q051, que ahora tienen a la vez el fragmento de la ESI y el del marco.
+- **Ruido (3):** q005 mejora; q018 y q062 empeoran. Las tres son de prácticas, a las que
+  B1+ no afecta: reciben los mismos 5 fragmentos. Son variaciones de la generación y del
+  juez.
+- **Ningún empeoramiento causado por B1+.** El fragmento de más no confunde al LLM: la
+  fidelidad sube al 100 %.
+
+**Decisión: se adopta B1+** (`RESERVA_MARCO = 1`, `MODO_MARCO = "añadir"`).
+
+**Lección:** el ruido de la evaluación (generación y juez) mueve unas 3 o 4 preguntas
+entre ejecuciones sin cambiar nada. Por eso cada cambio se analiza mirando *qué*
+preguntas cambian y si el cambio tiene explicación (¿cambió su contexto?), no solo los
+porcentajes. Una diferencia de 1 o 2 preguntas en el total no significa nada.
+
+### Balance del paso 8 hasta ahora
+De la línea base del paso 7 a B1+: **correctas del 61 % al 72 %, ambiguas del 9 % al 45 %,
+incorrectas del 11 % al 7 % y fidelidad del 95 % al 100 %.** Se ha conseguido con un
+diagnóstico (el marco quedaba tapado por la ESI, no mal ordenado dentro de sí mismo) y una
+solución dirigida a esa causa, no probando técnicas a ciegas.

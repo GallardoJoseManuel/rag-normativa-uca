@@ -25,11 +25,15 @@ SUFIJO_PARTE = re.compile(r"_p\d+$")
 # la sigla "TFG" en todas partes y tapa al reglamento marco, aunque buscando solo dentro del
 # marco su artículo correcto sale casi siempre el primero. Si entre los VENTANA primeros
 # resultados hay alguno de la ESI (la pregunta es de TFG), se reservan RESERVA_MARCO de esos
-# puestos para los mejores chunks del marco. 0 = desactivado (búsqueda normal).
+# puestos para los mejores chunks del marco. 0 = desactivado (búsqueda normal, la de la
+# línea base de los pasos 6 y 7).
 DOCUMENTO_ESPECIFICO = "tfgm_esi"
 DOCUMENTO_MARCO = "tfg_uca_2012"
-RESERVA_MARCO = 0
+RESERVA_MARCO = 1  # adoptado tras el experimento B1 (0 reproduce la línea base)
 VENTANA = 5  # los chunks que recibe el LLM
+# Cómo entran los chunks del marco: "sustituir" ocupa los últimos puestos de la ventana
+# (experimento B1); "añadir" los pone detrás de la ventana, que crece (experimento B1+).
+MODO_MARCO = "añadir"  # adoptado tras el experimento B1+
 
 
 def unidad(id_chunk: str) -> str:
@@ -44,8 +48,10 @@ class Buscador:
     se hace al crear el buscador y después cada búsqueda solo calcula un embedding.
     """
 
-    def __init__(self, modelo: str = MODELO, reserva_marco: int = RESERVA_MARCO):
+    def __init__(self, modelo: str = MODELO, reserva_marco: int = RESERVA_MARCO,
+                 modo_marco: str = MODO_MARCO):
         self.reserva_marco = reserva_marco
+        self.modo_marco = modo_marco
         cliente = chromadb.PersistentClient(path=str(INDICE))
         self.coleccion = cliente.get_collection(nombre_coleccion(modelo))
         # El modelo que indexó la colección es el que hay que usar con las preguntas.
@@ -69,8 +75,10 @@ class Buscador:
     def diversificar(self, vector: list, resultados: list[dict], k: int) -> list[dict]:
         """Asegura RESERVA_MARCO chunks del marco entre los VENTANA primeros si la pregunta es de TFG.
 
-        Los del marco que faltan sustituyen a los últimos puestos de la ventana; los que
-        salen de la ventana bajan, en su orden, justo detrás. El 1.er resultado no cambia.
+        Modo "sustituir": los del marco que faltan ocupan los últimos puestos de la ventana, y
+        los que salen bajan, en su orden, justo detrás. El 1.er resultado no cambia.
+        Modo "añadir": la ventana se queda igual y los del marco van justo detrás; se
+        devuelven k + los añadidos, para que el LLM los reciba todos.
         """
         n = min(VENTANA, k)
         ventana = resultados[:n]
@@ -83,8 +91,10 @@ class Buscador:
         marco = [r for r in self._consultar(vector, n, {"documento": DOCUMENTO_MARCO})
                  if r["id"] not in ids][:faltan]
         nuevos = {r["id"] for r in marco}
-        quedan = n - len(marco)
         resto = [r for r in resultados if r["id"] not in nuevos]
+        if self.modo_marco == "añadir":
+            return (resto[:n] + marco + resto[n:])[:k + len(marco)]
+        quedan = n - len(marco)
         return (resto[:quedan] + marco + resto[quedan:])[:k]
 
     def _consultar(self, vector: list, k: int, filtro: dict | None) -> list[dict]:
