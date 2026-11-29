@@ -40,7 +40,7 @@ from google import genai
 from pydantic import BaseModel, Field
 
 from generate import MODELO_LLM, MODELOS_RESERVA, contexto, llamar, responder
-from retrieve import MODO_MARCO, RESERVA_MARCO, Buscador
+from retrieve import MODO_MARCO, RESERVA_MARCO, Buscador, ContextoCompleto
 
 RAIZ = Path(__file__).resolve().parent.parent
 PREGUNTAS = RAIZ / "eval" / "questions.json"
@@ -95,11 +95,13 @@ def juzgar(cliente: genai.Client, modelo: str, q: dict, r: dict) -> tuple[Veredi
 
 def evaluar_una(q: dict, buscador: Buscador, cliente: genai.Client, modelo: str) -> dict:
     """Genera la respuesta de una pregunta y la puntúa."""
+    inicio = time.perf_counter()
     r = responder(q["pregunta"], buscador, cliente, modelo)
+    segundos = time.perf_counter() - inicio  # búsqueda + LLM (incluye esperas por reintentos)
     fila = {"id": q["id"], "tipo": q["tipo"], "pregunta": q["pregunta"], "referencia": q["respuesta"],
             "fuentes": q["fuentes"], "respuesta": r["respuesta"], "encontrado": r["encontrado"],
             "citadas": [f["unidad"] for f in r["fuentes"]], "recuperados": r["recuperados"],
-            "modelo": r["modelo"]}
+            "modelo": r["modelo"], "segundos": round(segundos, 2)}
 
     if not q["fuentes"]:  # sin_respuesta: lo correcto es abstenerse; no hace falta juez
         fila["abstencion_correcta"] = not r["encontrado"]
@@ -231,6 +233,7 @@ def rejuzgar(filas: list[dict], cliente: genai.Client, modelo: str, reserva_marc
 
 
 def main() -> None:
+    global PAUSA  # --pausa la cambia para todo el módulo (también la usa evaluar_una)
     sys.stdout.reconfigure(encoding="utf-8")  # tildes en la consola de Windows
     parser = argparse.ArgumentParser(description="Evalúa las respuestas del RAG.")
     parser.add_argument("--modelo", default=MODELO_LLM, help=f"modelo de Gemini (por defecto {MODELO_LLM})")
@@ -243,11 +246,16 @@ def main() -> None:
                         help="puestos del top 5 reservados al reglamento marco (experimento B)")
     parser.add_argument("--modo-marco", choices=["sustituir", "añadir"], default=MODO_MARCO,
                         help="sustituir el último fragmento por el del marco o añadirlo (experimento B)")
+    parser.add_argument("--contexto-completo", action="store_true",
+                        help="sin buscador: el LLM recibe todos los chunks (experimento E)")
+    parser.add_argument("--pausa", type=float, default=PAUSA,
+                        help=f"segundos entre llamadas (por defecto {PAUSA}); subirla si salta el límite por minuto")
     parser.add_argument("--etiqueta", default="",
                         help="nombre del experimento: guarda en generacion_<modelo>__<etiqueta>.json")
     args = parser.parse_args()
+    PAUSA = args.pausa
 
-    sufijo = f"__{args.etiqueta}" if args.etiqueta else ""
+    sufijo =f"__{args.etiqueta}" if args.etiqueta else ""
     ruta = RESULTADOS / f"generacion_{args.modelo}{sufijo}.json"
     guardado = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() and not args.de_nuevo else {}
     filas = guardado.get("detalle", [])
@@ -268,7 +276,8 @@ def main() -> None:
         hechas = {f["id"] for f in filas}
         pendientes = [q for q in preguntas if q["id"] not in hechas]
         print(f"{len(hechas)} preguntas ya evaluadas, {len(pendientes)} pendientes")
-        buscador = Buscador(reserva_marco=args.reserva_marco, modo_marco=args.modo_marco)
+        buscador = (ContextoCompleto() if args.contexto_completo
+                    else Buscador(reserva_marco=args.reserva_marco, modo_marco=args.modo_marco))
         cliente = genai.Client()
 
     RESULTADOS.mkdir(parents=True, exist_ok=True)
@@ -284,7 +293,7 @@ def main() -> None:
     ruta.write_text(json.dumps({
         "configuracion": {"modelo": args.modelo, "juez": args.modelo, "fecha": date.today().isoformat(),
                           "etiqueta": args.etiqueta or "linea_base", "reserva_marco": args.reserva_marco,
-                          "modo_marco": args.modo_marco,
+                          "modo_marco": args.modo_marco, "contexto_completo": args.contexto_completo,
                           "k": 5, "n_preguntas": len(filas)},
         "metricas": metricas, "detalle": filas}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n-> {ruta.relative_to(RAIZ)}")

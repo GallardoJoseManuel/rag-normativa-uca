@@ -1786,3 +1786,121 @@ De la línea base del paso 7 a B1+: **correctas del 61 % al 72 %, ambiguas del 9
 incorrectas del 11 % al 7 % y fidelidad del 95 % al 100 %.** Se ha conseguido con un
 diagnóstico (el marco quedaba tapado por la ESI, no mal ordenado dentro de sí mismo) y una
 solución dirigida a esa causa, no probando técnicas a ciegas.
+
+### Apuntes: experimento E, ¿hacía falta un RAG? (contexto largo)
+**La pregunta:** los modelos actuales aceptan contextos enormes (Gemini, del orden de un
+millón de tokens). Nuestro corpus son 122 chunks, unas 16 600 palabras (unos 25 000 tokens,
+a ojo). Cabe entero. ¿Por qué no darle *toda* la normativa en cada pregunta y olvidarse del
+buscador?
+
+**El experimento:** mismo LLM, mismo prompt, mismas reglas, mismo juez y mismas preguntas.
+Lo único que cambia es el contexto: en vez de los 5 o 6 fragmentos recuperados, van **los
+122 chunks**, numerados y en el orden de los reglamentos.
+
+**Qué se espera ganar:**
+- **Ningún fallo de recuperación,** porque no hay buscador. Lo que falla en B1+ por no
+  encontrar el artículo (q049, q025…) podría acertarse.
+- Las ambiguas deberían mejorar: el LLM siempre ve el marco y la ESI a la vez.
+
+**Qué se espera perder:**
+- **Coste y tiempo:** unos 25 000 tokens por pregunta frente a unos 1 000; unas 25 veces
+  más. En el nivel gratuito no se paga, pero en producción sí, y cada respuesta tarda más.
+- **"Lost in the middle":** con 122 fragmentos, el modelo puede pasar por alto el artículo
+  bueno si está en medio, o mezclar artículos parecidos de distintos reglamentos.
+- **Abstención:** con toda la normativa delante, puede "encontrar" algo vagamente
+  relacionado en las preguntas sin respuesta y contestar en vez de abstenerse.
+- **Citas menos precisas:** hay más fragmentos que se parecen al correcto.
+
+**Qué se mide:** lo mismo que en el paso 7 (corrección, fidelidad, abstención y citas), más
+los **tokens de entrada** y el **tiempo por pregunta**.
+
+**Por qué es buen experimento:** sale bien de cualquier forma.
+- Si el contexto largo **pierde**, queda demostrado que el RAG aporta calidad, no solo ahorro.
+- Si **gana o empata**, la conclusión honesta es que, para un corpus tan pequeño, el RAG se
+  justifica por coste, latencia y escalabilidad (la UCA tiene cientos de normativas), no por
+  calidad.
+
+Saber *cuándo* hace falta un RAG es tan importante como saber montarlo.
+
+**Cómo se implementa sin tocar el resto:** una clase `ContextoCompleto` con el mismo método
+`buscar()` que el `Buscador`, pero que devuelve siempre los 122 chunks. Así `responder()` y
+`evaluate_generation.py` funcionan igual. Se activa con `--contexto-completo`.
+
+**Riesgo práctico:** el nivel gratuito limita los tokens por minuto. Si se mandan unos 50 000
+tokens por pregunta (respuesta y juez), habrá que alargar la pausa entre preguntas.
+
+### Apuntes: qué pasa si se añaden más PDFs
+Al añadir documentos no se empieza de cero, pero sí hay que volver a pasar por varias fases:
+
+| Pieza | ¿Sirve con documentos nuevos? |
+|---|---|
+| Análisis y extracción (pasos 1-2) | **En parte.** Cada PDF nuevo hay que analizarlo: puede traer formatos no vistos (tablas, numeraciones distintas, escaneados). Pero los validadores (`validar_extraccion.py`, la comprobación de `chunks.py`) avisan si algo se rompe: son la red de seguridad. |
+| Troceado, indexación, búsqueda (pasos 3, 5, 6) | **Sí.** Son genéricos: trabajan con artículos y chunks, vengan de donde vengan. |
+| Evaluación y juez (pasos 4, 6, 7) | **Sí, y es lo más valioso.** Se añaden preguntas de los documentos nuevos, y las 62 actuales pasan a ser **tests de regresión**: comprueban que lo que funcionaba sigue funcionando. |
+| Mejoras del paso 8 | **La idea sí, el código tal cual no.** B tiene escritos a mano `tfgm_esi` y `tfg_uca_2012`. |
+
+**El riesgo principal no es el formato, sino la competencia en la búsqueda.** Más documentos
+significa más chunks compitiendo por los 5 puestos. Es justo lo que le pasó al marco con la
+ESI. Un reglamento de TFG de otra facultad, por ejemplo, competiría con el de la ESI. La
+evaluación lo detectaría: bajaría el Recall de preguntas que antes acertaban.
+
+**Cómo generalizar B:** la idea de fondo es la **jerarquía normativa** (un reglamento marco
+y reglamentos específicos que lo desarrollan). Eso se puede declarar como metadatos en
+`sources.csv`, con una columna que indique qué marco desarrolla cada documento, en vez de
+escribirlo en el código. Igual con `CONTEXTO_DOCUMENTO` (A).
+
+**Lo que de verdad se reutiliza es el método:** diagnosticar, formular hipótesis, cambiar una
+cosa, medir y mirar pregunta a pregunta. Con documentos nuevos se repite el ciclo, más rápido
+porque las herramientas ya existen.
+
+**Decisión de alcance:** para el portfolio basta con el alcance actual (TFG/TFM de la ESI y
+prácticas de la UCA), bien medido, y explicar cómo escalaría. Añadir documentos solo tiene
+sentido como experimento de generalización (¿se mantienen las métricas?), no por volumen.
+
+### Experimento E: resultado
+`python src/evaluate_generation.py --contexto-completo --pausa 10 --etiqueta E_contexto_completo`.
+Todas las respuestas son de `gemini-3.5-flash-lite`: no se usó el modelo de reserva.
+
+| | B1+ (RAG) | **E (todo en el contexto)** |
+|---|---|---|
+| Correcta · parcial · incorrecta | 72 · 21 · 7 % | **98 · 0 · 2 %** |
+| Ambiguas correctas | 45 % | **91 %** |
+| Abstención (sin respuesta) | 100 % | 100 % |
+| Falsas abstenciones | 7 % | 2 % |
+| Precisión de las citas | 88 % | 82 % |
+| Fidelidad | 100 % | 98 % |
+| Tokens de entrada por pregunta | unos 1 700 (mediana de 11 preguntas) | 29 200 (unas **17 veces más**) |
+
+**Comprobación a mano** (un 0 % de parciales es sospechoso, porque el juez se calibró con
+contextos cortos): leídas q047, q061, q049 y q018, las respuestas son **de verdad
+completas**. Explican el marco y la ESI con sus diferencias (q047: "tres titulares y un
+suplente" frente a "tres y dos"), y aciertan preguntas que el buscador nunca encontraba
+(q049, q025, q035, q010). El salto es real, no un fallo del juez. Aun así, el juez puede
+ser algo más indulgente con contextos largos: la calibración no se repitió en estas
+condiciones.
+
+**Los fallos del contexto largo:**
+- **q060** se abstiene ("no aparece información sobre los plazos") y cita a la vez los
+  fragmentos 1 a 54: un comportamiento degenerado que con 5 fragmentos no pasa.
+- **Las citas son menos precisas** (82 %): con todo delante, cita artículos de más.
+- q049 dice que la ESI "también contempla" el trabajo conjunto; la referencia dice que la
+  ESI lo define como individual. Es un matiz que el juez no penalizó.
+
+**Conclusión, la importante del paso 8:** con un corpus de unos 29 000 tokens, **meter toda
+la normativa en el contexto da respuestas mucho mejores que nuestro RAG** (98 % frente al
+72 %). Casi todos los fallos del RAG eran de *recuperación*, y aquí no hay recuperación que
+pueda fallar. El RAG solo gana en:
+1. **Coste:** unas 17 veces menos tokens por pregunta.
+2. **Escala:** si se añaden documentos (calendario, prácticas de la ESI, otros centros), el
+   contexto completo crece con cada uno; el RAG no.
+3. **Límites del nivel gratuito:** los tokens por minuto limitan cuántas preguntas
+   simultáneas aguanta la app con 29 000 tokens cada una.
+
+Para este tamaño de corpus, el RAG por fragmentos **no se justifica por calidad**. Es un
+resultado honesto y útil: un RAG es una herramienta para cuando el corpus no cabe o es
+caro, no un requisito.
+
+**Idea que combina las dos cosas (experimento G):** recuperar **documentos enteros** en vez
+de fragmentos. Primero se decide qué reglamentos tratan la pregunta (TFG o prácticas), y
+después se mete el reglamento completo, o los dos de TFG juntos. Para TFG serían unos
+13 000–15 000 tokens en vez de 29 000, y escala por tema, no por documento.

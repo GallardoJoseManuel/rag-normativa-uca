@@ -17,7 +17,9 @@ import sys
 import chromadb
 from sentence_transformers import SentenceTransformer
 
-from index import INDICE, MODELO, PREFIJOS, nombre_coleccion
+import json
+
+from index import CHUNKS, INDICE, MODELO, PREFIJOS, nombre_coleccion
 
 SUFIJO_PARTE = re.compile(r"_p\d+$")
 
@@ -105,6 +107,27 @@ class Buscador:
                  "texto": texto, **metadatos}
                 for id_, distancia, texto, metadatos in
                 zip(r["ids"][0], r["distances"][0], r["documents"][0], r["metadatas"][0])]
+
+
+class ContextoCompleto:
+    """Paso 8, experimento E: en vez de buscar, devuelve SIEMPRE todos los chunks.
+
+    Tiene el mismo método buscar() que Buscador, así que generate.py y
+    evaluate_generation.py funcionan igual con uno u otro. Los chunks salen en el orden de
+    los reglamentos (el de chunks.json), con los mismos campos que una búsqueda normal.
+    """
+
+    def __init__(self, modelo: str = MODELO):
+        coleccion = chromadb.PersistentClient(path=str(INDICE)).get_collection(nombre_coleccion(modelo))
+        r = coleccion.get(include=["documents", "metadatas"])
+        orden = {c["id"]: i for i, c in enumerate(json.loads(CHUNKS.read_text(encoding="utf-8")))}
+        filas = sorted(zip(r["ids"], r["documents"], r["metadatas"]), key=lambda f: orden[f[0]])
+        self.resultados = [{"id": id_, "unidad": unidad(id_), "similitud": None, "texto": texto, **meta}
+                           for id_, texto, meta in filas]
+        self.nombre_modelo = "contexto completo"
+
+    def buscar(self, pregunta: str, k: int = 5, filtro: dict | None = None) -> list[dict]:
+        return list(self.resultados)  # k y filtro se ignoran: siempre va todo
 
 
 def cita(resultado: dict) -> str:
