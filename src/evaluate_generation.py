@@ -13,7 +13,8 @@ Para cada pregunta genera la respuesta con generate.py y mide:
 
 El juez también se equivoca: con --calibracion se crea eval/calibracion.csv con una muestra
 de respuestas para corregir a mano (sin ver lo que dijo el juez), y con --acuerdo se mide
-cuántas veces coincide el juez con la corrección humana.
+cuántas veces coincide el juez con la corrección humana. Con --etiqueta, la muestra es la de
+ese experimento y va a eval/calibracion__<etiqueta>.csv.
 
 El progreso se guarda después de cada pregunta: si el nivel gratuito corta a medias, al
 volver a ejecutar se continúa donde se quedó (--de-nuevo para empezar de cero).
@@ -23,6 +24,8 @@ Uso (desde la raíz del proyecto, después de index.py; necesita GEMINI_API_KEY 
     python src/evaluate_generation.py --calibracion  # crear la muestra para corregir a mano
     python src/evaluate_generation.py --acuerdo      # comparar juez y corrección humana
     python src/evaluate_generation.py --rejuzgar     # volver a juzgar tras cambiar la rúbrica
+    python src/evaluate_generation.py --etiqueta G_por_tema --calibracion --n-calibracion 10 \\
+        --cuotas "ambigua=4,multi=3"                 # muestra de un experimento del paso 8
 """
 import argparse
 import csv
@@ -170,31 +173,40 @@ def imprimir(m: dict, modelo: str) -> None:
               f"{v['incorrecta']:>9.0%}{v['fidelidad']:>7.0%}")
 
 
-def crear_calibracion(filas: list[dict]) -> None:
-    """Muestra estratificada por tipo para corregir a mano, SIN el veredicto del juez."""
+def crear_calibracion(filas: list[dict], ruta: Path, n: int = N_CALIBRACION,
+                      cuotas: dict[str, int] | None = None) -> None:
+    """Muestra estratificada por tipo para corregir a mano, SIN el veredicto del juez.
+
+    cuotas fija cuántas respuestas de algunos tipos entran (por ejemplo {"ambigua": 4});
+    el resto hasta n se reparte por turnos, una de cada tipo, entre los demás tipos.
+    """
+    cuotas = cuotas or {}
     con = [f for f in filas if f["fuentes"]]
     azar = random.Random(42)  # semilla fija: la muestra es siempre la misma
     por_tipo = {t: [f for f in con if f["tipo"] == t] for t in sorted({f["tipo"] for f in con})}
     muestra = []
-    while len(muestra) < N_CALIBRACION:  # una de cada tipo por turno, hasta llegar a 15
-        for grupo in por_tipo.values():
+    for tipo, cuantas in cuotas.items():
+        muestra += azar.sample(por_tipo[tipo], min(cuantas, len(por_tipo[tipo])))
+    resto = {t: g for t, g in por_tipo.items() if t not in cuotas}
+    while len(muestra) < n and any(f not in muestra for g in resto.values() for f in g):
+        for grupo in resto.values():  # una de cada tipo por turno, hasta llegar a n
             restantes = [f for f in grupo if f not in muestra]
-            if restantes and len(muestra) < N_CALIBRACION:
+            if restantes and len(muestra) < n:
                 muestra.append(azar.choice(restantes))
     # utf-8-sig y ";" para que Excel en español lo abra bien
-    with open(CALIBRACION, "w", encoding="utf-8-sig", newline="") as f:
+    with open(ruta, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["id", "pregunta", "respuesta_referencia", "respuesta_sistema", "humano"])
         for x in sorted(muestra, key=lambda x: x["id"]):
             w.writerow([x["id"], x["pregunta"], x["referencia"], x["respuesta"], ""])
-    print(f"✓ {len(muestra)} respuestas -> {CALIBRACION.relative_to(RAIZ)}")
+    print(f"✓ {len(muestra)} respuestas -> {ruta.relative_to(RAIZ)}")
     print("  Rellena la columna 'humano' con: correcta, parcial o incorrecta.")
 
 
-def acuerdo(filas: list[dict]) -> None:
+def acuerdo(filas: list[dict], ruta: Path) -> None:
     """Compara la corrección humana del CSV con la del juez."""
     juez = {f["id"]: f for f in filas if f["fuentes"]}
-    with open(CALIBRACION, encoding="utf-8-sig", newline="") as f:
+    with open(ruta, encoding="utf-8-sig", newline="") as f:
         humanas = {r["id"]: r["humano"].strip().lower() for r in csv.DictReader(f, delimiter=";")}
     validas = {i: h for i, h in humanas.items() if h in ("correcta", "parcial", "incorrecta")}
     if len(validas) < len(humanas):
@@ -240,6 +252,10 @@ def main() -> None:
     parser.add_argument("--de-nuevo", action="store_true", help="ignorar el progreso guardado")
     parser.add_argument("--calibracion", action="store_true", help="crear eval/calibracion.csv")
     parser.add_argument("--acuerdo", action="store_true", help="medir el acuerdo juez-humano")
+    parser.add_argument("--n-calibracion", type=int, default=N_CALIBRACION,
+                        help=f"respuestas de la muestra de calibración (por defecto {N_CALIBRACION})")
+    parser.add_argument("--cuotas", default="",
+                        help='respuestas fijas por tipo en la muestra, p. ej. "ambigua=4,multi=3"')
     parser.add_argument("--rejuzgar", action="store_true",
                         help="volver a juzgar las respuestas guardadas (tras cambiar la rúbrica)")
     parser.add_argument("--reserva-marco", type=int, default=RESERVA_MARCO,
@@ -265,7 +281,13 @@ def main() -> None:
     if args.calibracion or args.acuerdo:
         if not filas:
             sys.exit(f"✗ Primero hay que evaluar: no existe {ruta.relative_to(RAIZ)}")
-        crear_calibracion(filas) if args.calibracion else acuerdo(filas)
+        # Cada experimento tiene su CSV: el de la línea base (calibracion.csv) no se pisa.
+        csv_cal = CALIBRACION.with_name(f"calibracion{sufijo}.csv")
+        if args.calibracion:
+            cuotas = {t: int(c) for t, c in (p.split("=") for p in args.cuotas.split(",") if p)}
+            crear_calibracion(filas, csv_cal, args.n_calibracion, cuotas)
+        else:
+            acuerdo(filas, csv_cal)
         return
 
     if args.rejuzgar:

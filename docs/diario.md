@@ -1954,10 +1954,7 @@ no con el de documentos.
   preguntas. 2 (q013 y q026) reciben los dos temas por precaución; para ellas, G = E.
 - **Tamaño:** tema TFG, 13 060 tokens; tema prácticas, 16 399. Media ponderada por
   pregunta: **unos 15 100 tokens**, la mitad que E.
-- **Incidencia:** la evaluación se cortó tres veces por errores de red (`ConnectError`, el
-  servidor cerraba la conexión). Como se guarda el progreso, se continuó sin perder nada.
-  Se añadió a `llamar()` (`generate.py`) el reintento ante errores de red, además de los
-  429 y 503.
+
 
 | | B1+ (fragmentos) | **G (tema)** | E (todo) |
 |---|---|---|---|
@@ -1985,3 +1982,39 @@ del 72 % al 95 % de correctas.
 **Pendiente antes de decidir:** comprobar el juez con contextos largos. Se calibró con
 respuestas de B1 (5 fragmentos), y en E y G casi no pone parciales. Hay que corregir a mano
 una muestra de respuestas de G para confirmar que la comparación con B1+ es justa.
+
+### Mini calibración del juez con contexto largo
+
+`evaluate_generation.py` ahora crea la muestra de calibración de un experimento concreto
+(`--etiqueta G_por_tema --calibracion`) en un CSV propio, `eval/calibracion__G_por_tema.csv`,
+sin pisar el de la línea base. Dos opciones nuevas: `--n-calibracion` (tamaño de la muestra)
+y `--cuotas` (respuestas fijas por tipo).
+
+Muestra: **10 respuestas de G**, con 4 ambiguas y 3 multi (donde la regla de "las dos
+normas" importa y donde un juez blando se notaría) y una de cada tipo restante. Mismo
+método que la calibración del paso 7: semilla fija, corrección a mano **sin ver el
+veredicto del juez**, y después `--acuerdo` para compararlos.
+
+Qué leer del resultado: si el acuerdo se parece al del paso 7 (12/15) y los desacuerdos no
+van todos en el sentido "el juez da correcta y el humano parcial", la comparación con B1+ es
+justa. Si el juez resulta sistemáticamente más blando con contextos largos, las cifras de E y G
+están infladas y hay que tenerlo en cuenta al decidir.
+
+**Resultado: acuerdo 8/10 (80 %)**, parecido al del paso 7 (12/15). Esta vez la corrección
+la hizo Claude, no una persona, así que es una segunda opinión y conviene revisarla a mano.
+Los dos desacuerdos van en la misma dirección y por la misma regla:
+
+- **q022** (tutor de la escuela y de empresa): la respuesta solo da el marco (dos tutores si
+  hay convenio de prácticas) y le falta el cotutor de la ESI. El juez lo reconoce en su
+  justificación ("aunque omita la mención específica a la ESI") y aun así pone correcta.
+- **q061** (plazos de defensa): solo da la ESI y le falta el acta del marco con día, lugar y
+  hora. El juez pone correcta.
+
+q045, en la que coinciden (parcial), es dudosa: aplica la regla del marco (básicas y
+obligatorias) también a la ESI, que exige todas las materias. Podría considerarse incorrecta.
+
+**Lectura:** con contextos largos el juez se salta a veces la regla obligatoria de "las dos
+normas" y da por correctas respuestas que solo cubren una. Así que las cifras de G (y
+probablemente las de E) están algo infladas: con 2 de 10 mal en la muestra, la tasa real de
+correctas estaría más cerca del 85-90 % que del 95 %. Aun así, la ventaja sobre B1+ (72 %) se
+mantiene con margen. Con solo 10 respuestas no conviene afinar más la cifra.
