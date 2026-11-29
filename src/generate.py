@@ -1,7 +1,9 @@
 """Paso 7: responde una pregunta con un LLM a partir de los chunks recuperados.
 
-1. retrieve.py busca los k chunks más parecidos a la pregunta.
-2. Se monta UN texto con los chunks numerados [1]..[k] y la pregunta, y se envía al LLM
+1. retrieve.py decide de qué tema es la pregunta (TFG/TFM o prácticas) y devuelve los
+   reglamentos de ese tema completos (ContextoPorTema, decisión del paso 8). Con
+   --fragmentos se usan solo los k chunks más parecidos (Buscador, el RAG por fragmentos).
+2. Se monta UN texto con los chunks numerados [1]..[n] y la pregunta, y se envía al LLM
    junto con las instrucciones (system prompt).
 3. El LLM devuelve una salida estructurada (JSON): si ha encontrado la información, la
    respuesta con citas [n] y los números de los fragmentos que ha usado.
@@ -17,6 +19,7 @@ de reserva.
 Uso (desde la raíz del proyecto, después de index.py):
     python src/generate.py "¿Las prácticas se cobran?"
     python src/generate.py "¿Cuántas horas al día?" --modelo gemini-3.5-flash-lite
+    python src/generate.py "¿Quién forma el tribunal?" --fragmentos -k 5
 """
 import argparse
 import sys
@@ -33,7 +36,7 @@ except ImportError:
     from httpx import TransportError
 from pydantic import BaseModel, Field
 
-from retrieve import Buscador, cita
+from retrieve import Buscador, ContextoPorTema, cita
 
 RAIZ = Path(__file__).resolve().parent.parent
 load_dotenv(RAIZ / ".env")
@@ -140,10 +143,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Responde una pregunta sobre la normativa.")
     parser.add_argument("pregunta")
     parser.add_argument("--modelo", default=MODELO_LLM, help=f"modelo de Gemini (por defecto {MODELO_LLM})")
-    parser.add_argument("-k", type=int, default=K, help=f"chunks que se pasan al LLM (por defecto {K})")
+    parser.add_argument("--fragmentos", action="store_true",
+                        help="pasar al LLM solo los k chunks más parecidos en vez de los reglamentos del tema")
+    parser.add_argument("-k", type=int, default=K, help=f"chunks con --fragmentos (por defecto {K})")
     args = parser.parse_args()
 
-    resultado = responder(args.pregunta, Buscador(), genai.Client(), args.modelo, args.k)
+    # Paso 8: los reglamentos completos del tema aciertan bastante más que los 5 fragmentos
+    # (experimento G frente a B1+, ver docs/diario.md); el buscador por fragmentos queda
+    # como alternativa si un tema crece demasiado.
+    buscador = Buscador() if args.fragmentos else ContextoPorTema()
+    resultado = responder(args.pregunta, buscador, genai.Client(), args.modelo, args.k)
     print(f"\n{resultado['respuesta']}\n")
     for f in resultado["fuentes"]:
         print(f"  [{f['n']}] {f['cita']}")

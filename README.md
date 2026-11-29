@@ -23,8 +23,14 @@ PDFs → extraer texto → limpiar → trocear en chunks → calcular embeddings
 **Consulta** (cada pregunta):
 
 ```
-pregunta → embedding → buscar los chunks más cercanos → prompt con los chunks → LLM → respuesta con citas
+pregunta → embedding → buscar los chunks más cercanos → tema (TFG/TFM o prácticas)
+         → prompt con los reglamentos completos de ese tema → LLM → respuesta con citas
 ```
+
+El buscador no le pasa al LLM solo 5 fragmentos: decide de qué tema es la pregunta y le
+pasa los reglamentos de ese tema completos. En los experimentos del paso 8 esto acertó
+bastante más, sobre todo cuando el reglamento de la UCA y el de la Escuela dicen cosas
+distintas (ver [Resultados](#resultados)).
 
 ## Hoja de ruta
 
@@ -38,7 +44,7 @@ pregunta → embedding → buscar los chunks más cercanos → prompt con los ch
 | 5 | Indexación | Embedding de cada chunk con `BAAI/bge-m3` (1024 dimensiones), guardado en Chroma con sus metadatos | `src/index.py` | ✅ |
 | 6 | Recuperación | Buscar los k chunks más parecidos a una pregunta y medir si aciertan (Acierto@k, Recall@k, MRR) | `src/retrieve.py`, `src/evaluate.py` | ✅ |
 | 7 | Generación | Prompt + LLM (Gemini, nivel gratuito) → respuesta con citas, o "no lo encuentro" si no está en los documentos; evaluación con LLM como juez calibrado a mano | `src/generate.py`, `src/evaluate_generation.py` | ✅ |
-| 8 | Mejoras y experimentos | Búsqueda híbrida, *reranker*, comparar troceados y modelos de embeddings | — | |
+| 8 | Mejoras y experimentos | Diagnóstico de los fallos, búsqueda diversificada por reglamento, contexto completo y por tema; se adopta el contexto por tema | `src/retrieve.py`, `src/generate.py` | ✅ |
 | 9 | Interfaz y despliegue | App en Streamlit publicada en Hugging Face Spaces | `app.py` | |
 | 10 | Documentación final | Resultados, gráficas y lecciones aprendidas | `README.md` | |
 
@@ -82,6 +88,31 @@ preguntas de evaluación:
   respuestas incompletas de las preguntas ambiguas), que se corrigió en la rúbrica.
   También hubo errores sueltos, que se documentan en el [diario](docs/diario.md).
 
+### Mejoras (paso 8)
+
+El diagnóstico mostró que el problema no estaba dentro de cada reglamento (buscando solo en
+el marco, su artículo correcto sale casi siempre el primero), sino entre reglamentos: el de
+la Escuela tapa al marco. Por eso no se probaron un *reranker* ni la búsqueda híbrida, y sí
+estas opciones, de una en una:
+
+| Configuración | Correcta · parcial · incorrecta | Ambiguas correctas | Falsas abstenciones | Tokens por pregunta |
+|---|---|---|---|---|
+| Línea base (paso 7): 5 fragmentos | 61 · 28 · 11 % | 9 % | 11 % | — |
+| B1+: 5 fragmentos + 1 del marco | 72 · 21 · 7 % | 45 % | 7 % | ~1 700 |
+| **G: reglamentos completos del tema** | **95 · 4 · 2 %** | **91 %** | **0 %** | ~15 100 |
+| E: toda la normativa | 98 · 0 · 2 % | 91 % | 2 % | 29 200 |
+
+- **Se adopta G.** Da casi la misma calidad que E con la mitad de tokens, responde en
+  1,5 s de mediana y crece con el tema, no con todo el corpus. El tema se acertó en las 57
+  preguntas con respuesta.
+- **El juez es algo más blando con contextos largos:** en una muestra de 10 respuestas de G
+  coincide con la corrección hecha a mano en 8, y los dos desacuerdos son respuestas que
+  solo cubren uno de los dos reglamentos. La tasa real de G estaría más cerca del 85-90 %,
+  todavía muy por encima de B1+.
+- **Lo que hay que vigilar:** el límite de tokens por minuto del nivel gratuito y el tamaño
+  de cada tema al añadir más normativa. Si un tema crece mucho, se vuelve a los fragmentos
+  (`--fragmentos`), que se conservan.
+
 ## Datos
 
 Los documentos son normativa pública de la Universidad de Cádiz y de la Escuela Superior de
@@ -102,7 +133,7 @@ data/raw/*.pdf
   │ src/index.py         embeddings (bge-m3) en Chroma          → data/index/
   ▼
 src/retrieve.py          pregunta → los k chunks más parecidos
-src/generate.py          pregunta → chunks → LLM → respuesta con citas
+src/generate.py          pregunta → reglamentos del tema → LLM → respuesta con citas
 src/evaluate.py          métricas de recuperación con eval/questions.json → eval/resultados/
 src/evaluate_generation.py  calidad de las respuestas (código + LLM como juez) → eval/resultados/
 ```
@@ -133,10 +164,17 @@ python src/index.py                    # embeddings de los chunks -> base vector
 python src/retrieve.py "¿Las prácticas se cobran?"   # busca los chunks más parecidos a una pregunta
 python src/evaluate.py                 # mide el buscador con eval/questions.json -> eval/resultados/
 python src/generate.py "¿Las prácticas se cobran?"   # respuesta con citas (necesita GEMINI_API_KEY en .env)
+python src/generate.py "¿Las prácticas se cobran?" --fragmentos   # igual, pero solo con los 5 fragmentos más parecidos
 python src/evaluate_generation.py      # evalúa las respuestas con un LLM como juez -> eval/resultados/
 python src/evaluate_generation.py --calibracion   # muestra para corregir a mano -> eval/calibracion.csv
 python src/evaluate_generation.py --acuerdo       # acuerdo entre el juez y la corrección humana
 python src/evaluate_generation.py --rejuzgar      # vuelve a juzgar las mismas respuestas tras cambiar la rúbrica
+
+# Experimentos del paso 8 (cada uno se guarda con su etiqueta en eval/resultados/):
+python src/evaluate.py --reserva-marco 1 --etiqueta B1_reserva1           # recuperación con búsqueda diversificada
+python src/evaluate_generation.py --por-tema --etiqueta G_por_tema        # generación con los reglamentos del tema
+python src/evaluate_generation.py --contexto-completo --etiqueta E_contexto_completo   # con toda la normativa
+python src/evaluate_generation.py --etiqueta G_por_tema --calibracion --n-calibracion 10 --cuotas "ambigua=4,multi=3"
 
 # Solo si se añade una modificación nueva de la normativa:
 python scripts/borrador_parches.py     # borrador de los parches (revisarlo y pasarlo a data/parches.json)

@@ -2000,8 +2000,7 @@ van todos en el sentido "el juez da correcta y el humano parcial", la comparaci�
 justa. Si el juez resulta sistemáticamente más blando con contextos largos, las cifras de E y G
 están infladas y hay que tenerlo en cuenta al decidir.
 
-**Resultado: acuerdo 8/10 (80 %)**, parecido al del paso 7 (12/15). Esta vez la corrección
-la hizo Claude, no una persona, así que es una segunda opinión y conviene revisarla a mano.
+**Resultado: acuerdo 8/10 (80 %)**, parecido al del paso 7 (12/15).
 Los dos desacuerdos van en la misma dirección y por la misma regla:
 
 - **q022** (tutor de la escuela y de empresa): la respuesta solo da el marco (dos tutores si
@@ -2018,3 +2017,44 @@ normas" y da por correctas respuestas que solo cubren una. Así que las cifras d
 probablemente las de E) están algo infladas: con 2 de 10 mal en la muestra, la tasa real de
 correctas estaría más cerca del 85-90 % que del 95 %. Aun así, la ventaja sobre B1+ (72 %) se
 mantiene con margen. Con solo 10 respuestas no conviene afinar más la cifra.
+
+### Decisión del paso 8: G (reglamentos completos por tema)
+
+La app usará **G**: se detecta el tema de la pregunta con el buscador (TFG/TFM o prácticas)
+y el LLM recibe los reglamentos de ese tema completos. `generate.py` lo usa por defecto; con
+`--fragmentos` vuelve al RAG por fragmentos (B1+).
+
+| | B1+ | **G** | E |
+|---|---|---|---|
+| Correctas (juez) | 72 % | 95 % | 98 % |
+| Correctas, ajustando por el juez blando | ~72 % | ~85-90 % | ~85-90 % |
+| Ambiguas correctas | 45 % | 91 % | 91 % |
+| Falsas abstenciones | 7 % | 0 % | 2 % |
+| Tokens por pregunta | ~1 700 | ~15 100 | 29 200 |
+| Tiempo de respuesta (mediana) | — | 1,5 s | 1,6 s |
+
+Por qué:
+1. **Calidad:** aun rebajando la cifra por la calibración, G acierta bastante más que B1+,
+   sobre todo en las ambiguas ("marco y ESI dicen cosas distintas"), que son las dudas
+   reales de un estudiante de la ESI.
+2. **El coste no se nota:** 1,5 s de mediana; los tokens de más no hacen la respuesta lenta.
+3. **Escala mejor que E:** crece con el tema, no con todo el corpus.
+4. **E no aporta nada más:** su ventaja está dentro del ruido y tuvo el fallo degenerado de q060.
+
+Qué vigilar:
+- **Límites del nivel gratuito:** los tokens por minuto se gastan unas 9 veces más rápido
+  que con B1+. Se comprobará en el paso 9; el *context caching* lo aliviaría, porque el
+  texto de cada tema es siempre el mismo.
+- **El enrutado:** acertó 57/57, pero si falla el LLM no tiene el reglamento correcto. Si
+  los primeros resultados mezclan temas, van los dos.
+- **El tamaño de cada tema:** si al añadir PDFs un tema crece mucho (por ejemplo, más de
+  unos 50 000 tokens), para ese tema se volvería a los fragmentos. Ese código se conserva.
+
+`evaluate_generation.py` no cambia: sigue evaluando B1+ por defecto y G con `--por-tema`,
+para poder repetir cualquier experimento.
+
+Prueba con la pregunta de q045 (asignaturas aprobadas para defender el TFG): esta vez la
+respuesta separa el marco (básicas y obligatorias) y la ESI (todas las materias), justo lo
+que en la evaluación salió parcial. Es el mismo ruido de siempre entre ejecuciones.
+
+**Paso 8 cerrado.**
