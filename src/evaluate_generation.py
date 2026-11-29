@@ -40,7 +40,7 @@ from google import genai
 from pydantic import BaseModel, Field
 
 from generate import MODELO_LLM, MODELOS_RESERVA, contexto, llamar, responder
-from retrieve import MODO_MARCO, RESERVA_MARCO, Buscador, ContextoCompleto
+from retrieve import MODO_MARCO, RESERVA_MARCO, Buscador, ContextoCompleto, ContextoPorTema
 
 RAIZ = Path(__file__).resolve().parent.parent
 PREGUNTAS = RAIZ / "eval" / "questions.json"
@@ -248,6 +248,8 @@ def main() -> None:
                         help="sustituir el último fragmento por el del marco o añadirlo (experimento B)")
     parser.add_argument("--contexto-completo", action="store_true",
                         help="sin buscador: el LLM recibe todos los chunks (experimento E)")
+    parser.add_argument("--por-tema", action="store_true",
+                        help="el LLM recibe los reglamentos completos del tema de la pregunta (experimento G)")
     parser.add_argument("--pausa", type=float, default=PAUSA,
                         help=f"segundos entre llamadas (por defecto {PAUSA}); subirla si salta el límite por minuto")
     parser.add_argument("--etiqueta", default="",
@@ -277,6 +279,7 @@ def main() -> None:
         pendientes = [q for q in preguntas if q["id"] not in hechas]
         print(f"{len(hechas)} preguntas ya evaluadas, {len(pendientes)} pendientes")
         buscador = (ContextoCompleto() if args.contexto_completo
+                    else ContextoPorTema() if args.por_tema
                     else Buscador(reserva_marco=args.reserva_marco, modo_marco=args.modo_marco))
         cliente = genai.Client()
 
@@ -294,6 +297,7 @@ def main() -> None:
         "configuracion": {"modelo": args.modelo, "juez": args.modelo, "fecha": date.today().isoformat(),
                           "etiqueta": args.etiqueta or "linea_base", "reserva_marco": args.reserva_marco,
                           "modo_marco": args.modo_marco, "contexto_completo": args.contexto_completo,
+                          "por_tema": args.por_tema,
                           "k": 5, "n_preguntas": len(filas)},
         "metricas": metricas, "detalle": filas}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n-> {ruta.relative_to(RAIZ)}")

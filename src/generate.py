@@ -10,8 +10,9 @@ El LLM no busca nada por su cuenta ni tiene memoria entre preguntas: solo lee lo
 mandamos. El proveedor es Gemini (nivel gratuito); la clave se lee de la variable de
 entorno GEMINI_API_KEY, que se carga del archivo .env (ignorado por git).
 
-El nivel gratuito a veces responde "alta demanda" (503) o "límite alcanzado" (429): se
-reintenta con espera creciente y, si sigue fallando, se prueba con el modelo de reserva.
+El nivel gratuito a veces responde "alta demanda" (503) o "límite alcanzado" (429), o corta
+la conexión: se reintenta con espera creciente y, si sigue fallando, se prueba con el modelo
+de reserva.
 
 Uso (desde la raíz del proyecto, después de index.py):
     python src/generate.py "¿Las prácticas se cobran?"
@@ -25,6 +26,11 @@ from pathlib import Path
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
+
+try:  # la librería de Gemini usa httpx2 (o httpx, según la versión) para las peticiones
+    from httpx2 import TransportError
+except ImportError:
+    from httpx import TransportError
 from pydantic import BaseModel, Field
 
 from retrieve import Buscador, cita
@@ -103,6 +109,10 @@ def llamar(cliente: genai.Client, modelos: list[str], prompt: str,
                     raise
                 ultimo_error = error
                 time.sleep(5 * 2 ** intento)  # 5 s, 10 s, 20 s
+            except TransportError as error:
+                # Corte de red (el servidor cierra la conexión, tiempo agotado): también se reintenta.
+                ultimo_error = error
+                time.sleep(5 * 2 ** intento)
     raise RuntimeError(f"Ningún modelo ha respondido: {ultimo_error}")
 
 

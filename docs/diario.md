@@ -1904,3 +1904,84 @@ caro, no un requisito.
 de fragmentos. Primero se decide qué reglamentos tratan la pregunta (TFG o prácticas), y
 después se mete el reglamento completo, o los dos de TFG juntos. Para TFG serían unos
 13 000–15 000 tokens en vez de 29 000, y escala por tema, no por documento.
+
+### Apuntes: por qué gana el contexto completo y qué pasa al crecer el corpus
+**Por qué gana aquí:**
+1. **El corpus es pequeño:** 122 chunks, unos 29 000 tokens. Cabe entero de sobra.
+2. **El cuello de botella del RAG era la recuperación:** casi todos los fallos venían de no
+   encontrar el fragmento (la sigla "TFG", el marco tapado por la ESI). Sin buscador, ese
+   fallo desaparece.
+3. **Las preguntas necesitan relacionar documentos** (marco frente a ESI, curriculares
+   frente a extracurriculares). Con 5 fragmentos falta casi siempre una parte; con todo
+   delante, el LLM ve las dos.
+
+**Qué pasa si el corpus crece (más PDFs):**
+
+| Aspecto | Contexto completo | RAG |
+|---|---|---|
+| Tokens y coste por pregunta | Crecen **en proporción** al corpus: el doble de normativa, el doble de coste | Casi constantes: siempre unos 5 o 6 fragmentos |
+| Tiempo de respuesta | Crece: el modelo tiene que leer todo antes de escribir la primera palabra | Casi constante |
+| Calidad | **Tiende a bajar:** más fragmentos parecidos, más "lost in the middle", más fallos como q060 | Depende del buscador; puede bajar por competencia entre documentos, pero se puede medir y mejorar |
+| Límite duro | La ventana de contexto: si el corpus no cabe, no funciona | No tiene |
+| Nivel gratuito | Los tokens por minuto limitan mucho los usuarios simultáneos | Aguanta muchos más |
+
+**Precisión con los términos:** "17 veces más tokens" no es "17 veces más lento". Con
+Gemini Flash-Lite, leer 29 000 tokens es rápido (mediana de 1,6 s por respuesta en E). El
+tiempo crece con el contexto, pero no en la misma proporción. Lo que sí escala de forma
+lineal es el **coste** y el **consumo de cuota**. Con contenido que no cambia, el *caching*
+de contexto del proveedor (reutilizar el prefijo ya procesado) abarata el coste, pero no
+evita los problemas de calidad ni el límite de la ventana.
+
+**La idea clave: hay un punto de cruce.** Con un corpus pequeño gana el contexto completo;
+cuanto más crece, más se reduce su ventaja y más gana el RAG. Nuestro proyecto está, hoy,
+claramente del lado del contexto completo. Si se añade mucha normativa, se pasa al otro
+lado. Por eso el trabajo del paso 8 sobre el buscador no se pierde: es lo que hará falta al
+escalar.
+
+**Diseño intermedio (G):** recuperar por *tema* o *documento* en vez de por fragmento. Gasta
+menos que E, no pierde contexto dentro de un reglamento y escala con el número de temas,
+no con el de documentos.
+
+### Experimento G: reglamentos completos por tema
+- **Idea:** término medio entre B1+ y E. Primero se decide el **tema** de la pregunta y luego
+  el LLM recibe **los reglamentos completos de ese tema**.
+- **Cambio** (`retrieve.py`): `TEMAS` define qué reglamentos forman cada tema ("tfg": marco
+  y ESI; "practicas": prácticas UCA). `TEMA_DE` es el diccionario inverso (documento →
+  tema), construido a partir de `TEMAS` para tener una sola fuente de verdad. Clase
+  `ContextoPorTema`: búsqueda normal, los temas de los 5 primeros resultados y todos los
+  chunks de esos temas. En la evaluación se activa con `--por-tema`.
+- **Enrutado, medido sin LLM:** el tema elegido incluye el de las fuentes en **57 de 57**
+  preguntas. 2 (q013 y q026) reciben los dos temas por precaución; para ellas, G = E.
+- **Tamaño:** tema TFG, 13 060 tokens; tema prácticas, 16 399. Media ponderada por
+  pregunta: **unos 15 100 tokens**, la mitad que E.
+- **Incidencia:** la evaluación se cortó tres veces por errores de red (`ConnectError`, el
+  servidor cerraba la conexión). Como se guarda el progreso, se continuó sin perder nada.
+  Se añadió a `llamar()` (`generate.py`) el reintento ante errores de red, además de los
+  429 y 503.
+
+| | B1+ (fragmentos) | **G (tema)** | E (todo) |
+|---|---|---|---|
+| Correcta · parcial · incorrecta | 72 · 21 · 7 % | **95 · 4 · 2 %** | 98 · 0 · 2 % |
+| Ambiguas correctas | 45 % | 91 % | 91 % |
+| Abstención (sin respuesta) | 100 % | 100 % | 100 % |
+| Falsas abstenciones | 7 % | **0 %** | 2 % |
+| Precisión de las citas | 88 % | 84 % | 82 % |
+| Fidelidad | 100 % | 100 % | 98 % |
+| Tokens por pregunta | ~1 700 | ~15 100 | 29 200 |
+
+**G frente a E, pregunta a pregunta** (cambian 4, una diferencia del tamaño del ruido):
+- **q060:** G la responde bien y E tenía el fallo degenerado (abstenerse citando 54
+  fragmentos). Con menos texto delante, ese fallo desaparece.
+- **q033:** G entiende "¿cuánto tiempo tengo para *presentar*?" como plazo de entrega, no
+  como duración de la defensa. Es una pregunta ambigua y un fallo de interpretación,
+  no de contexto (el artículo estaba).
+- **q045 y q062:** parciales en G, correctas en E. Dentro del ruido normal entre
+  ejecuciones (3-4 preguntas).
+
+**Conclusión:** **G da prácticamente la misma calidad que E con la mitad de tokens**, y
+escala por temas, no por documentos. Frente a B1+ gasta unas 9 veces más tokens, pero sube
+del 72 % al 95 % de correctas.
+
+**Pendiente antes de decidir:** comprobar el juez con contextos largos. Se calibró con
+respuestas de B1 (5 fragmentos), y en E y G casi no pone parciales. Hay que corregir a mano
+una muestra de respuestas de G para confirmar que la comparación con B1+ es justa.

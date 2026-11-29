@@ -130,6 +130,33 @@ class ContextoCompleto:
         return list(self.resultados)  # k y filtro se ignoran: siempre va todo
 
 
+TEMAS = {"tfg": ["tfg_uca_2012", "tfgm_esi"],
+         "practicas": ["practicas_uca_2012"]}
+TEMA_DE = {doc: tema for tema, docs in TEMAS.items() for doc in docs}
+
+
+class ContextoPorTema:
+    """Paso 8, experimento G: recupera TEMAS enteros en vez de fragmentos.
+
+    1. Búsqueda normal (sin diversificar): los VENTANA primeros resultados dicen de qué
+       tema es la pregunta (los temas de sus documentos).
+    2. Devuelve todos los chunks de los reglamentos de esos temas, completos y en orden.
+    Si los primeros resultados son de dos temas, van los dos (equivale a ContextoCompleto).
+    """
+
+    def __init__(self, modelo: str = MODELO):
+        self.buscador = Buscador(modelo, reserva_marco=0)
+        self.todos = ContextoCompleto(modelo).resultados
+        self.nombre_modelo = "contexto por tema"
+
+    def temas(self, pregunta: str) -> set[str]:
+        return {TEMA_DE[r["documento"]] for r in self.buscador.buscar(pregunta, k=VENTANA)}
+
+    def buscar(self, pregunta: str, k: int = 5, filtro: dict | None = None) -> list[dict]:
+        temas = self.temas(pregunta)
+        return [r for r in self.todos if TEMA_DE[r["documento"]] in temas]  # k y filtro se ignoran
+
+
 def cita(resultado: dict) -> str:
     """Referencia legible de un chunk: 'Art. 22 (apartados 7-14) · practicas_uca_2012'."""
     if resultado["tipo"] == "articulo":
