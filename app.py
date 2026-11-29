@@ -11,10 +11,14 @@ Streamlit vuelve a ejecutar este script entero cada vez que el usuario hace algo
 lo lento (cargar bge-m3 y la colección de Chroma) va en una función con @st.cache_resource,
 que se ejecuta una sola vez, y el historial va en st.session_state.
 
+Cuando el LLM se abstiene, la pregunta se guarda de forma anónima con src/registro.py (en
+local o, en el Space, en un dataset privado de Hugging Face) y la app lo avisa.
+
 Uso (desde la raíz del proyecto, después de index.py; necesita GEMINI_API_KEY en .env):
     streamlit run app.py
 """
 import csv
+import re
 import sys
 from pathlib import Path
 
@@ -26,6 +30,7 @@ sys.path.insert(0, str(RAIZ / "src"))  # para importar los módulos del pipeline
 from google import genai  # noqa: E402
 
 from generate import responder  # noqa: E402  (carga también el .env)
+from registro import Registro  # noqa: E402
 from retrieve import ContextoPorTema  # noqa: E402
 
 # Nombres cortos para las citas (los títulos de sources.csv son muy largos).
@@ -34,6 +39,7 @@ NOMBRES = {
     "tfgm_esi": "Reglamento de TFG/TFM de la ESI",
     "practicas_uca_2012": "Reglamento de prácticas externas de la UCA",
 }
+CITAS = re.compile(r"(?:,?\s*\[\d+(?:\s*,\s*\d+)*\])+")  # [3], [3], [45] o [36, 44, 46]
 EJEMPLOS = [
     "¿Las prácticas en empresa se cobran?",
     "¿Quién forma el tribunal del TFG en la ESI?",
@@ -52,7 +58,11 @@ propias de otros centros o másteres ni las prácticas específicas de la ESI.
 - Haz preguntas completas: cada pregunta se responde por separado, sin tener en cuenta \
 las anteriores.
 - Las respuestas son orientativas. Comprueba siempre el artículo citado y, ante la duda, \
-consulta con tu tutor o con la secretaría del centro."""
+consulta con tu tutor o con la secretaría del centro.
+
+**Privacidad:** si la herramienta no encuentra la respuesta, la pregunta se guarda de forma \
+anónima (solo el texto y la fecha) para saber qué normativa falta añadir. No escribas datos \
+personales en tus preguntas."""
 
 
 @st.cache_data
@@ -66,6 +76,12 @@ def fuentes_csv() -> dict[str, dict]:
 @st.cache_resource(show_spinner="Cargando el buscador (solo la primera vez)...")
 def cargar() -> tuple[ContextoPorTema, genai.Client]:
     return ContextoPorTema(), genai.Client()
+
+
+@st.cache_resource
+def registro() -> Registro:
+    """Uno para toda la app: todas las sesiones escriben en el mismo archivo."""
+    return Registro()
 
 
 def mostrar_fuentes(fuentes: list[dict]) -> None:
@@ -99,7 +115,8 @@ def mostrar(mensaje: dict) -> None:
             mostrar_fuentes(mensaje.get("fuentes", []))
             if mensaje.get("encontrado") is False:
                 st.caption("No está en la normativa que consulta esta herramienta. "
-                           "Mira el apartado «Qué no cubre» o pregunta en la secretaría del centro.")
+                           "Mira el apartado «Qué no cubre» o pregunta en la secretaría del centro. "
+                           "Tu pregunta se ha guardado de forma anónima para saber qué falta añadir.")
 
 
 def contestar(pregunta: str) -> dict:
@@ -114,6 +131,14 @@ def contestar(pregunta: str) -> dict:
     except Exception:
         return {"rol": "assistant", "error": True,
                 "texto": "Ha habido un error inesperado al generar la respuesta. Prueba de nuevo."}
+    if not r["encontrado"]:
+        try:
+            registro().anotar(pregunta)
+        except Exception:  # el registro nunca debe impedir que el usuario vea la respuesta
+            pass
+        # Una abstención no cita nada. A veces el LLM añade "[1, 2, ..., 54]" (el fallo
+        # degenerado que se vio en q060 del experimento E): se quita, con sus fuentes.
+        r["respuesta"], r["fuentes"] = CITAS.sub("", r["respuesta"]), []
     return {"rol": "assistant", "texto": r["respuesta"], "fuentes": r["fuentes"],
             "encontrado": r["encontrado"]}
 

@@ -2191,3 +2191,30 @@ toma la URL de `sources.csv` por el id del documento, como ya hacía con las mod
 solo usa la del chunk si el documento no está en el CSV. El enlace sigue abriendo el PDF
 entero; abrirlo en la página del artículo (`#page=N`) queda pendiente de ver si
 `articulos.py` conserva las páginas.
+
+### Parte 2: registro de las preguntas sin respuesta
+
+`src/registro.py` apunta cada pregunta en la que el LLM se abstiene, para saber qué dudas
+reales se quedan sin respuesta y qué normativa convendría añadir.
+
+- **Qué se guarda:** solo el texto de la pregunta y la fecha (UTC), en formato JSON Lines (una
+  línea JSON por pregunta). Nada que identifique a quien pregunta. La app lo avisa en el menú
+  lateral (con la recomendación de no escribir datos personales) y en la propia respuesta
+  cuando se ha guardado.
+- **Dónde:** en la carpeta `registro/` (ignorada por git). En el Space, el disco se borra al
+  reiniciarse, así que si está definida la variable `REGISTRO_DATASET`, un `CommitScheduler`
+  de `huggingface_hub` sube la carpeta a ese *dataset* privado cada 10 minutos, en un hilo
+  aparte, con el token de `HF_TOKEN`.
+- **Detalles:** un archivo por arranque de la app (con un sufijo aleatorio), para que dos
+  arranques no se pisen al subir; se escribe con el cerrojo del scheduler, para que no suba
+  una línea a medias; y si el registro falla, la app sigue respondiendo.
+
+Probado en local con "¿Cuándo es la fecha límite para entregar el TFG este curso?": se
+abstiene, avisa y la pregunta aparece en `registro/`. Es justo un hueco conocido (el
+calendario no está indexado), buena señal de que el registro sirve para lo que se quiere. La
+subida al *dataset* no se puede probar hasta la parte 3, que necesita la cuenta y el token.
+
+**Abstenciones con citas.** En esa misma prueba volvió a salir el fallo degenerado de q060
+(experimento E): "no está en la normativa [1, 2, 3, ..., 54]". Ahora la app quita las citas
+del texto y no muestra fuentes cuando el LLM se abstiene. Es un arreglo de presentación: no
+cambia lo evaluado, porque la abstención se mide con el campo `encontrado`.

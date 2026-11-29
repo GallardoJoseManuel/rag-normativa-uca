@@ -1,0 +1,58 @@
+"""Paso 9, parte 2: registro anónimo de las preguntas que la app no sabe responder.
+
+Cuando el LLM se abstiene, la pregunta se apunta (solo el texto y la fecha, nada que
+identifique a quien pregunta) en un archivo JSON Lines de la carpeta registro/. Sirve para
+saber qué dudas reales se quedan sin respuesta y qué normativa convendría añadir.
+
+En Hugging Face Spaces el disco no es permanente: lo que se escribe se pierde cuando el Space
+se reinicia o se duerme. Por eso, si está definida la variable de entorno REGISTRO_DATASET
+(por ejemplo "usuario/normativa-uca-registro"), un CommitScheduler de huggingface_hub sube la
+carpeta a ese dataset privado cada MINUTOS minutos, en un hilo aparte. Usa el token de la
+variable HF_TOKEN (con permiso de escritura). Sin REGISTRO_DATASET, el registro se queda en
+local (registro/, ignorada por git).
+"""
+import json
+import logging
+import os
+import threading
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+CARPETA = RAIZ / "registro"
+VARIABLE_DATASET = "REGISTRO_DATASET"
+MINUTOS = 10
+
+log = logging.getLogger(__name__)
+
+
+class Registro:
+    def __init__(self, carpeta: Path = CARPETA):
+        carpeta.mkdir(parents=True, exist_ok=True)
+        # Un archivo por arranque de la app: dos arranques nunca escriben en el mismo archivo,
+        # así que al subirlos al dataset no se pisan.
+        self.archivo = carpeta / f"sin_respuesta_{uuid.uuid4().hex[:8]}.jsonl"
+        self.scheduler = None
+        repo = os.getenv(VARIABLE_DATASET)
+        if repo:
+            try:
+                from huggingface_hub import CommitScheduler
+                self.scheduler = CommitScheduler(
+                    repo_id=repo, repo_type="dataset", folder_path=carpeta,
+                    path_in_repo="sin_respuesta", allow_patterns="*.jsonl",
+                    every=MINUTOS, private=True)
+            except Exception:  # token mal configurado, sin red...: la app sigue, el registro queda en local
+                log.exception("No se ha podido conectar con el dataset %s; el registro queda en local", repo)
+        # El scheduler lee la carpeta desde otro hilo: se escribe con su cerrojo para que no
+        # suba una línea a medio escribir.
+        self.cerrojo = self.scheduler.lock if self.scheduler else threading.Lock()
+
+    @property
+    def remoto(self) -> bool:
+        return self.scheduler is not None
+
+    def anotar(self, pregunta: str) -> None:
+        fila = {"fecha": datetime.now(timezone.utc).isoformat(timespec="seconds"), "pregunta": pregunta}
+        with self.cerrojo, self.archivo.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(fila, ensure_ascii=False) + "\n")

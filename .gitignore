@@ -229,3 +229,6 @@ data/raw/*
 data/processed/
 # Base vectorial (se regenera con src/index.py)
 data/index/
+
+# Registro de preguntas sin respuesta de la app (en el Space se sube a un dataset privado)
+registro/

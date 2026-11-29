@@ -137,6 +137,7 @@ src/generate.py          pregunta → reglamentos del tema → LLM → respuesta
 src/evaluate.py          métricas de recuperación con eval/questions.json → eval/resultados/
 src/evaluate_generation.py  calidad de las respuestas (código + LLM como juez) → eval/resultados/
 app.py                   interfaz web (Streamlit) sobre src/generate.py
+src/registro.py          registro anónimo de las preguntas sin respuesta (dataset privado en el Space)
 ```
 
 | Script | Qué hace |
