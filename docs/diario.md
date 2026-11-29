@@ -2139,3 +2139,55 @@ Spaces. Personalizar el diseño fuera de lo que trae cuesta algo más.
 algo más que "pregunta → respuesta" (citas con enlace al PDF oficial, un mensaje sobre qué
 normativa cubre y un registro anónimo de las preguntas que no sabe responder), y es más
 cómodo componerlo en Streamlit. Además es muy conocida en ofertas de prácticas de datos e IA.
+
+## 2026-11-30 · Sesión 13: la app (paso 9)
+
+El paso 9 se divide en cuatro partes, y cada una se prueba antes de pasar a la siguiente:
+1. la app en local;
+2. el registro anónimo de las preguntas que no sabe responder;
+3. el despliegue en Hugging Face Spaces;
+4. una prueba real de la cuota gratuita.
+
+Decisiones de diseño:
+- **Cada pregunta es independiente** (sin memoria de la conversación). Es lo que se ha
+  evaluado; una pregunta de seguimiento ("¿y si son extracurriculares?") habría que
+  reescribirla antes de buscar, con otra llamada al LLM. La app pide preguntas completas.
+  Si los usuarios lo echan en falta, se añade después.
+- **El registro irá a un *dataset* privado de Hugging Face**, porque los Spaces gratuitos no
+  tienen disco permanente: lo que la app escribe en un archivo se pierde al reiniciarse.
+  Solo se guardará el texto de la pregunta y la fecha, y la app lo avisará.
+
+### Parte 1: la app en local
+
+`app.py` (Streamlit) es solo interfaz: cada pregunta pasa por `responder()` con
+`ContextoPorTema`, igual que en la evaluación.
+
+- **Carga una sola vez:** Streamlit reejecuta el script entero con cada interacción, así que
+  bge-m3, Chroma y el cliente de Gemini se crean en una función con `@st.cache_resource`.
+  El historial del chat vive en `st.session_state` (solo para mostrarlo).
+- **Citas con enlace:** cada respuesta tiene un desplegable "Fuentes" con el artículo, el
+  nombre corto del reglamento enlazado a su PDF oficial y, si el artículo cambió en 2014 o
+  2015, un aviso con el enlace a la modificación (el PDF original tiene la redacción
+  antigua). Para eso `responder()` devuelve ahora también `documento` y `modificado_por`.
+- **Alcance a la vista:** el menú lateral dice qué normativa consulta, qué no cubre y que las
+  respuestas son orientativas. Si el LLM se abstiene, se añade una nota que remite a ese
+  apartado o a la secretaría.
+- **Errores legibles:** si `llamar()` agota los reintentos (límite gratuito, saturación o
+  red), el usuario ve "prueba de nuevo en un minuto" en vez de un error de Python.
+- **Preguntas de ejemplo** como botones, para quien no sabe por dónde empezar.
+
+Probada en el navegador con una pregunta de prácticas, una de TFG con artículos modificados
+(sale el aviso de 2014 con sus dos enlaces) y una sin respuesta (el coste de la matrícula: se
+abstiene y muestra la nota). En vista de móvil se ve bien; el menú lateral queda plegado,
+por eso el subtítulo indica que el alcance está ahí.
+
+Una cosa a tener en cuenta: la primera carga tarda unos 20-30 s (importar las librerías y
+cargar bge-m3). Después cada respuesta tarda lo que tarda Gemini, unos pocos segundos.
+
+**Enlaces desde `sources.csv`.** La URL de cada reglamento viaja copiada dentro de cada chunk
+(`chunks.py` la pone en los metadatos e `index.py` la guarda en Chroma). Si la UCA moviera
+un PDF, corregir `sources.csv` no bastaría: habría que volver a trocear e indexar. Ahora la app
+toma la URL de `sources.csv` por el id del documento, como ya hacía con las modificaciones, y
+solo usa la del chunk si el documento no está en el CSV. El enlace sigue abriendo el PDF
+entero; abrirlo en la página del artículo (`#page=N`) queda pendiente de ver si
+`articulos.py` conserva las páginas.

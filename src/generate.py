@@ -132,7 +132,9 @@ def responder(pregunta: str, buscador: Buscador, cliente: genai.Client,
     return {"pregunta": pregunta, "encontrado": salida.encontrado, "respuesta": salida.respuesta,
             "modelo": modelo_usado,
             "fuentes": [{"n": n, "id": resultados[n - 1]["id"], "unidad": resultados[n - 1]["unidad"],
-                         "cita": cita(resultados[n - 1]), "url": resultados[n - 1]["url"]}
+                         "cita": cita(resultados[n - 1]), "url": resultados[n - 1]["url"],
+                         "documento": resultados[n - 1]["documento"],
+                         "modificado_por": resultados[n - 1]["modificado_por"]}
                         for n in usadas],
             "recuperados": [r["id"] for r in resultados],
             "contexto": fragmentos}  # lo que leyó el LLM (lo necesita el juez para medir la fidelidad)

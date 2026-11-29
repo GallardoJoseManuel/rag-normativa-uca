@@ -45,7 +45,7 @@ distintas (ver [Resultados](#resultados)).
 | 6 | Recuperación | Buscar los k chunks más parecidos a una pregunta y medir si aciertan (Acierto@k, Recall@k, MRR) | `src/retrieve.py`, `src/evaluate.py` | ✅ |
 | 7 | Generación | Prompt + LLM (Gemini, nivel gratuito) → respuesta con citas, o "no lo encuentro" si no está en los documentos; evaluación con LLM como juez calibrado a mano | `src/generate.py`, `src/evaluate_generation.py` | ✅ |
 | 8 | Mejoras y experimentos | Diagnóstico de los fallos, búsqueda diversificada por reglamento, contexto completo y por tema; se adopta el contexto por tema | `src/retrieve.py`, `src/generate.py` | ✅ |
-| 9 | Interfaz y despliegue | App en Streamlit publicada en Hugging Face Spaces | `app.py` | |
+| 9 | Interfaz y despliegue | App en Streamlit publicada en Hugging Face Spaces | `app.py` | 🚧 app en local |
 | 10 | Documentación final | Resultados, gráficas y lecciones aprendidas | `README.md` | |
 
 ## Resultados
@@ -136,6 +136,7 @@ src/retrieve.py          pregunta → los k chunks más parecidos
 src/generate.py          pregunta → reglamentos del tema → LLM → respuesta con citas
 src/evaluate.py          métricas de recuperación con eval/questions.json → eval/resultados/
 src/evaluate_generation.py  calidad de las respuestas (código + LLM como juez) → eval/resultados/
+app.py                   interfaz web (Streamlit) sobre src/generate.py
 ```
 
 | Script | Qué hace |
@@ -165,6 +166,7 @@ python src/retrieve.py "¿Las prácticas se cobran?"   # busca los chunks más p
 python src/evaluate.py                 # mide el buscador con eval/questions.json -> eval/resultados/
 python src/generate.py "¿Las prácticas se cobran?"   # respuesta con citas (necesita GEMINI_API_KEY en .env)
 python src/generate.py "¿Las prácticas se cobran?" --fragmentos   # igual, pero solo con los 5 fragmentos más parecidos
+streamlit run app.py                   # la app web en local (http://localhost:8501)
 python src/evaluate_generation.py      # evalúa las respuestas con un LLM como juez -> eval/resultados/
 python src/evaluate_generation.py --calibracion   # muestra para corregir a mano -> eval/calibracion.csv
 python src/evaluate_generation.py --acuerdo       # acuerdo entre el juez y la corrección humana

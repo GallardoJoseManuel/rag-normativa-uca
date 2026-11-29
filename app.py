@@ -1,0 +1,160 @@
+"""Paso 9: app web (Streamlit) para preguntar dudas sobre la normativa.
+
+Es solo la interfaz: cada pregunta pasa por responder() de src/generate.py, con el contexto
+por tema (la configuración elegida en el paso 8), igual que en la evaluación.
+
+Cada pregunta es independiente: el historial se muestra en pantalla, pero no se le pasa al
+LLM (es lo que se ha evaluado; una pregunta de seguimiento como "¿y si son extracurriculares?"
+necesitaría reescribirse antes de buscar).
+
+Streamlit vuelve a ejecutar este script entero cada vez que el usuario hace algo. Por eso
+lo lento (cargar bge-m3 y la colección de Chroma) va en una función con @st.cache_resource,
+que se ejecuta una sola vez, y el historial va en st.session_state.
+
+Uso (desde la raíz del proyecto, después de index.py; necesita GEMINI_API_KEY en .env):
+    streamlit run app.py
+"""
+import csv
+import sys
+from pathlib import Path
+
+import streamlit as st
+
+RAIZ = Path(__file__).resolve().parent
+sys.path.insert(0, str(RAIZ / "src"))  # para importar los módulos del pipeline
+
+from google import genai  # noqa: E402
+
+from generate import responder  # noqa: E402  (carga también el .env)
+from retrieve import ContextoPorTema  # noqa: E402
+
+# Nombres cortos para las citas (los títulos de sources.csv son muy largos).
+NOMBRES = {
+    "tfg_uca_2012": "Reglamento marco de TFG/TFM de la UCA",
+    "tfgm_esi": "Reglamento de TFG/TFM de la ESI",
+    "practicas_uca_2012": "Reglamento de prácticas externas de la UCA",
+}
+EJEMPLOS = [
+    "¿Las prácticas en empresa se cobran?",
+    "¿Quién forma el tribunal del TFG en la ESI?",
+    "¿Puedo hacer el TFG con un tutor de una empresa?",
+]
+
+ALCANCE = """**Qué normativa consulta**
+- Reglamento marco de TFG y TFM de la UCA (2012, con la modificación de 2014)
+- Reglamento de TFG/TFM de la Escuela Superior de Ingeniería (ESI)
+- Reglamento de prácticas externas de la UCA (2012, con la modificación de 2015)
+
+**Qué no cubre (todavía):** el calendario de entregas, la rúbrica de evaluación, las normas \
+propias de otros centros o másteres ni las prácticas específicas de la ESI.
+
+**Consejos**
+- Haz preguntas completas: cada pregunta se responde por separado, sin tener en cuenta \
+las anteriores.
+- Las respuestas son orientativas. Comprueba siempre el artículo citado y, ante la duda, \
+consulta con tu tutor o con la secretaría del centro."""
+
+
+@st.cache_data
+def fuentes_csv() -> dict[str, dict]:
+    """Filas de data/sources.csv por id: la URL de cada reglamento y el año y la URL de sus
+    modificaciones."""
+    with open(RAIZ / "data" / "sources.csv", encoding="utf-8", newline="") as f:
+        return {r["id"]: r for r in csv.DictReader(f)}
+
+
+@st.cache_resource(show_spinner="Cargando el buscador (solo la primera vez)...")
+def cargar() -> tuple[ContextoPorTema, genai.Client]:
+    return ContextoPorTema(), genai.Client()
+
+
+def mostrar_fuentes(fuentes: list[dict]) -> None:
+    """Lista de artículos citados, con enlace al PDF oficial."""
+    if not fuentes:
+        return
+    docs = fuentes_csv()
+    lineas = []
+    for f in fuentes:
+        articulo = f["cita"].split(" · ")[0]
+        # La URL se lee de sources.csv y no de la copia guardada en el chunk: si la UCA mueve
+        # un PDF, basta con corregir el CSV, sin volver a trocear ni indexar.
+        url = docs[f["documento"]]["url"] if f["documento"] in docs else f["url"]
+        linea = f"[{f['n']}] {articulo} · [{NOMBRES.get(f['documento'], f['documento'])}]({url})"
+        if f["modificado_por"]:
+            mod = docs[f["modificado_por"]]
+            linea += (f" · redacción modificada en {mod['fecha_publicacion'][:4]} "
+                      f"([ver modificación]({mod['url']}))")
+        lineas.append(linea)
+    with st.expander(f"Fuentes ({len(fuentes)})"):
+        st.markdown("\n\n".join(lineas))
+
+
+def mostrar(mensaje: dict) -> None:
+    with st.chat_message(mensaje["rol"]):
+        if mensaje.get("error"):
+            st.warning(mensaje["texto"])
+            return
+        st.markdown(mensaje["texto"])
+        if mensaje["rol"] == "assistant":
+            mostrar_fuentes(mensaje.get("fuentes", []))
+            if mensaje.get("encontrado") is False:
+                st.caption("No está en la normativa que consulta esta herramienta. "
+                           "Mira el apartado «Qué no cubre» o pregunta en la secretaría del centro.")
+
+
+def contestar(pregunta: str) -> dict:
+    """Respuesta para el historial; los fallos se convierten en un mensaje para el usuario."""
+    buscador, cliente = cargar()
+    try:
+        r = responder(pregunta, buscador, cliente)
+    except RuntimeError:  # llamar() agotó los reintentos: límite gratuito, saturación o red
+        return {"rol": "assistant", "error": True,
+                "texto": "Ahora mismo el servicio está saturado o se ha alcanzado el límite de uso "
+                         "gratuito. Prueba de nuevo en un minuto."}
+    except Exception:
+        return {"rol": "assistant", "error": True,
+                "texto": "Ha habido un error inesperado al generar la respuesta. Prueba de nuevo."}
+    return {"rol": "assistant", "texto": r["respuesta"], "fuentes": r["fuentes"],
+            "encontrado": r["encontrado"]}
+
+
+def main() -> None:
+    st.set_page_config(page_title="Normativa UCA · TFG/TFM y prácticas", page_icon="📘")
+    st.title("Dudas sobre TFG/TFM y prácticas en la UCA")
+    st.caption("Responde con la normativa oficial y cita el artículo de cada dato. "
+               "Si algo no está en los reglamentos, lo dice en lugar de inventarlo. "
+               "En el menú lateral tienes qué normativa consulta y qué no cubre.")
+    with st.sidebar:
+        st.markdown(ALCANCE)
+
+    try:
+        cargar()
+    except Exception:
+        st.error("No se ha podido iniciar el asistente. Si eres el administrador, comprueba "
+                 "que GEMINI_API_KEY está configurada y que existe el índice (src/index.py).")
+        st.stop()
+
+    if "historial" not in st.session_state:
+        st.session_state.historial = []
+    historial = st.session_state.historial
+
+    ejemplo = None
+    if not historial:
+        st.markdown("Algunas preguntas de ejemplo:")
+        for texto in EJEMPLOS:
+            if st.button(texto):
+                ejemplo = texto
+
+    for mensaje in historial:
+        mostrar(mensaje)
+
+    pregunta = st.chat_input("Escribe tu duda sobre el TFG, el TFM o las prácticas") or ejemplo
+    if pregunta:
+        historial.append({"rol": "user", "texto": pregunta})
+        mostrar(historial[-1])
+        with st.spinner("Consultando la normativa..."):
+            historial.append(contestar(pregunta))
+        mostrar(historial[-1])
+
+
+main()
