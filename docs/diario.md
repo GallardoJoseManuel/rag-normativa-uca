@@ -2058,3 +2058,84 @@ respuesta separa el marco (básicas y obligatorias) y la ESI (todas las materias
 que en la evaluación salió parcial. Es el mismo ruido de siempre entre ejecuciones.
 
 **Paso 8 cerrado.**
+
+### Apuntes: qué es Hugging Face
+
+**Hugging Face** es una empresa y una plataforma que hace con los modelos de IA lo que GitHub
+hace con el código: es el sitio donde se publican, se descargan y se comparten. Tiene tres
+partes que tocan este proyecto:
+
+1. **El Hub (huggingface.co):** un repositorio de **modelos** (cientos de miles: de texto,
+   de imagen, de audio...), de **conjuntos de datos** y de **Spaces**. Cada modelo es como un
+   repositorio git con sus pesos (los números aprendidos en el entrenamiento), su
+   configuración y una ficha (*model card*) que explica qué hace, con qué se entrenó y su
+   licencia. Nuestro modelo de embeddings, `BAAI/bge-m3`, está ahí: `BAAI` es la
+   organización que lo publicó (un instituto de investigación de Pekín) y `bge-m3` el modelo.
+2. **Las librerías de Python:** `transformers` (cargar y usar modelos), `datasets`,
+   `tokenizers`, y la que usamos nosotros, `sentence-transformers`, pensada para modelos de
+   embeddings. Cuando `index.py` o `retrieve.py` hacen `SentenceTransformer("BAAI/bge-m3")`,
+   la librería descarga el modelo del Hub **la primera vez** (unos 2 GB) y lo guarda en una
+   caché local (`~/.cache/huggingface/`). Las siguientes veces lo carga del disco.
+3. **Spaces:** alojamiento gratuito de pequeñas aplicaciones de demostración (Streamlit,
+   Gradio...). Es donde publicaremos la app en el paso 9.
+
+**Modelos abiertos y modelos de API.** Lo importante es la diferencia entre los dos modelos
+que usa el proyecto:
+
+| | bge-m3 (embeddings) | Gemini (LLM) |
+|---|---|---|
+| Dónde está | Hub de Hugging Face | Servidores de Google |
+| Pesos | Abiertos: se descargan | Cerrados: nunca salen de Google |
+| Dónde se ejecuta | En nuestro ordenador | En la nube; le mandamos el texto por la API |
+| Coste | Gratis (solo nuestro procesador) | Nivel gratuito con límites |
+| Sin internet | Funciona, si ya está en caché | No funciona |
+
+Por eso los embeddings los calculamos nosotros (miles de chunks, sin límites ni coste) y solo
+la generación, que necesita un modelo grande, va a una API.
+
+**Los avisos al arrancar** ("Could not reach the Hub... Using cached commit hash"): al cargar
+el modelo, la librería pregunta al Hub si hay una versión nueva. Si la conexión falla, usa la
+copia de la caché y sigue; por eso no afectan al resultado. Se pueden evitar poniendo la
+variable de entorno `HF_HUB_OFFLINE=1`, que le dice que no consulte el Hub. En la app conviene
+fijar la versión exacta del modelo para que no cambie sin que nos enteremos.
+
+### Apuntes: Streamlit y Gradio
+
+Los dos son librerías de Python para hacer **una interfaz web sin escribir HTML, CSS ni
+JavaScript**: se escribe un script de Python normal, y la librería genera la página, el
+servidor y la comunicación entre el navegador y el código. Son la forma habitual de enseñar
+un modelo o un prototipo de IA, y los dos se pueden publicar en Hugging Face Spaces.
+
+**Streamlit** piensa en la app como un **script que se ejecuta de arriba abajo**. Cada
+`st.algo(...)` pinta un elemento en la página, en orden:
+
+```python
+import streamlit as st
+pregunta = st.chat_input("Escribe tu duda")
+if pregunta:
+    st.chat_message("user").write(pregunta)
+    st.chat_message("assistant").write(responder(pregunta, ...)["respuesta"])
+```
+
+Cada vez que el usuario hace algo, **el script entero vuelve a ejecutarse**. Por eso lo
+caro (cargar bge-m3, abrir Chroma) se guarda con `@st.cache_resource` para hacerlo una sola
+vez, y el historial del chat va en `st.session_state`. Es muy flexible para montar páginas
+con varias partes: chat, enlaces a las fuentes, avisos del alcance, barra lateral...
+
+**Gradio** piensa en la app como **una función con entradas y salidas**: se le dice "esta
+función recibe un texto y devuelve un texto" y genera el formulario. Para chats tiene
+`gr.ChatInterface(funcion)`, que monta un chat completo en una línea. Es la más rápida para
+una demo de "entra algo, sale algo", y es de Hugging Face, así que encaja muy bien con
+Spaces. Personalizar el diseño fuera de lo que trae cuesta algo más.
+
+| | Streamlit | Gradio |
+|---|---|---|
+| Modelo mental | Script que se reejecuta de arriba abajo | Función con entradas y salidas |
+| Chat | `st.chat_input` + `st.chat_message` | `gr.ChatInterface` (una línea) |
+| Flexibilidad del diseño | Alta | Media |
+| Ideal para | Apps pequeñas con varias partes, paneles | Demos rápidas de un modelo |
+
+**Para el paso 9 se mantiene Streamlit**, como estaba en la hoja de ruta: la app necesita
+algo más que "pregunta → respuesta" (citas con enlace al PDF oficial, un mensaje sobre qué
+normativa cubre y un registro anónimo de las preguntas que no sabe responder), y es más
+cómodo componerlo en Streamlit. Además es muy conocida en ofertas de prácticas de datos e IA.
