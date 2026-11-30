@@ -28,11 +28,14 @@ Sobre 62 preguntas de evaluación escritas a mano (57 con respuesta y 5 sin ella
 | Fidelidad (no afirma nada que no esté en la normativa) | **100 %** |
 | Tiempo de respuesta | **~1,5 s** de mediana |
 
-**Con preguntas reales de usuarios cae mucho.** En un conjunto de prueba aparte, con 9
-preguntas que hicieron compañeros en la app (copiadas tal cual, informales y con faltas), acierta
-**2 de 7** con respuesta (y 2 parciales) y se abstiene bien en las 2 sin respuesta. El fallo
-principal es que se abstiene cuando no puede contestar exactamente lo preguntado, aunque la
-normativa diga algo útil. Es lo que corrige la v1.1 (ver [Limitaciones](#limitaciones)).
+**Con preguntas reales de usuarios.** Gran parte de lo que preguntan los compañeros en la app
+trata de normativa que todavía no está incluida (calendario, matrícula, acceso al máster...):
+ahí se abstiene, que es lo correcto, y esas preguntas deciden qué PDFs añadir en la v2. En un
+conjunto de prueba aparte con 9 preguntas reales (copiadas tal cual, informales y con faltas),
+se abstiene bien en las 2 sin respuesta, pero de las 7 que sí se responden con la normativa
+incluida acierta **2** (y 2 parciales): se abstiene cuando no puede contestar exactamente lo
+preguntado, aunque la normativa diga algo útil. Es lo que corrige la v1.1 (ver
+[Limitaciones](#limitaciones)).
 
 Cobertura: el reglamento marco de TFG/TFM de la UCA (2012, con su modificación de 2014), el
 reglamento de TFG/TFM de la Escuela Superior de Ingeniería y el reglamento de prácticas
@@ -151,8 +154,9 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
 - Cada pregunta se responde por separado: no recuerda la conversación.
 - El conjunto de evaluación (62 preguntas) se ha usado para tomar decisiones y se escribió
   leyendo los artículos, así que sus cifras son el techo del sistema. Con preguntas reales
-  (`eval/test.json`, 9 preguntas) se evaluó a mano en **29 · 29 · 43 %** (correcta · parcial ·
-  incorrecta), por tres causas:
+  (`eval/test.json`, 9 preguntas) y respondibles con la normativa incluida se evaluó a mano en
+  **29 · 29 · 43 %** (correcta · parcial · incorrecta), por tres causas que no se arreglan
+  añadiendo PDFs:
   - se abstiene si no puede contestar exactamente lo preguntado (5 de 7);
   - cuando responde en parte, la marca como no encontrada y la app le quita las citas;
   - una pregunta que mezcla TFG y prácticas solo busca en uno de los dos temas.

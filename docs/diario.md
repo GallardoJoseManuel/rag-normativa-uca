@@ -2547,13 +2547,26 @@ incorrecta inventando un "fragmento 38" con la estructura de la memoria):
 
 ### Qué significa
 
-**La v1 funciona con preguntas bien hechas y falla con las reales.** Las preguntas de
-desarrollo se escribieron leyendo los artículos (comparten su vocabulario y piden algo que el
-texto dice tal cual). Las reales son cortas, informales y a veces piden algo que la normativa
-no dice *exactamente* ("días" en vez de horas, "de qué" en vez de cómo se proponen). Es un
-**cambio de distribución** entre los datos con que se evaluó y los de uso real.
+Hay que separar dos situaciones, porque se arreglan de forma distinta:
 
-Tres causas, por orden de peso:
+**1. Preguntas sobre normativa que no está en el RAG: la guía para la v2.** Es la mayoría de lo
+que llega al registro (calendario, matrícula, acceso al máster, otros centros, formato de la
+memoria, Seguridad Social) y para eso se recogían las preguntas: decidir qué PDFs añadir. Aquí
+el sistema hace lo que debe: en t008 y t009 se abstiene correctamente, y en t006 y t007 (cuya
+respuesta completa está en normativa que falta) se puntúan como parciales, no como fallos.
+
+**2. Preguntas cuya respuesta sí está en los tres reglamentos: lo que corrige la v1.1.** El
+conjunto de prueba se montó para medir esto (se quitaron las preguntas sin referencia clara en
+la normativa incluida), y aquí sí falla: t004 (las siglas están literalmente en el art. 1),
+t003, t005 y, a medias, t001. Añadir PDFs no arregla estos fallos.
+
+Por qué en desarrollo no se vio: las 62 preguntas se escribieron leyendo los artículos
+(comparten su vocabulario y piden algo que el texto dice tal cual). Las reales son cortas,
+informales y a veces piden algo que la normativa no dice *exactamente* ("días" en vez de
+horas, "de qué" en vez de cómo se proponen). Es un **cambio de distribución** entre los datos
+con que se evaluó y los de uso real.
+
+Tres causas de los fallos del segundo grupo, por orden de peso:
 1. **Abstención de todo o nada (5 de 7).** Si no puede contestar exactamente lo que se pregunta,
    el modelo se abstiene, aunque la normativa diga algo útil y relacionado. Es el efecto
    secundario de haber premiado tanto no inventar: el 0 % de falsas abstenciones del desarrollo
@@ -2570,7 +2583,10 @@ llegaron al registro precisamente porque la app no supo responder.
 **Lección:** un conjunto de evaluación escrito por quien conoce el texto mide el techo del
 sistema, no su uso real. Hay que evaluar pronto con preguntas de usuarios.
 
-### Siguiente paso (v1.1)
+### Siguiente paso (v1.1, luego v2)
+
+Primero la v1.1 y después los PDFs nuevos: si se añaden documentos con el sistema abstenerse de
+más, las preguntas sobre esos documentos tendrán el mismo problema.
 
 Corregir las tres causas con el **conjunto de desarrollo** (las 62 más, si hace falta, otras
 reales nuevas para desarrollo), vigilando que las 5 sin respuesta no empiecen a recibir
