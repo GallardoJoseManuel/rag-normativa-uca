@@ -2452,3 +2452,30 @@ Probado con la imagen versión 4 en un contenedor local (un 👎 con comentario 
 líneas, con su pregunta, respuesta y citas) y después en Azure (un 👍 que llega a
 `valoraciones/` del *dataset*). En local sin Docker la app tardaba demasiado en cargar porque
 Avast corta las consultas a Hugging Face al cargar el modelo; dentro del contenedor no pasa.
+
+## 2026-11-30 · Paso 10: documentación de la v1
+
+**Por qué documentar antes de añadir PDFs.** Añadir normativa no tiene un final claro (depende
+de lo que pregunten los usuarios y de los formatos que aparezcan) y obliga a repetir parte del
+proceso. Un proyecto cerrado y medido vale más que uno a medias, la mayor parte de la
+documentación (arquitectura, decisiones, lecciones) no cambiará, y las cifras de la v1 serán la
+referencia para comprobar que la v2 no empeora.
+
+**El README, de bitácora a escaparate.** Se reorganizó para quien llega al repositorio:
+1. Qué hace y el enlace a la app (con el aviso del arranque en frío).
+2. Las cifras clave de la v1, con la corrección del sesgo del juez a la vista.
+3. Un diagrama del sistema (Mermaid, que GitHub dibuja directamente) y la explicación del
+   enrutado por tema.
+4. Resultados: la evolución del paso 8, la recuperación de la línea base y la calibración del
+   juez.
+5. La app (despliegue, registro, protecciones), las lecciones aprendidas y las limitaciones.
+6. Al final, lo técnico: hoja de ruta, datos, estructura y uso. En "Uso", los comandos se
+   agruparon por tarea (en la versión anterior los de publicar habían quedado en medio de los
+   de evaluación).
+
+Se aclara en "Datos" que el repositorio no tiene los PDF ni el texto extraído, pero la imagen
+Docker de la app sí lleva el índice, porque lo necesita para responder.
+
+**Falta para cerrar la v1:** el conjunto de prueba con preguntas nuevas, en parte sacadas de
+las dudas reales que lleguen al registro, y su evaluación. Las cifras actuales son optimistas
+porque las 62 preguntas se usaron para tomar decisiones.

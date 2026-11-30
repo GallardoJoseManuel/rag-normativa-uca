@@ -1,39 +1,151 @@
 # rag-normativa-uca
 
-Asistente que responde preguntas sobre la normativa de Trabajos Fin de Grado/Máster y de
-prácticas externas de la Universidad de Cádiz, citando el documento y el artículo de donde
-saca cada respuesta. Si la información no está en los documentos, lo dice en lugar de
-inventarla.
+Asistente que responde dudas sobre la normativa de **Trabajos Fin de Grado/Máster** y de
+**prácticas externas** de la Universidad de Cádiz, **citando el artículo** de donde saca cada
+dato. Si la información no está en los reglamentos, lo dice en lugar de inventarla.
 
 **Pruébalo:** https://normativa-uca.thankfulstone-3bf10c7a.francecentral.azurecontainerapps.io
-(si nadie la ha usado en un rato, la primera carga tarda un par de minutos en arrancar).
 
-> **Estado:** en desarrollo. El proceso completo, con las decisiones y los problemas
-> encontrados, está documentado en el [diario de desarrollo](docs/diario.md).
+> Si nadie la ha usado en un rato, tarda alrededor de un minuto en arrancar: si ves
+> *"App port is not ready"*, espera y recarga.
+
+Es un sistema RAG (*Retrieval-Augmented Generation*) construido de principio a fin: extracción
+y consolidación de los PDF, búsqueda con embeddings, generación con un LLM, evaluación con un
+conjunto de preguntas propio y un LLM como juez calibrado a mano, y despliegue en la nube. El
+proceso completo, con cada decisión y cada problema, está en el
+[diario de desarrollo](docs/diario.md).
+
+## En cifras (versión 1)
+
+Sobre 62 preguntas de evaluación escritas a mano (57 con respuesta y 5 sin ella):
+
+| | |
+|---|---|
+| Respuestas correctas | **95 %** según el juez; **~85-90 %** corrigiendo su sesgo con contextos largos |
+| Preguntas "ambiguas" correctas (cuando el reglamento de la UCA y el de la Escuela dicen cosas distintas) | **91 %** (9 % en la primera versión) |
+| Se abstiene cuando la normativa no lo dice | **100 %** |
+| Dice "no lo encuentro" cuando sí está | **0 %** |
+| Fidelidad (no afirma nada que no esté en la normativa) | **100 %** |
+| Tiempo de respuesta | **~1,5 s** de mediana |
+
+Cobertura: el reglamento marco de TFG/TFM de la UCA (2012, con su modificación de 2014), el
+reglamento de TFG/TFM de la Escuela Superior de Ingeniería y el reglamento de prácticas
+externas de la UCA (2012, con su modificación de 2015).
 
 ## Cómo funciona
 
-El proyecto es un sistema RAG (*Retrieval-Augmented Generation*): en lugar de pedirle a un
-LLM que responda de memoria, primero se buscan los fragmentos de la normativa relacionados
-con la pregunta y se le pasan junto con ella.
-
-**Indexación** (una vez, o cuando cambian los documentos):
-
+```mermaid
+flowchart LR
+    subgraph indexacion["Indexación (una vez)"]
+        A[PDF oficiales] --> B[Texto limpio<br/>y artículos]
+        B --> C[Versión vigente<br/>con las modificaciones]
+        C --> D[Chunks por artículo<br/>con encabezado]
+        D --> E[(Chroma<br/>bge-m3)]
+    end
+    subgraph consulta["Consulta (cada pregunta)"]
+        P[Pregunta] --> Q[Embedding<br/>bge-m3]
+        Q --> R{¿De qué tema es?<br/>TFG/TFM o prácticas}
+        E -.-> R
+        R --> S[Reglamentos completos<br/>de ese tema]
+        S --> T[Gemini 3.5 Flash-Lite<br/>salida estructurada]
+        T --> U[Respuesta con citas<br/>o abstención]
+    end
 ```
-PDFs → extraer texto → limpiar → trocear en chunks → calcular embeddings → base vectorial
-```
 
-**Consulta** (cada pregunta):
+1. **Indexación.** Los PDF se convierten en texto limpio, se dividen en artículos y se les
+   aplican las modificaciones posteriores (2014 y 2015) para tener la **versión vigente**.
+   Cada artículo es un *chunk* (los largos se dividen por apartados) con un encabezado de
+   contexto, y se convierte en un vector con `BAAI/bge-m3`.
+2. **Enrutado por tema.** La pregunta se compara con los chunks y los cinco más parecidos
+   dicen de qué tema es. No se usan para responder, sino para **elegir los reglamentos**.
+3. **Generación.** Gemini recibe los reglamentos completos de ese tema (unos 15 000 tokens) y
+   devuelve un JSON con la respuesta, los fragmentos que ha usado y si ha encontrado la
+   información. Las citas enlazan al PDF oficial y avisan si el artículo fue modificado.
 
-```
-pregunta → embedding → buscar los chunks más cercanos → tema (TFG/TFM o prácticas)
-         → prompt con los reglamentos completos de ese tema → LLM → respuesta con citas
-```
+¿Por qué reglamentos completos y no los cinco fragmentos más parecidos, como en un RAG
+clásico? Ver [Resultados](#resultados).
 
-El buscador no le pasa al LLM solo 5 fragmentos: decide de qué tema es la pregunta y le
-pasa los reglamentos de ese tema completos. En los experimentos del paso 8 esto acertó
-bastante más, sobre todo cuando el reglamento de la UCA y el de la Escuela dicen cosas
-distintas (ver [Resultados](#resultados)).
+## Resultados
+
+### Evolución
+
+Cada fila es un experimento del paso 8, cambiando una sola cosa cada vez:
+
+| Configuración | Correcta · parcial · incorrecta | Ambiguas correctas | Falsas abstenciones | Tokens por pregunta |
+|---|---|---|---|---|
+| Línea base: 5 fragmentos más parecidos | 61 · 28 · 11 % | 9 % | 11 % | — |
+| B1+: 5 fragmentos + el mejor del reglamento marco | 72 · 21 · 7 % | 45 % | 7 % | ~1 700 |
+| **G: reglamentos completos del tema** ✅ | **95 · 4 · 2 %** | **91 %** | **0 %** | ~15 100 |
+| E: toda la normativa | 98 · 0 · 2 % | 91 % | 2 % | ~29 200 |
+
+- **El problema estaba entre documentos, no dentro de ellos.** Buscando solo en el reglamento
+  marco, su artículo correcto salía el primero casi siempre; pero el reglamento de la Escuela
+  (que usa la sigla "TFG" en todas partes, como los alumnos) lo tapaba. Por eso no se probaron
+  un *reranker* ni la búsqueda híbrida, que reordenan dentro de lo recuperado.
+- **Se adoptó G:** casi la misma calidad que E con la mitad de tokens, y crece con el tema, no
+  con todo el corpus. El tema se acierta en las 57 preguntas con respuesta.
+- Las diferencias de 3-4 preguntas entre ejecuciones son ruido: se midió repitiendo una
+  configuración sin cambios.
+
+### Recuperación (línea base)
+
+| Acierto@1 | Acierto@5 | Recall@5 | Recall@5 en ambiguas | MRR |
+|---|---|---|---|---|
+| 72 % | 91 % | 72 % | 37 % | 0,79 |
+
+*Acierto@k*: hay al menos un artículo correcto entre los k primeros. *Recall@k*: fracción de
+los artículos correctos entre los k primeros. *MRR*: media de 1 / posición del primer acierto.
+
+### El juez también se evalúa
+
+La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a mano**:
+- Con respuestas de 5 fragmentos coincide con la corrección humana en **12 de 15** (80 %). La
+  calibración destapó un sesgo (daba por buenas respuestas que solo explicaban uno de los dos
+  reglamentos) y se corrigió la rúbrica.
+- Con contextos largos (G) coincide en **8 de 10**, y los dos desacuerdos son ese mismo sesgo:
+  por eso la cifra real de G se estima en un 85-90 %, todavía muy por encima de B1+.
+
+## La app
+
+- **Streamlit**, empaquetada en una imagen **Docker** (Python 3.12, PyTorch solo CPU y el
+  modelo dentro de la imagen, fijado en una versión concreta) y publicada en **Azure Container
+  Apps**, que la apaga cuando nadie la usa (de 0 a 1 réplicas).
+- **Registro anónimo** en un *dataset* privado de Hugging Face: las preguntas que no sabe
+  responder y las valoraciones 👍/👎 de los usuarios, con comentario opcional. Es la guía para
+  decidir qué normativa añadir.
+- **Protecciones:** preguntas de 300 caracteres como máximo, 10 preguntas por minuto entre todos
+  los usuarios (para no agotar la cuota gratuita de Gemini), saludos y agradecimientos
+  respondidos sin llamar al LLM, y topes en el registro. Alerta de presupuesto en Azure.
+- La clave de Gemini y el token de Hugging Face son **secretos** de Azure: no están en el
+  código ni en la imagen.
+
+## Lecciones aprendidas
+
+- **Diagnosticar antes de mejorar.** Mirar dónde quedaba el artículo correcto descartó las
+  mejoras "de manual" (*reranker*, búsqueda híbrida) y llevó a la que funcionó.
+- **Con un corpus pequeño, más contexto gana a mejor búsqueda.** Tres reglamentos caben enteros
+  en el contexto del LLM; el RAG por fragmentos volverá a compensar cuando el corpus crezca. El
+  código de búsqueda por fragmentos se conserva (`--fragmentos`).
+- **El evaluador también se equivoca.** Un LLM como juez es útil, pero hay que medirlo contra
+  una corrección humana, y volver a hacerlo cuando cambia el tipo de respuesta.
+- **Un cambio cada vez y conocer el ruido.** Sin saber cuánto varía el resultado sin cambiar
+  nada, cualquier diferencia de 2-3 preguntas parece una mejora.
+- **Los errores silenciosos cuestan caro.** La app mostraba "error inesperado" y no había forma
+  de saber por qué; ahora el detalle va al registro del servidor y el usuario ve un mensaje
+  claro.
+- **Las condiciones de los servicios cambian.** El plan era publicar en Hugging Face Spaces,
+  pero al ir a desplegar ya cobraba por los Spaces con Docker. En vez de cambiar el modelo
+  para caber en un alojamiento con menos memoria, se buscó otro alojamiento (Azure for
+  Students): el servidor se adapta a la herramienta, no al revés.
+
+## Limitaciones
+
+- No cubre el calendario de entregas, la rúbrica de evaluación, normas propias de otros
+  centros o másteres ni las prácticas específicas de la ESI.
+- Cada pregunta se responde por separado: no recuerda la conversación.
+- El conjunto de evaluación (62 preguntas) se ha usado para tomar decisiones, así que sus
+  cifras son optimistas. Falta evaluar con preguntas nuevas (paso 10).
+- La cuota gratuita de Gemini limita cuántas preguntas por minuto puede atender.
 
 ## Hoja de ruta
 
@@ -48,84 +160,24 @@ distintas (ver [Resultados](#resultados)).
 | 6 | Recuperación | Buscar los k chunks más parecidos a una pregunta y medir si aciertan (Acierto@k, Recall@k, MRR) | `src/retrieve.py`, `src/evaluate.py` | ✅ |
 | 7 | Generación | Prompt + LLM (Gemini, nivel gratuito) → respuesta con citas, o "no lo encuentro" si no está en los documentos; evaluación con LLM como juez calibrado a mano | `src/generate.py`, `src/evaluate_generation.py` | ✅ |
 | 8 | Mejoras y experimentos | Diagnóstico de los fallos, búsqueda diversificada por reglamento, contexto completo y por tema; se adopta el contexto por tema | `src/retrieve.py`, `src/generate.py` | ✅ |
-| 9 | Interfaz y despliegue | App en Streamlit, empaquetada con Docker y publicada en Azure Container Apps; registro anónimo de las preguntas sin respuesta | `app.py`, `deploy/` | ✅ |
-| 10 | Documentación final | Resultados, gráficas y lecciones aprendidas | `README.md` | |
+| 9 | Interfaz y despliegue | App en Streamlit, empaquetada con Docker y publicada en Azure Container Apps; registro anónimo de preguntas sin respuesta y valoraciones | `app.py`, `deploy/` | ✅ |
+| 10 | Cierre de la v1 | Documentación y evaluación con preguntas nuevas, sacadas en parte de las dudas reales de los usuarios | `README.md` | 🚧 |
 
-## Resultados
-
-Recuperación con `BAAI/bge-m3` sobre las 57 preguntas de evaluación con respuesta
-(línea base, sin mejoras; detalle en [`eval/resultados/`](eval/resultados/)):
-
-| Acierto@1 | Acierto@3 | Acierto@5 | Recall@5 | MRR |
-|---|---|---|---|---|
-| 72 % | 86 % | 91 % | 72 % | 0,79 |
-
-*Acierto@k*: hay al menos un artículo correcto entre los k primeros resultados.
-*Recall@k*: fracción de los artículos correctos que aparecen entre los k primeros.
-*MRR*: media de 1 / posición del primer artículo correcto.
-
-Punto débil: en las preguntas que responden a la vez el reglamento marco de la UCA y el
-de la Escuela, casi nunca llegan los dos (Recall@5 del 37 %), porque el marco no usa la
-sigla "TFG" y los alumnos sí. El análisis está en el [diario](docs/diario.md).
-
-### Generación
-
-Respuestas de punta a punta (búsqueda + Gemini 3.5 Flash-Lite, k = 5) sobre las 62
-preguntas de evaluación:
-
-| Métrica | Valor | Cómo se mide |
-|---|---|---|
-| Se abstiene cuando la normativa no lo dice | 100 % (5/5) | código |
-| Falsas abstenciones (dice que no está, pero sí está) | 11 % | código |
-| Precisión de las citas | 91 % | código |
-| Corrección | correcta 61 % · parcial 28 % · incorrecta 11 % | LLM como juez |
-| Fidelidad (no afirma nada que no esté en los fragmentos) | 95 % | LLM como juez |
-
-- **El LLM no se inventa nada cuando el buscador falla:** 5 de las 6 falsas abstenciones
-  son exactamente los 5 fallos de recuperación. Casi todos los errores vienen de la
-  búsqueda, no de la generación.
-- **Las preguntas ambiguas son el punto débil** (9 % correctas, 73 % parciales): como no
-  llega el reglamento marco, la respuesta solo explica el de la Escuela.
-- **El juez está calibrado a mano:** coincide con la corrección humana en 12 de 15
-  respuestas (80 %). La calibración destapó un sesgo sistemático (daba por correctas las
-  respuestas incompletas de las preguntas ambiguas), que se corrigió en la rúbrica.
-  También hubo errores sueltos, que se documentan en el [diario](docs/diario.md).
-
-### Mejoras (paso 8)
-
-El diagnóstico mostró que el problema no estaba dentro de cada reglamento (buscando solo en
-el marco, su artículo correcto sale casi siempre el primero), sino entre reglamentos: el de
-la Escuela tapa al marco. Por eso no se probaron un *reranker* ni la búsqueda híbrida, y sí
-estas opciones, de una en una:
-
-| Configuración | Correcta · parcial · incorrecta | Ambiguas correctas | Falsas abstenciones | Tokens por pregunta |
-|---|---|---|---|---|
-| Línea base (paso 7): 5 fragmentos | 61 · 28 · 11 % | 9 % | 11 % | — |
-| B1+: 5 fragmentos + 1 del marco | 72 · 21 · 7 % | 45 % | 7 % | ~1 700 |
-| **G: reglamentos completos del tema** | **95 · 4 · 2 %** | **91 %** | **0 %** | ~15 100 |
-| E: toda la normativa | 98 · 0 · 2 % | 91 % | 2 % | 29 200 |
-
-- **Se adopta G.** Da casi la misma calidad que E con la mitad de tokens, responde en
-  1,5 s de mediana y crece con el tema, no con todo el corpus. El tema se acertó en las 57
-  preguntas con respuesta.
-- **El juez es algo más blando con contextos largos:** en una muestra de 10 respuestas de G
-  coincide con la corrección hecha a mano en 8, y los dos desacuerdos son respuestas que
-  solo cubren uno de los dos reglamentos. La tasa real de G estaría más cerca del 85-90 %,
-  todavía muy por encima de B1+.
-- **Lo que hay que vigilar:** el límite de tokens por minuto del nivel gratuito y el tamaño
-  de cada tema al añadir más normativa. Si un tema crece mucho, se vuelve a los fragmentos
-  (`--fragmentos`), que se conservan.
+Siguiente versión: añadir la normativa que pidan las dudas reales (empezando por el calendario
+de entregas) y comprobar que no empeora lo que ya funciona.
 
 ## Datos
 
 Los documentos son normativa pública de la Universidad de Cádiz y de la Escuela Superior de
-Ingeniería. No se incluyen en el repositorio: [`data/sources.csv`](data/sources.csv) recoge
-el título, el organismo, la fecha y la URL oficial de cada uno. Se guardan en `data/raw/`.
+Ingeniería. Los PDF y el texto extraído no se incluyen en este repositorio:
+[`data/sources.csv`](data/sources.csv) recoge el título, el organismo, la fecha y la URL oficial
+de cada uno, y las citas de la app enlazan siempre a esa URL. La imagen Docker de la app sí
+lleva el índice (con el texto de los artículos), porque lo necesita para responder.
 
 ## Estructura del código
 
 `src/` contiene el *pipeline* (cada script lee la salida del anterior); `scripts/`, las
-herramientas de análisis y comprobación.
+herramientas de análisis y comprobación; `deploy/`, las plantillas de la imagen Docker.
 
 ```
 data/raw/*.pdf
@@ -135,12 +187,12 @@ data/raw/*.pdf
   │ src/chunks.py        chunks con encabezado de contexto     → data/processed/chunks.json
   │ src/index.py         embeddings (bge-m3) en Chroma          → data/index/
   ▼
-src/retrieve.py          pregunta → los k chunks más parecidos
+src/retrieve.py          pregunta → chunks más parecidos y tema de la pregunta
 src/generate.py          pregunta → reglamentos del tema → LLM → respuesta con citas
 src/evaluate.py          métricas de recuperación con eval/questions.json → eval/resultados/
 src/evaluate_generation.py  calidad de las respuestas (código + LLM como juez) → eval/resultados/
 app.py                   interfaz web (Streamlit) sobre src/generate.py
-src/registro.py          registro anónimo de las preguntas sin respuesta (dataset privado de Hugging Face)
+src/registro.py          registro anónimo: preguntas sin respuesta y valoraciones (dataset privado)
 src/protecciones.py      filtro de saludos y límite de preguntas por minuto de la app
 ```
 
@@ -155,42 +207,48 @@ src/protecciones.py      filtro de saludos y límite de preguntas por minuto de 
 
 ## Uso
 
-Con el entorno virtual activado:
+Con el entorno virtual activado (la generación necesita `GEMINI_API_KEY` en `.env`):
 
 ```bash
 pip install -r requirements.txt
+
+# Pipeline de datos
 python scripts/explorar_pdfs.py        # análisis exploratorio de los PDFs
 python src/ingest.py                   # extrae y limpia el texto -> data/processed/
 python scripts/validar_extraccion.py   # comprueba que no se pierde ni se inventa texto
 python src/articulos.py                # divide cada reglamento en artículos -> data/processed/articulos/
 python src/consolidar.py               # aplica data/parches.json -> data/processed/consolidado/ (versión vigente)
 python src/chunks.py                   # trocea la versión vigente -> data/processed/chunks.json
-python scripts/validar_preguntas.py    # comprueba el conjunto de evaluación (eval/questions.json)
-python scripts/revisar_preguntas.py    # muestra cada pregunta con el texto de sus fuentes, para revisarla
-python src/index.py                    # embeddings de los chunks -> base vectorial en data/index/ (descarga el modelo la primera vez)
-python src/retrieve.py "¿Las prácticas se cobran?"   # busca los chunks más parecidos a una pregunta
-python src/evaluate.py                 # mide el buscador con eval/questions.json -> eval/resultados/
-python src/generate.py "¿Las prácticas se cobran?"   # respuesta con citas (necesita GEMINI_API_KEY en .env)
-python src/generate.py "¿Las prácticas se cobran?" --fragmentos   # igual, pero solo con los 5 fragmentos más parecidos
-streamlit run app.py                   # la app web en local (http://localhost:8501)
-python scripts/preparar_space.py       # carpeta space/ con lo que lleva la imagen Docker
+python src/index.py                    # embeddings de los chunks -> base vectorial en data/index/
 
-# Publicar una versión nueva (N) de la app:
-docker build -t ghcr.io/gallardojosemanuel/normativa-uca:N space
-docker push ghcr.io/gallardojosemanuel/normativa-uca:N
-az containerapp update -n normativa-uca -g rg-normativa-uca --image ghcr.io/gallardojosemanuel/normativa-uca:N
+# Preguntar
+python src/retrieve.py "¿Las prácticas se cobran?"   # chunks más parecidos a una pregunta
+python src/generate.py "¿Las prácticas se cobran?"   # respuesta con citas
+python src/generate.py "¿Las prácticas se cobran?" --fragmentos   # igual, con solo los 5 fragmentos más parecidos
+streamlit run app.py                   # la app web en local (http://localhost:8501)
+
+# Evaluar
+python scripts/validar_preguntas.py    # comprueba el conjunto de evaluación (eval/questions.json)
+python scripts/revisar_preguntas.py    # muestra cada pregunta con el texto de sus fuentes
+python src/evaluate.py                 # mide el buscador -> eval/resultados/
 python src/evaluate_generation.py      # evalúa las respuestas con un LLM como juez -> eval/resultados/
 python src/evaluate_generation.py --calibracion   # muestra para corregir a mano -> eval/calibracion.csv
 python src/evaluate_generation.py --acuerdo       # acuerdo entre el juez y la corrección humana
 python src/evaluate_generation.py --rejuzgar      # vuelve a juzgar las mismas respuestas tras cambiar la rúbrica
 
-# Experimentos del paso 8 (cada uno se guarda con su etiqueta en eval/resultados/):
+# Experimentos del paso 8 (cada uno se guarda con su etiqueta en eval/resultados/)
 python src/evaluate.py --reserva-marco 1 --etiqueta B1_reserva1           # recuperación con búsqueda diversificada
 python src/evaluate_generation.py --por-tema --etiqueta G_por_tema        # generación con los reglamentos del tema
 python src/evaluate_generation.py --contexto-completo --etiqueta E_contexto_completo   # con toda la normativa
 python src/evaluate_generation.py --etiqueta G_por_tema --calibracion --n-calibracion 10 --cuotas "ambigua=4,multi=3"
 
-# Solo si se añade una modificación nueva de la normativa:
+# Publicar una versión nueva (N) de la app
+python scripts/preparar_space.py       # carpeta space/ con lo que lleva la imagen
+docker build -t ghcr.io/gallardojosemanuel/normativa-uca:N space
+docker push ghcr.io/gallardojosemanuel/normativa-uca:N
+az containerapp update -n normativa-uca -g rg-normativa-uca --image ghcr.io/gallardojosemanuel/normativa-uca:N
+
+# Solo si se añade una modificación nueva de la normativa
 python scripts/borrador_parches.py     # borrador de los parches (revisarlo y pasarlo a data/parches.json)
 ```
 
