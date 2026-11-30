@@ -28,6 +28,12 @@ Sobre 62 preguntas de evaluación escritas a mano (57 con respuesta y 5 sin ella
 | Fidelidad (no afirma nada que no esté en la normativa) | **100 %** |
 | Tiempo de respuesta | **~1,5 s** de mediana |
 
+**Con preguntas reales de usuarios cae mucho.** En un conjunto de prueba aparte, con 9
+preguntas que hicieron compañeros en la app (copiadas tal cual, informales y con faltas), acierta
+**2 de 7** con respuesta (y 2 parciales) y se abstiene bien en las 2 sin respuesta. El fallo
+principal es que se abstiene cuando no puede contestar exactamente lo preguntado, aunque la
+normativa diga algo útil. Es lo que corrige la v1.1 (ver [Limitaciones](#limitaciones)).
+
 Cobertura: el reglamento marco de TFG/TFM de la UCA (2012, con su modificación de 2014), el
 reglamento de TFG/TFM de la Escuela Superior de Ingeniería y el reglamento de prácticas
 externas de la UCA (2012, con su modificación de 2015).
@@ -143,8 +149,13 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
 - No cubre el calendario de entregas, la rúbrica de evaluación, normas propias de otros
   centros o másteres ni las prácticas específicas de la ESI.
 - Cada pregunta se responde por separado: no recuerda la conversación.
-- El conjunto de evaluación (62 preguntas) se ha usado para tomar decisiones, así que sus
-  cifras son optimistas. Falta evaluar con preguntas nuevas (paso 10).
+- El conjunto de evaluación (62 preguntas) se ha usado para tomar decisiones y se escribió
+  leyendo los artículos, así que sus cifras son el techo del sistema. Con preguntas reales
+  (`eval/test.json`, 9 preguntas) se evaluó a mano en **29 · 29 · 43 %** (correcta · parcial ·
+  incorrecta), por tres causas:
+  - se abstiene si no puede contestar exactamente lo preguntado (5 de 7);
+  - cuando responde en parte, la marca como no encontrada y la app le quita las citas;
+  - una pregunta que mezcla TFG y prácticas solo busca en uno de los dos temas.
 - La cuota gratuita de Gemini limita cuántas preguntas por minuto puede atender.
 
 ## Hoja de ruta
@@ -161,7 +172,8 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
 | 7 | Generación | Prompt + LLM (Gemini, nivel gratuito) → respuesta con citas, o "no lo encuentro" si no está en los documentos; evaluación con LLM como juez calibrado a mano | `src/generate.py`, `src/evaluate_generation.py` | ✅ |
 | 8 | Mejoras y experimentos | Diagnóstico de los fallos, búsqueda diversificada por reglamento, contexto completo y por tema; se adopta el contexto por tema | `src/retrieve.py`, `src/generate.py` | ✅ |
 | 9 | Interfaz y despliegue | App en Streamlit, empaquetada con Docker y publicada en Azure Container Apps; registro anónimo de preguntas sin respuesta y valoraciones | `app.py`, `deploy/` | ✅ |
-| 10 | Cierre de la v1 | Documentación y evaluación con preguntas nuevas, sacadas en parte de las dudas reales de los usuarios | `README.md` | 🚧 |
+| 10 | Cierre de la v1 | Documentación y evaluación con un conjunto de prueba de preguntas reales de los usuarios | `README.md`, `eval/test.json` | ✅ |
+| 11 | v1.1 | Responder la parte que sí está en vez de abstenerse; distinguir respuesta parcial; enrutar a los dos temas en preguntas mixtas | `src/generate.py`, `src/retrieve.py` | ⏳ |
 
 Siguiente versión: añadir la normativa que pidan las dudas reales (empezando por el calendario
 de entregas) y comprobar que no empeora lo que ya funciona.
@@ -235,6 +247,9 @@ python src/evaluate_generation.py      # evalúa las respuestas con un LLM como 
 python src/evaluate_generation.py --calibracion   # muestra para corregir a mano -> eval/calibracion.csv
 python src/evaluate_generation.py --acuerdo       # acuerdo entre el juez y la corrección humana
 python src/evaluate_generation.py --rejuzgar      # vuelve a juzgar las mismas respuestas tras cambiar la rúbrica
+# Conjunto de prueba (preguntas reales): solo para medir, nunca para ajustar
+python scripts/validar_preguntas.py eval/test.json
+python src/evaluate_generation.py --por-tema --preguntas eval/test.json --etiqueta test_v1
 
 # Experimentos del paso 8 (cada uno se guarda con su etiqueta en eval/resultados/)
 python src/evaluate.py --reserva-marco 1 --etiqueta B1_reserva1           # recuperación con búsqueda diversificada

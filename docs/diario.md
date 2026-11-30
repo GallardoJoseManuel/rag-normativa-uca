@@ -2479,3 +2479,100 @@ Docker de la app sí lleva el índice, porque lo necesita para responder.
 **Falta para cerrar la v1:** el conjunto de prueba con preguntas nuevas, en parte sacadas de
 las dudas reales que lleguen al registro, y su evaluación. Las cifras actuales son optimistas
 porque las 62 preguntas se usaron para tomar decisiones.
+
+## 2026-12-01 · Paso 10: conjunto de prueba con preguntas reales
+
+### Por qué un conjunto de prueba aparte
+
+Las 62 preguntas de `eval/questions.json` son el **conjunto de desarrollo**: se han usado para
+elegir entre experimentos (paso 8), así que la configuración elegida está, en parte, ajustada a
+ellas. Es el mismo problema que evaluar un modelo con los datos de entrenamiento. Para saber
+cuánto acierta con preguntas que no ha "visto" hace falta un **conjunto de prueba** (*test
+set*) que:
+- se construya **antes** de cambiar nada a la vista de los fallos reales, y
+- no se use nunca para decidir: solo para medir. Si se ajusta el sistema mirando sus fallos,
+  deja de ser de prueba y hay que hacer otro.
+
+### De dónde salen las preguntas
+
+Del registro de la app: las preguntas sin respuesta y las valoraciones de los amigos que la han
+probado (17 tras quitar el ruido y los mensajes de broma). Se copian **literalmente**, con sus
+faltas y su estilo informal, porque eso es
+justo lo que se quiere medir.
+
+Se quedan 9 (`eval/test.json`, ids `t001`-`t009`): 7 con respuesta y 2 sin ella. Se descartaron:
+- **Casi iguales a una del conjunto de desarrollo** (la matrícula, q052; el tribunal, q044; la
+  Seguridad Social, q055): medirían lo mismo que ya se ha medido.
+- **Sin contexto** (una que se refería a unos plazos de la respuesta anterior): es una pregunta de seguimiento, y la app no
+  tiene memoria.
+- **Sin una respuesta de referencia clara** (trámites con empresas, TFG de
+  otros centros y preguntas ajenas a la normativa): si no se sabe qué es lo correcto,
+  no se puede puntuar.
+
+Dos decisiones sobre las referencias:
+- **La pregunta sobre si la nota es sobre 10** se marca como sin respuesta: los reglamentos hablan de una
+  calificación numérica pero no fijan la escala, igual que en q057.
+- **El TFM de profesorado**: el art. 1.3 del marco dice que los títulos de profesiones
+  reguladas se rigen por su normativa específica y el marco solo se aplica de forma
+  subsidiaria. La respuesta ideal es explicar eso, no solo "no lo encuentro".
+
+`scripts/validar_preguntas.py` acepta ahora la ruta del archivo (y los ids `t`), y
+`src/evaluate_generation.py` la opción `--preguntas`.
+
+### Resultado (G, la configuración de la app)
+
+```
+python src/evaluate_generation.py --por-tema --preguntas eval/test.json --etiqueta test_v1
+```
+
+| | Desarrollo (62) | Prueba (9 reales) |
+|---|---|---|
+| Correcta · parcial · incorrecta (juez) | 95 · 4 · 2 % | 43 · 0 · 57 % |
+| Correcta · parcial · incorrecta (a mano) | ~85-90 % correctas | **29 · 29 · 43 %** |
+| Abstención correcta (sin respuesta) | 100 % | 100 % (2/2) |
+| Falsas abstenciones | 0 % | **86 %** (6/7) |
+
+Revisión a mano de las 7 con respuesta (el juez falló en dos: t006 le pareció correcta y t007
+incorrecta inventando un "fragmento 38" con la estructura de la memoria):
+
+| id | Qué hizo | A mano |
+|---|---|---|
+| t001 días de prácticas | "No aparece el número de días", pero da las 25 h semanales y la duración | correcta, **marcada como abstención** |
+| t002 en qué curso | Plan de estudios / 50 % de créditos | correcta |
+| t003 prácticas tras el TFG | Abstención: el enrutado mandó la pregunta solo a TFG | incorrecta |
+| t004 siglas TFG y TFM | Abstención, aunque el art. 1 del marco lo dice | incorrecta |
+| t005 de qué hacer el TFG | Abstención; no explica quién propone los temas ni qué deben ser | incorrecta |
+| t006 TFM de profesorado | Abstención, sin mencionar el art. 1.3 | parcial |
+| t007 apartados de la memoria | "No hay información sobre los apartados", sin lo que sí dice el art. 3 | parcial |
+
+### Qué significa
+
+**La v1 funciona con preguntas bien hechas y falla con las reales.** Las preguntas de
+desarrollo se escribieron leyendo los artículos (comparten su vocabulario y piden algo que el
+texto dice tal cual). Las reales son cortas, informales y a veces piden algo que la normativa
+no dice *exactamente* ("días" en vez de horas, "de qué" en vez de cómo se proponen). Es un
+**cambio de distribución** entre los datos con que se evaluó y los de uso real.
+
+Tres causas, por orden de peso:
+1. **Abstención de todo o nada (5 de 7).** Si no puede contestar exactamente lo que se pregunta,
+   el modelo se abstiene, aunque la normativa diga algo útil y relacionado. Es el efecto
+   secundario de haber premiado tanto no inventar: el 0 % de falsas abstenciones del desarrollo
+   no se generaliza.
+2. **`encontrado` no distingue la respuesta parcial (t001).** El modelo responde bien pero
+   marca `encontrado: false`; en la app eso quita las citas y las fuentes y muestra "no está en
+   la normativa", así que el usuario ve una buena respuesta sin artículos.
+3. **Enrutado a un solo tema (t003).** Una pregunta que mezcla TFG y prácticas va solo a TFG.
+
+Con 9 preguntas la incertidumbre es grande (cada una vale un 14 %), pero el salto de ~90 % a
+~30 % es demasiado grande para ser ruido. Y lo confirman los usuarios: varias de estas preguntas
+llegaron al registro precisamente porque la app no supo responder.
+
+**Lección:** un conjunto de evaluación escrito por quien conoce el texto mide el techo del
+sistema, no su uso real. Hay que evaluar pronto con preguntas de usuarios.
+
+### Siguiente paso (v1.1)
+
+Corregir las tres causas con el **conjunto de desarrollo** (las 62 más, si hace falta, otras
+reales nuevas para desarrollo), vigilando que las 5 sin respuesta no empiecen a recibir
+respuestas inventadas. Este conjunto de prueba se usará una sola vez al final para medir la
+v1.1; si se mira para ajustar, habrá que hacer otro con preguntas nuevas del registro.

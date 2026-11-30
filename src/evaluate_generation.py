@@ -268,6 +268,8 @@ def main() -> None:
                         help="el LLM recibe los reglamentos completos del tema de la pregunta (experimento G)")
     parser.add_argument("--pausa", type=float, default=PAUSA,
                         help=f"segundos entre llamadas (por defecto {PAUSA}); subirla si salta el límite por minuto")
+    parser.add_argument("--preguntas", default=str(PREGUNTAS.relative_to(RAIZ)),
+                        help="conjunto de preguntas (por defecto eval/questions.json; el de prueba es eval/test.json)")
     parser.add_argument("--etiqueta", default="",
                         help="nombre del experimento: guarda en generacion_<modelo>__<etiqueta>.json")
     args = parser.parse_args()
@@ -296,7 +298,7 @@ def main() -> None:
         rejuzgar(filas, genai.Client(), args.modelo, args.reserva_marco)
         pendientes = []
     else:
-        preguntas = json.loads(PREGUNTAS.read_text(encoding="utf-8"))
+        preguntas = json.loads((RAIZ / args.preguntas).read_text(encoding="utf-8"))
         hechas = {f["id"] for f in filas}
         pendientes = [q for q in preguntas if q["id"] not in hechas]
         print(f"{len(hechas)} preguntas ya evaluadas, {len(pendientes)} pendientes")
@@ -319,7 +321,7 @@ def main() -> None:
         "configuracion": {"modelo": args.modelo, "juez": args.modelo, "fecha": date.today().isoformat(),
                           "etiqueta": args.etiqueta or "linea_base", "reserva_marco": args.reserva_marco,
                           "modo_marco": args.modo_marco, "contexto_completo": args.contexto_completo,
-                          "por_tema": args.por_tema,
+                          "por_tema": args.por_tema, "preguntas": args.preguntas,
                           "k": 5, "n_preguntas": len(filas)},
         "metricas": metricas, "detalle": filas}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n-> {ruta.relative_to(RAIZ)}")

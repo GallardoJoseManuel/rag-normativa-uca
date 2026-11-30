@@ -14,7 +14,8 @@ pregunta repite las palabras del artículo, el buscador acierta "por coincidenci
 evaluación sale inflada. Avisa de las preguntas que no son "directa" y pasan del umbral.
 
 Uso (desde la raíz del proyecto, después de consolidar.py):
-    python scripts/validar_preguntas.py
+    python scripts/validar_preguntas.py                  # eval/questions.json
+    python scripts/validar_preguntas.py eval/test.json   # el conjunto de prueba
 """
 import json
 import re
@@ -29,7 +30,7 @@ CONSOLIDADO = RAIZ / "data" / "processed" / "consolidado"
 
 CAMPOS = ["id", "pregunta", "respuesta", "fuentes", "tipo"]
 TIPOS = {"directa", "parafrase", "cifra", "multi", "ambigua", "sin_respuesta"}
-ID = re.compile(r"^q\d{3}$")
+ID = re.compile(r"^[qt]\d{3}$")  # q: conjunto de desarrollo; t: conjunto de prueba (eval/test.json)
 UMBRAL_SOLAPAMIENTO = 0.6
 
 # Palabras muy frecuentes que no dicen nada del tema (sin tildes: se comparan normalizadas).
@@ -132,6 +133,9 @@ def resumen(preguntas: list, unidades: dict[str, dict]) -> None:
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # tildes en la consola de Windows
+    global PREGUNTAS
+    if len(sys.argv) > 1:  # otro conjunto, por ejemplo eval/test.json
+        PREGUNTAS = (RAIZ / sys.argv[1]).resolve()
     try:
         preguntas = json.loads(PREGUNTAS.read_text(encoding="utf-8"))
     except FileNotFoundError:
