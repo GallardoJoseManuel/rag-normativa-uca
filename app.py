@@ -30,6 +30,7 @@ sys.path.insert(0, str(RAIZ / "src"))  # para importar los módulos del pipeline
 from google import genai  # noqa: E402
 
 from generate import responder  # noqa: E402  (carga también el .env)
+from protecciones import Limitador, es_charla  # noqa: E402
 from registro import Registro  # noqa: E402
 from retrieve import ContextoPorTema  # noqa: E402
 
@@ -38,6 +39,13 @@ NOMBRES = {
     "tfg_uca_2012": "Reglamento marco de TFG/TFM de la UCA",
     "tfgm_esi": "Reglamento de TFG/TFM de la ESI",
     "practicas_uca_2012": "Reglamento de prácticas externas de la UCA",
+}
+MAX_CARACTERES = 300       # longitud máxima de una pregunta
+PREGUNTAS_POR_MINUTO = 5   # entre todos los usuarios: protege la cuota gratuita de Gemini
+CHARLA = {
+    "gracias": "¡De nada! Si tienes otra duda sobre el TFG, el TFM o las prácticas, pregúntame.",
+    "saludo": "¡Hola! Respondo dudas sobre la normativa de TFG/TFM y de prácticas externas de la UCA. "
+              "Escribe tu pregunta completa, por ejemplo: «¿Cuántas horas al día puedo hacer de prácticas?»",
 }
 CITAS = re.compile(r"(?:,?\s*\[\d+(?:\s*,\s*\d+)*\])+")  # [3], [3], [45] o [36, 44, 46]
 EJEMPLOS = [
@@ -84,6 +92,12 @@ def registro() -> Registro:
     return Registro()
 
 
+@st.cache_resource
+def limitador() -> Limitador:
+    """Uno para toda la app: cuenta las preguntas de todos los usuarios juntos."""
+    return Limitador(PREGUNTAS_POR_MINUTO)
+
+
 def mostrar_fuentes(fuentes: list[dict]) -> None:
     """Lista de artículos citados, con enlace al PDF oficial."""
     if not fuentes:
@@ -114,13 +128,22 @@ def mostrar(mensaje: dict) -> None:
         if mensaje["rol"] == "assistant":
             mostrar_fuentes(mensaje.get("fuentes", []))
             if mensaje.get("encontrado") is False:
-                st.caption("No está en la normativa que consulta esta herramienta. "
-                           "Mira el apartado «Qué no cubre» o pregunta en la secretaría del centro. "
-                           "Tu pregunta se ha guardado de forma anónima para saber qué falta añadir.")
+                nota = ("No está en la normativa que consulta esta herramienta. "
+                        "Mira el apartado «Qué no cubre» o pregunta en la secretaría del centro.")
+                if mensaje.get("registrada"):
+                    nota += " Tu pregunta se ha guardado de forma anónima para saber qué falta añadir."
+                st.caption(nota)
 
 
 def contestar(pregunta: str) -> dict:
     """Respuesta para el historial; los fallos se convierten en un mensaje para el usuario."""
+    tipo = es_charla(pregunta)
+    if tipo:  # saludo o agradecimiento: respuesta fija, sin gastar cuota ni registrar nada
+        return {"rol": "assistant", "texto": CHARLA[tipo]}
+    espera = limitador().permitir()
+    if espera:
+        return {"rol": "assistant", "error": True,
+                "texto": f"Hay muchas preguntas a la vez. Prueba de nuevo en {espera:.0f} segundos."}
     buscador, cliente = cargar()
     try:
         r = responder(pregunta, buscador, cliente)
@@ -131,16 +154,17 @@ def contestar(pregunta: str) -> dict:
     except Exception:
         return {"rol": "assistant", "error": True,
                 "texto": "Ha habido un error inesperado al generar la respuesta. Prueba de nuevo."}
+    registrada = False
     if not r["encontrado"]:
         try:
-            registro().anotar(pregunta)
+            registrada = registro().anotar(pregunta)
         except Exception:  # el registro nunca debe impedir que el usuario vea la respuesta
             pass
         # Una abstención no cita nada. A veces el LLM añade "[1, 2, ..., 54]" (el fallo
         # degenerado que se vio en q060 del experimento E): se quita, con sus fuentes.
         r["respuesta"], r["fuentes"] = CITAS.sub("", r["respuesta"]), []
     return {"rol": "assistant", "texto": r["respuesta"], "fuentes": r["fuentes"],
-            "encontrado": r["encontrado"]}
+            "encontrado": r["encontrado"], "registrada": registrada}
 
 
 def main() -> None:
@@ -173,7 +197,8 @@ def main() -> None:
     for mensaje in historial:
         mostrar(mensaje)
 
-    pregunta = st.chat_input("Escribe tu duda sobre el TFG, el TFM o las prácticas") or ejemplo
+    pregunta = st.chat_input("Escribe tu duda sobre el TFG, el TFM o las prácticas",
+                             max_chars=MAX_CARACTERES) or ejemplo
     if pregunta:
         historial.append({"rol": "user", "texto": pregunta})
         mostrar(historial[-1])

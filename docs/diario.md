@@ -2218,3 +2218,38 @@ subida al *dataset* no se puede probar hasta la parte 3, que necesita la cuenta 
 (experimento E): "no está en la normativa [1, 2, 3, ..., 54]". Ahora la app quita las citas
 del texto y no muestra fuentes cuando el LLM se abstiene. Es un arreglo de presentación: no
 cambia lo evaluado, porque la abstención se mide con el campo `encontrado`.
+
+### Protecciones frente al ruido y al abuso
+
+Dos problemas del registro: alguien podría intentar llenarlo de basura, y el LLM se abstiene
+ante cualquier frase que no sea una pregunta ("muchas gracias"), así que también acababa
+guardada.
+
+**Lo que se puede atacar de verdad es la cuota de Gemini, no el registro.** Una pregunta solo
+se apunta después de que Gemini responda, así que quien quiera llenar el registro gasta antes
+la cuota gratuita. El registro en sí aguanta: cada línea son decenas de bytes y el scheduler
+sube como mucho una vez cada 10 minutos. Y como la clave es del nivel gratuito (sin
+facturación), un abuso no cuesta dinero: en el peor caso, la app dice "límite alcanzado"
+hasta el día siguiente.
+
+Protecciones añadidas (`src/protecciones.py`, `src/registro.py` y `app.py`):
+- **Longitud máxima de 300 caracteres** por pregunta, con `max_chars` de `st.chat_input`.
+  Evita pegar textos enormes, que irían al prompt y al registro.
+- **Como mucho 10 preguntas por minuto entre todos los usuarios** (`Limitador`, una ventana
+  deslizante con un cerrojo, porque Streamlit atiende a cada usuario en un hilo). Un límite por
+  usuario no serviría: basta con recargar la página para tener una sesión nueva.
+- **Tope del registro:** como mucho 500 preguntas por arranque y sin repetir una ya guardada
+  (comparando el texto normalizado: sin mayúsculas, tildes ni signos).
+- **Saludos y agradecimientos** ("gracias", "hola", "ok", mensajes sin letras...) reciben una
+  respuesta fija sin llamar a Gemini: no gastan cuota y no se registran. Es una lista de
+  reglas (`es_charla`), así que algún mensaje raro se escapará; si al revisar el registro hay
+  mucho ruido de otro tipo, la alternativa es que el propio LLM clasifique si el mensaje es una
+  pregunta sobre normativa (un campo más en la salida estructurada), a costa de tocar lo
+  evaluado.
+
+La nota "tu pregunta se ha guardado" solo aparece si de verdad se ha guardado.
+
+Probado: las funciones por separado (filtro con 8 mensajes, el limitador con una ventana de
+1 s y el tope del registro con 3 líneas) y en la app: "Muchas gracias!" recibe la respuesta
+fija y no se guarda; "¿Cuánto cuesta la matrícula del TFG?" se guarda, y la misma pregunta
+escrita sin tildes ni signos ya no se vuelve a guardar.

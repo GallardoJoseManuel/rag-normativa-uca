@@ -10,6 +10,10 @@ se reinicia o se duerme. Por eso, si está definida la variable de entorno REGIS
 carpeta a ese dataset privado cada MINUTOS minutos, en un hilo aparte. Usa el token de la
 variable HF_TOKEN (con permiso de escritura). Sin REGISTRO_DATASET, el registro se queda en
 local (registro/, ignorada por git).
+
+Para que nadie pueda llenarlo de basura: cada arranque de la app guarda como mucho
+MAX_LINEAS preguntas y no repite una que ya haya guardado (comparando el texto normalizado:
+sin mayúsculas, tildes ni signos).
 """
 import json
 import logging
@@ -19,10 +23,13 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from protecciones import normalizar
+
 RAIZ = Path(__file__).resolve().parent.parent
 CARPETA = RAIZ / "registro"
 VARIABLE_DATASET = "REGISTRO_DATASET"
 MINUTOS = 10
+MAX_LINEAS = 500
 
 log = logging.getLogger(__name__)
 
@@ -33,6 +40,7 @@ class Registro:
         # Un archivo por arranque de la app: dos arranques nunca escriben en el mismo archivo,
         # así que al subirlos al dataset no se pisan.
         self.archivo = carpeta / f"sin_respuesta_{uuid.uuid4().hex[:8]}.jsonl"
+        self.vistas: set[str] = set()  # preguntas ya guardadas en este arranque (normalizadas)
         self.scheduler = None
         repo = os.getenv(VARIABLE_DATASET)
         if repo:
@@ -52,7 +60,14 @@ class Registro:
     def remoto(self) -> bool:
         return self.scheduler is not None
 
-    def anotar(self, pregunta: str) -> None:
+    def anotar(self, pregunta: str) -> bool:
+        """Guarda la pregunta; False si no se guarda (repetida o tope alcanzado)."""
+        clave = normalizar(pregunta)
         fila = {"fecha": datetime.now(timezone.utc).isoformat(timespec="seconds"), "pregunta": pregunta}
-        with self.cerrojo, self.archivo.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(fila, ensure_ascii=False) + "\n")
+        with self.cerrojo:
+            if clave in self.vistas or len(self.vistas) >= MAX_LINEAS:
+                return False
+            with self.archivo.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(fila, ensure_ascii=False) + "\n")
+            self.vistas.add(clave)
+        return True
