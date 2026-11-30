@@ -2386,3 +2386,24 @@ Dirección de la app: https://normativa-uca.thankfulstone-3bf10c7a.francecentral
 Pendiente: conectar el registro de preguntas sin respuesta al *dataset* privado de Hugging
 Face (faltan el token y el nombre del *dataset* como secreto y variable de la app) y medir
 cuánto tarda en arrancar tras un rato sin uso.
+
+**8. Registro conectado a Hugging Face.** Se creó en Hugging Face un token *fine-grained* con
+permiso de escritura (y de creación) en los repositorios de la cuenta, y se guardó en Azure
+como secreto `hf-token`, enlazado a la variable `HF_TOKEN`; la variable `REGISTRO_DATASET`
+vale `GallardoJoseManuel/normativa-uca-registro`. Como Azure apaga la app a los pocos minutos
+sin uso, el registro sube ahora cada **2 minutos** (antes 10) si hay preguntas nuevas, y una
+última vez al cerrarse la app (el `CommitScheduler` se registra con `atexit`). Imagen versión 3.
+
+Prueba: en la app publicada, "¿Cuánto cuesta la matrícula del TFG?" se abstiene, avisa de que
+se ha guardado, y a los dos minutos aparece en el *dataset* privado, en
+`sin_respuesta/sin_respuesta_<id>.jsonl`. El registro funciona de punta a punta.
+
+**Cómo publicar una versión nueva.** `python scripts/preparar_space.py`, `docker build` y
+`docker push` con la etiqueta siguiente (`:4`, `:5`...), y cambiar la imagen de la app
+(`az containerapp update --image ...`, o la API REST si Avast vuelve a cortar a `az`).
+Para que la app lea un secreto cambiado hay que arrancarla de nuevo: en este entorno
+*express* no se puede reiniciar desde el portal, así que se cambia cualquier detalle del
+contenedor (la variable `REINICIO`).
+
+**Paso 9 cerrado.** Queda como mejora medir el arranque en frío y, cuando los compañeros la
+usen, revisar el registro para decidir qué normativa añadir.

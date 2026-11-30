@@ -5,6 +5,9 @@ prácticas externas de la Universidad de Cádiz, citando el documento y el artí
 saca cada respuesta. Si la información no está en los documentos, lo dice en lugar de
 inventarla.
 
+**Pruébalo:** https://normativa-uca.thankfulstone-3bf10c7a.francecentral.azurecontainerapps.io
+(si nadie la ha usado en un rato, la primera carga tarda un par de minutos en arrancar).
+
 > **Estado:** en desarrollo. El proceso completo, con las decisiones y los problemas
 > encontrados, está documentado en el [diario de desarrollo](docs/diario.md).
 
@@ -45,7 +48,7 @@ distintas (ver [Resultados](#resultados)).
 | 6 | Recuperación | Buscar los k chunks más parecidos a una pregunta y medir si aciertan (Acierto@k, Recall@k, MRR) | `src/retrieve.py`, `src/evaluate.py` | ✅ |
 | 7 | Generación | Prompt + LLM (Gemini, nivel gratuito) → respuesta con citas, o "no lo encuentro" si no está en los documentos; evaluación con LLM como juez calibrado a mano | `src/generate.py`, `src/evaluate_generation.py` | ✅ |
 | 8 | Mejoras y experimentos | Diagnóstico de los fallos, búsqueda diversificada por reglamento, contexto completo y por tema; se adopta el contexto por tema | `src/retrieve.py`, `src/generate.py` | ✅ |
-| 9 | Interfaz y despliegue | App en Streamlit publicada en Hugging Face Spaces | `app.py` | 🚧 app en local |
+| 9 | Interfaz y despliegue | App en Streamlit, empaquetada con Docker y publicada en Azure Container Apps; registro anónimo de las preguntas sin respuesta | `app.py`, `deploy/` | ✅ |
 | 10 | Documentación final | Resultados, gráficas y lecciones aprendidas | `README.md` | |
 
 ## Resultados
@@ -137,7 +140,7 @@ src/generate.py          pregunta → reglamentos del tema → LLM → respuesta
 src/evaluate.py          métricas de recuperación con eval/questions.json → eval/resultados/
 src/evaluate_generation.py  calidad de las respuestas (código + LLM como juez) → eval/resultados/
 app.py                   interfaz web (Streamlit) sobre src/generate.py
-src/registro.py          registro anónimo de las preguntas sin respuesta (dataset privado en el Space)
+src/registro.py          registro anónimo de las preguntas sin respuesta (dataset privado de Hugging Face)
 src/protecciones.py      filtro de saludos y límite de preguntas por minuto de la app
 ```
 
@@ -148,7 +151,7 @@ src/protecciones.py      filtro de saludos y límite de preguntas por minuto de 
 | `scripts/borrador_parches.py` | Borrador de los parches de una modificación nueva, para revisarlo a mano |
 | `scripts/validar_preguntas.py` | Comprueba el formato y las fuentes del conjunto de evaluación |
 | `scripts/revisar_preguntas.py` | Muestra cada pregunta junto al texto de sus fuentes, para revisarla |
-| `scripts/preparar_space.py` | Reúne en `space/` lo que se sube a Hugging Face Spaces (app, índice y plantillas de `deploy/`) |
+| `scripts/preparar_space.py` | Reúne en `space/` lo que lleva la imagen Docker de la app (código, índice y plantillas de `deploy/`) |
 
 ## Uso
 
@@ -170,7 +173,12 @@ python src/evaluate.py                 # mide el buscador con eval/questions.jso
 python src/generate.py "¿Las prácticas se cobran?"   # respuesta con citas (necesita GEMINI_API_KEY en .env)
 python src/generate.py "¿Las prácticas se cobran?" --fragmentos   # igual, pero solo con los 5 fragmentos más parecidos
 streamlit run app.py                   # la app web en local (http://localhost:8501)
-python scripts/preparar_space.py       # carpeta space/ lista para subir a Hugging Face Spaces
+python scripts/preparar_space.py       # carpeta space/ con lo que lleva la imagen Docker
+
+# Publicar una versión nueva (N) de la app:
+docker build -t ghcr.io/gallardojosemanuel/normativa-uca:N space
+docker push ghcr.io/gallardojosemanuel/normativa-uca:N
+az containerapp update -n normativa-uca -g rg-normativa-uca --image ghcr.io/gallardojosemanuel/normativa-uca:N
 python src/evaluate_generation.py      # evalúa las respuestas con un LLM como juez -> eval/resultados/
 python src/evaluate_generation.py --calibracion   # muestra para corregir a mano -> eval/calibracion.csv
 python src/evaluate_generation.py --acuerdo       # acuerdo entre el juez y la corrección humana

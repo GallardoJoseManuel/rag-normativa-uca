@@ -4,10 +4,11 @@ Cuando el LLM se abstiene, la pregunta se apunta (solo el texto y la fecha, nada
 identifique a quien pregunta) en un archivo JSON Lines de la carpeta registro/. Sirve para
 saber qué dudas reales se quedan sin respuesta y qué normativa convendría añadir.
 
-En Hugging Face Spaces el disco no es permanente: lo que se escribe se pierde cuando el Space
-se reinicia o se duerme. Por eso, si está definida la variable de entorno REGISTRO_DATASET
+En el servidor (Azure Container Apps) el disco no es permanente: lo que se escribe se pierde
+cuando la app se reinicia o se apaga por falta de uso. Por eso, si está definida la variable de entorno REGISTRO_DATASET
 (por ejemplo "usuario/normativa-uca-registro"), un CommitScheduler de huggingface_hub sube la
-carpeta a ese dataset privado cada MINUTOS minutos, en un hilo aparte. Usa el token de la
+carpeta a ese dataset privado cada MINUTOS minutos, en un hilo aparte (solo si hay preguntas
+nuevas), y una última vez al cerrarse la app. Usa el token de la
 variable HF_TOKEN (con permiso de escritura). Sin REGISTRO_DATASET, el registro se queda en
 local (registro/, ignorada por git).
 
@@ -28,7 +29,7 @@ from protecciones import normalizar
 RAIZ = Path(__file__).resolve().parent.parent
 CARPETA = RAIZ / "registro"
 VARIABLE_DATASET = "REGISTRO_DATASET"
-MINUTOS = 10
+MINUTOS = 2  # la app se apaga a los pocos minutos sin uso (Azure con 0 réplicas mínimas)
 MAX_LINEAS = 500
 
 log = logging.getLogger(__name__)
