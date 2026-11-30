@@ -2407,3 +2407,22 @@ contenedor (la variable `REINICIO`).
 
 **Paso 9 cerrado.** Queda como mejora medir el arranque en frío y, cuando los compañeros la
 usen, revisar el registro para decidir qué normativa añadir.
+
+### Mantenimiento tras publicar la app
+
+Con los primeros usuarios probándola:
+- **Errores en el servidor:** ninguno en el registro de la réplica activa. Limitación: sin Log
+  Analytics solo se puede leer el registro de la réplica encendida; lo de réplicas anteriores
+  se pierde. Si hiciera falta un historial, habría que activarlo (cobra por GB guardado).
+- **Alerta de presupuesto** `presupuesto-normativa-uca`: 5 $ al mes, con avisos por correo al
+  50 %, 90 % y 100 %, dirigidos al propietario de la suscripción (así no hace falta escribir
+  ningún correo en la configuración). Solo avisa; no apaga nada.
+- **Token de Hugging Face restringido:** el primero podía escribir en todos los repositorios de
+  la cuenta (hacía falta para que la app creara el *dataset*). Ya creado el *dataset*, se
+  sustituyó por un token *fine-grained* con permiso de escritura solo sobre él, se cambió el
+  secreto `hf-token` y se arrancó de nuevo la app. Comprobado: una pregunta nueva sin respuesta
+  llegó al *dataset*. El token antiguo se puede borrar.
+- **Arranque en frío:** tras un rato sin uso, Azure responde `{"error":"App port is not ready"}`
+  durante alrededor de un minuto, mientras arranca el contenedor. Se avisó a los usuarios de
+  que esperen y recarguen; si molesta, la siguiente opción es alargar el tiempo antes de que la
+  app se apague (dejarla siempre encendida costaría unos 70 $/mes).
