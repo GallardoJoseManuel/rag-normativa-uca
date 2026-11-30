@@ -2426,3 +2426,29 @@ Con los primeros usuarios probándola:
   durante alrededor de un minuto, mientras arranca el contenedor. Se avisó a los usuarios de
   que esperen y recarguen; si molesta, la siguiente opción es alargar el tiempo antes de que la
   app se apague (dejarla siempre encendida costaría unos 70 $/mes).
+
+### Valoraciones de los usuarios (👍/👎)
+
+El registro solo decía cuándo la app **no encuentra** nada, no cuándo **responde mal**. Se
+añadió una valoración por respuesta. Se eligió 👍/👎 por respuesta (con un comentario
+opcional solo en las negativas) frente a estrellas 1-5 o una valoración general de la app:
+pide el mínimo esfuerzo y dice **qué respuesta concreta** falla y por qué.
+
+- **`app.py`:** debajo de cada respuesta del LLM (no de saludos ni errores), `st.feedback`
+  con pulgares. Con 👍 se guarda al momento; con 👎 aparece un formulario "¿Qué ha fallado?
+  (opcional)" y se guarda al pulsar "Enviar". Después los botones se cambian por "Gracias por
+  tu valoración" (una sola valoración por respuesta). Cada botón lleva una clave con la
+  posición del mensaje en el historial, porque Streamlit reejecuta el script con cada clic y
+  la necesita para saber qué se ha pulsado.
+- **`registro.py`:** ahora guarda dos cosas, cada una en su carpeta de `registro/` y del
+  *dataset*: `sin_respuesta/` (como antes) y `valoraciones/` (fecha, 👍/👎, comentario,
+  pregunta, respuesta, artículos citados y si se abstuvo). Un solo `CommitScheduler` sube la
+  carpeta entera. Protecciones: 500 valoraciones por arranque como máximo y comentarios de
+  500 caracteres como máximo.
+- **Privacidad:** el aviso del menú lateral dice ahora que las valoraciones guardan, de forma
+  anónima, la pregunta, la respuesta y el comentario.
+
+Probado con la imagen versión 4 en un contenedor local (un 👎 con comentario y un 👍: las dos
+líneas, con su pregunta, respuesta y citas) y después en Azure (un 👍 que llega a
+`valoraciones/` del *dataset*). En local sin Docker la app tardaba demasiado en cargar porque
+Avast corta las consultas a Hugging Face al cargar el modelo; dentro del contenedor no pasa.

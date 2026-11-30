@@ -32,7 +32,7 @@ from google import genai  # noqa: E402
 
 from generate import responder  # noqa: E402  (carga también el .env)
 from protecciones import Limitador, es_charla  # noqa: E402
-from registro import Registro  # noqa: E402
+from registro import MAX_COMENTARIO, Registro  # noqa: E402
 from retrieve import ContextoPorTema  # noqa: E402
 
 log = logging.getLogger("app")
@@ -72,8 +72,9 @@ las anteriores.
 consulta con tu tutor o con la secretaría del centro.
 
 **Privacidad:** si la herramienta no encuentra la respuesta, la pregunta se guarda de forma \
-anónima (solo el texto y la fecha) para saber qué normativa falta añadir. No escribas datos \
-personales en tus preguntas."""
+anónima (solo el texto y la fecha) para saber qué normativa falta añadir. Si valoras una \
+respuesta con 👍 o 👎, se guardan también de forma anónima la pregunta, la respuesta y tu \
+comentario, para mejorar la herramienta. No escribas datos personales."""
 
 
 @st.cache_data
@@ -122,7 +123,37 @@ def mostrar_fuentes(fuentes: list[dict]) -> None:
         st.markdown("\n\n".join(lineas))
 
 
-def mostrar(mensaje: dict) -> None:
+def guardar_valoracion(mensaje: dict, util: bool, comentario: str = "") -> None:
+    try:
+        registro().valorar(mensaje["pregunta"], mensaje["texto"],
+                           [f["cita"] for f in mensaje.get("fuentes", [])],
+                           mensaje["encontrado"], util, comentario)
+    except Exception:  # como el registro: un fallo aquí nunca debe romper la app
+        log.exception("No se ha podido guardar la valoración")
+    mensaje["valorada"] = True  # una sola valoración por respuesta
+    st.rerun()  # para que desaparezcan los botones y salga el agradecimiento
+
+
+def pedir_valoracion(mensaje: dict, i: int) -> None:
+    """👍/👎 debajo de cada respuesta del LLM; con 👎, un comentario opcional.
+
+    i (la posición del mensaje en el historial) da a los botones una clave única: Streamlit
+    reejecuta el script con cada clic y la necesita para saber qué botón se pulsó.
+    """
+    if mensaje.get("valorada"):
+        st.caption("Gracias por tu valoración.")
+        return
+    voto = st.feedback("thumbs", key=f"voto_{i}")  # None, 1 (👍) o 0 (👎)
+    if voto == 1:
+        guardar_valoracion(mensaje, util=True)
+    elif voto == 0:
+        with st.form(f"comentario_{i}", border=False):
+            comentario = st.text_area("¿Qué ha fallado? (opcional)", max_chars=MAX_COMENTARIO)
+            if st.form_submit_button("Enviar"):
+                guardar_valoracion(mensaje, util=False, comentario=comentario)
+
+
+def mostrar(mensaje: dict, i: int) -> None:
     with st.chat_message(mensaje["rol"]):
         if mensaje.get("error"):
             st.warning(mensaje["texto"])
@@ -136,6 +167,8 @@ def mostrar(mensaje: dict) -> None:
                 if mensaje.get("registrada"):
                     nota += " Tu pregunta se ha guardado de forma anónima para saber qué falta añadir."
                 st.caption(nota)
+            if "pregunta" in mensaje:  # solo las respuestas del LLM (no saludos ni errores)
+                pedir_valoracion(mensaje, i)
 
 
 def contestar(pregunta: str) -> dict:
@@ -170,7 +203,7 @@ def contestar(pregunta: str) -> dict:
         # Una abstención no cita nada. A veces el LLM añade "[1, 2, ..., 54]" (el fallo
         # degenerado que se vio en q060 del experimento E): se quita, con sus fuentes.
         r["respuesta"], r["fuentes"] = CITAS.sub("", r["respuesta"]), []
-    return {"rol": "assistant", "texto": r["respuesta"], "fuentes": r["fuentes"],
+    return {"rol": "assistant", "pregunta": pregunta, "texto": r["respuesta"], "fuentes": r["fuentes"],
             "encontrado": r["encontrado"], "registrada": registrada}
 
 
@@ -202,17 +235,17 @@ def main() -> None:
             if st.button(texto):
                 ejemplo = texto
 
-    for mensaje in historial:
-        mostrar(mensaje)
+    for i, mensaje in enumerate(historial):
+        mostrar(mensaje, i)
 
     pregunta = st.chat_input("Escribe tu duda sobre el TFG, el TFM o las prácticas",
                              max_chars=MAX_CARACTERES) or ejemplo
     if pregunta:
         historial.append({"rol": "user", "texto": pregunta})
-        mostrar(historial[-1])
+        mostrar(historial[-1], len(historial) - 1)
         with st.spinner("Consultando la normativa..."):
             historial.append(contestar(pregunta))
-        mostrar(historial[-1])
+        mostrar(historial[-1], len(historial) - 1)
 
 
 main()
