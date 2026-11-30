@@ -2307,3 +2307,88 @@ reutilice esa capa si solo cambia el código.
 `registro/` (escrito por el usuario `user`, así que los permisos están bien) y "gracias"
 recibe la respuesta fija. Memoria del contenedor con la app en uso: unos 0,8 GB, bastante
 menos de lo esperado (los pesos en `.safetensors` se leen del disco a medida que hacen falta).
+
+### Despliegue en Azure Container Apps
+
+Resumen de lo que se hizo para publicar la app en Azure, en orden.
+
+**1. Cuenta de Azure for Students.** Microsoft no deja crear una cuenta con un correo de
+universidad, y el de la UCA no es una cuenta de Microsoft. Por eso la cuenta se creó con un
+correo personal, y en la "verificación académica" se puso el correo de la UCA y se eligió la
+universidad de la lista. Resultado: una suscripción "Azure for Students", sin tarjeta, con
+crédito anual. La **suscripción** es la "cuenta de gastos" de Azure: todo lo que se crea
+cuelga de ella y gasta de su crédito.
+
+**2. La herramienta de Azure (`az`).** Se instaló con `winget install -e --id
+Microsoft.AzureCLI` y se inició sesión con `az login` (en el navegador, con la cuenta
+personal). La sesión queda guardada en el ordenador, así que los comandos de despliegue se
+pueden lanzar desde aquí sin volver a escribir la contraseña.
+
+**3. Dónde guardar la imagen: GitHub Container Registry.** Azure no coge la imagen del
+ordenador, sino de un registro de imágenes en internet. Se eligió el de GitHub (`ghcr.io`)
+porque es gratis, frente al de Azure (unos 5 $/mes del crédito). Pasos:
+- Se le puso a la imagen su nombre de destino: `docker tag ... ghcr.io/gallardojosemanuel/
+  normativa-uca:1` (usuario en minúsculas, versión `1`). Es como escribir la dirección en un
+  paquete: la imagen no se mueve ni ocupa más.
+- Se creó en GitHub un token *classic* con permiso `write:packages` y se le dio a Docker con
+  `docker login ghcr.io`: así Docker puede subir paquetes a la cuenta.
+- `docker push` subió la imagen (4,5 GB).
+- Se hizo **pública** desde GitHub (Package settings → Change visibility): el plan gratuito
+  solo admite 500 MB de paquetes privados, y Azure tiene que poder descargarla.
+
+**4. Avast se ponía en medio de las conexiones.** La herramienta `az` fallaba con dos errores:
+- *Certificado no verificado.* Avast inspecciona las conexiones HTTPS: se pone en medio y las
+  vuelve a firmar con su propio certificado. Windows y el navegador confían en él porque
+  Avast lo instaló ahí, pero `az` lleva su propio Python con su propia lista de certificados
+  y lo rechazaba. Solución, solo para los comandos del despliegue: un archivo con los
+  certificados de siempre más el de Avast, indicado en la variable `REQUESTS_CA_BUNDLE`. No
+  se cambió nada del sistema.
+- *Conexión cortada (error 10054)*, siempre en la misma petición (la información del servicio
+  Container Apps, de 47 KB). La misma petición hecha con el sistema de conexión de Windows
+  (`Invoke-RestMethod` de PowerShell) funcionaba tres de tres veces, así que el problema era
+  Avast con el Python de `az`. Solución: para esos pasos se habló directamente con la **API
+  REST de Azure** (peticiones HTTP a `management.azure.com` con el token de la sesión de
+  `az`), que es lo que `az` hace por dentro. Muy probablemente Avast explica también los
+  cortes 10054 que se vieron con Hugging Face y con Gemini.
+
+**5. Preparar la suscripción.**
+- **Regiones:** la suscripción de estudiante solo deja crear recursos en cinco regiones
+  europeas (Francia Central, Suiza Norte, Italia Norte, Dinamarca Este y Alemania Centro
+  Oeste). Se eligió **Francia Central**, la más cercana.
+- **Proveedores de recursos:** cada servicio de Azure hay que "activarlo" en la suscripción
+  antes de usarlo. Se registraron `Microsoft.App` (Container Apps) y
+  `Microsoft.OperationalInsights` (registros). Registrarlos no cuesta nada.
+- **Grupo de recursos** `rg-normativa-uca`: una carpeta que agrupa todo lo del proyecto; si
+  algún día se borra, se borra todo lo de dentro de una vez.
+- **Entorno** `env-normativa-uca`: el "barrio" donde viven las Container Apps (red y
+  configuración compartidas). Es de consumo: no cuesta nada mientras no haya una app
+  funcionando. Se creó sin Log Analytics (el servicio que guarda los registros y cobra por GB);
+  los mensajes de la app se pueden ver en directo igualmente.
+
+**6. Crear la app** (`normativa-uca`, también con la API REST). Se le indicó: la imagen de
+GitHub, el puerto 8501 (Streamlit), 1 CPU y 2 GB de memoria, de **0 a 1 réplicas** (con 0 se
+apaga cuando nadie la usa y no gasta crédito) y un **secreto** `gemini-api-key`, enlazado a la
+variable `GEMINI_API_KEY` del contenedor. El secreto se creó con un valor provisional y la
+clave real se pegó desde el portal de Azure: así la clave nunca pasa por la conversación ni
+está dentro de la imagen.
+
+Dirección de la app: https://normativa-uca.thankfulstone-3bf10c7a.francecentral.azurecontainerapps.io
+
+**7. Problemas al ponerla en marcha.**
+- *Entorno "express".* Al crear el entorno con la API REST sin indicar más propiedades, Azure lo
+  creó en modo *express*, que no admite ponerle nombre a las revisiones ni reiniciarlas desde
+  el portal. Para que la app arranque de nuevo (por ejemplo, tras cambiar un secreto, que solo
+  se lee al arrancar) se cambia cualquier detalle del contenedor, como una variable `REINICIO`.
+- *Cortes al enviar peticiones* desde PowerShell 5.1: se resolvieron forzando TLS 1.2
+  (`[Net.ServicePointManager]::SecurityProtocol = Tls12`).
+- *"Error inesperado" al responder.* La app ocultaba el error, así que no había forma de saber
+  qué pasaba. Se cambió `app.py` para que escriba el detalle en el registro del servidor
+  (`log.exception`), sin mostrarlo a los usuarios, y se subió como imagen versión 2. El
+  registro del contenedor se leyó con la API de Azure (`getAuthToken` y el *log stream* de la
+  réplica) y decía `API key not valid`: el secreto tenía delante el nombre de la variable
+  (`GEMINI_API_KEY:...`) además de la clave. Corregido el secreto y arrancada de nuevo la app,
+  responde con citas.
+
+Pendiente: conectar el registro de preguntas sin respuesta al *dataset* privado de Hugging
+Face (faltan el token y el nombre del *dataset* como secreto y variable de la app) y medir
+cuánto tarda en arrancar tras un rato sin uso.

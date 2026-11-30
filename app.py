@@ -18,6 +18,7 @@ Uso (desde la raíz del proyecto, después de index.py; necesita GEMINI_API_KEY 
     streamlit run app.py
 """
 import csv
+import logging
 import re
 import sys
 from pathlib import Path
@@ -33,6 +34,8 @@ from generate import responder  # noqa: E402  (carga también el .env)
 from protecciones import Limitador, es_charla  # noqa: E402
 from registro import Registro  # noqa: E402
 from retrieve import ContextoPorTema  # noqa: E402
+
+log = logging.getLogger("app")
 
 # Nombres cortos para las citas (los títulos de sources.csv son muy largos).
 NOMBRES = {
@@ -148,10 +151,14 @@ def contestar(pregunta: str) -> dict:
     try:
         r = responder(pregunta, buscador, cliente)
     except RuntimeError:  # llamar() agotó los reintentos: límite gratuito, saturación o red
+        log.exception("Gemini no ha respondido tras los reintentos")
         return {"rol": "assistant", "error": True,
                 "texto": "Ahora mismo el servicio está saturado o se ha alcanzado el límite de uso "
                          "gratuito. Prueba de nuevo en un minuto."}
     except Exception:
+        # El usuario ve un mensaje genérico; el detalle queda en el registro del servidor
+        # (la consola del contenedor), para poder diagnosticarlo.
+        log.exception("Error al generar la respuesta")
         return {"rol": "assistant", "error": True,
                 "texto": "Ha habido un error inesperado al generar la respuesta. Prueba de nuevo."}
     registrada = False
@@ -179,6 +186,7 @@ def main() -> None:
     try:
         cargar()
     except Exception:
+        log.exception("No se ha podido iniciar el asistente")
         st.error("No se ha podido iniciar el asistente. Si eres el administrador, comprueba "
                  "que GEMINI_API_KEY está configurada y que existe el índice (src/index.py).")
         st.stop()
