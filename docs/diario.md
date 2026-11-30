@@ -2381,13 +2381,7 @@ Dirección de la app: https://normativa-uca.thankfulstone-3bf10c7a.francecentral
   se lee al arrancar) se cambia cualquier detalle del contenedor, como una variable `REINICIO`.
 - *Cortes al enviar peticiones* desde PowerShell 5.1: se resolvieron forzando TLS 1.2
   (`[Net.ServicePointManager]::SecurityProtocol = Tls12`).
-- *"Error inesperado" al responder.* La app ocultaba el error, así que no había forma de saber
-  qué pasaba. Se cambió `app.py` para que escriba el detalle en el registro del servidor
-  (`log.exception`), sin mostrarlo a los usuarios, y se subió como imagen versión 2. El
-  registro del contenedor se leyó con la API de Azure (`getAuthToken` y el *log stream* de la
-  réplica) y decía `API key not valid`: el secreto tenía delante el nombre de la variable
-  (`GEMINI_API_KEY:...`) además de la clave. Corregido el secreto y arrancada de nuevo la app,
-  responde con citas.
+
 
 Pendiente: conectar el registro de preguntas sin respuesta al *dataset* privado de Hugging
 Face (faltan el token y el nombre del *dataset* como secreto y variable de la app) y medir
