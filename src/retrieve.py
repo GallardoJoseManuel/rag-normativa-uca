@@ -15,11 +15,10 @@ import re
 import sys
 
 import chromadb
-from sentence_transformers import SentenceTransformer
 
 import json
 
-from index import CHUNKS, INDICE, MODELO, PREFIJOS, nombre_coleccion
+from index import CHUNKS, INDICE, MODELO, PREFIJOS, cargar_modelo, nombre_coleccion
 
 SUFIJO_PARTE = re.compile(r"_p\d+$")
 
@@ -58,7 +57,7 @@ class Buscador:
         self.coleccion = cliente.get_collection(nombre_coleccion(modelo))
         # El modelo que indexó la colección es el que hay que usar con las preguntas.
         self.nombre_modelo = self.coleccion.metadata["modelo"]
-        self.modelo = SentenceTransformer(self.nombre_modelo)
+        self.modelo = cargar_modelo(self.nombre_modelo)
         self.prefijo = PREFIJOS.get(self.nombre_modelo, ("", ""))[1]
 
     def buscar(self, pregunta: str, k: int = 5, filtro: dict | None = None) -> list[dict]:

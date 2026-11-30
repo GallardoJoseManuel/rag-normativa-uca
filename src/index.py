@@ -38,6 +38,17 @@ MODELO = "BAAI/bge-m3"
 PREFIJOS = {"intfloat/multilingual-e5-small": ("passage: ", "query: "),
             "intfloat/multilingual-e5-base": ("passage: ", "query: "),
             "intfloat/multilingual-e5-large": ("passage: ", "query: ")}
+# Versión exacta de cada modelo (un commit de su repositorio en Hugging Face). En la rama
+# principal, bge-m3 solo tiene los pesos en .bin, y transformers descarga además una copia en
+# .safetensors de una conversión publicada aparte (refs/pr/130): dos copias de 2,2 GB. Fijando
+# ese commit se descarga solo .safetensors (el formato seguro: .bin puede ejecutar código al
+# cargarse), con los mismos pesos, y el modelo no puede cambiar sin que nos enteremos.
+REVISIONES = {"BAAI/bge-m3": "9a0624b896d81da7492a910ffa53731274b6cf3d"}
+
+
+def cargar_modelo(nombre_modelo: str) -> SentenceTransformer:
+    """El modelo de embeddings, en su versión fijada si la tiene."""
+    return SentenceTransformer(nombre_modelo, revision=REVISIONES.get(nombre_modelo))
 
 
 def nombre_coleccion(modelo: str) -> str:
@@ -67,7 +78,7 @@ def indexar(chunks: list[dict], nombre_modelo: str) -> chromadb.Collection:
     textos = [prefijo + c["texto_embedding"] for c in chunks]
 
     print(f"Cargando el modelo {nombre_modelo}...")
-    modelo = SentenceTransformer(nombre_modelo)
+    modelo = cargar_modelo(nombre_modelo)
 
     tokens = contar_tokens(modelo, textos)
     limite = modelo.max_seq_length

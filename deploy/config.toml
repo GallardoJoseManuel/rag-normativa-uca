@@ -1,0 +1,6 @@
+# Configuración de Streamlit en el Space (se copia a space/.streamlit/config.toml).
+[client]
+toolbarMode = "minimal"  # sin el botón "Deploy" ni el menú de desarrollador
+
+[server]
+maxUploadSize = 1  # la app no sube archivos

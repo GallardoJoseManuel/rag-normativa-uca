@@ -148,6 +148,7 @@ src/protecciones.py      filtro de saludos y límite de preguntas por minuto de 
 | `scripts/borrador_parches.py` | Borrador de los parches de una modificación nueva, para revisarlo a mano |
 | `scripts/validar_preguntas.py` | Comprueba el formato y las fuentes del conjunto de evaluación |
 | `scripts/revisar_preguntas.py` | Muestra cada pregunta junto al texto de sus fuentes, para revisarla |
+| `scripts/preparar_space.py` | Reúne en `space/` lo que se sube a Hugging Face Spaces (app, índice y plantillas de `deploy/`) |
 
 ## Uso
 
@@ -169,6 +170,7 @@ python src/evaluate.py                 # mide el buscador con eval/questions.jso
 python src/generate.py "¿Las prácticas se cobran?"   # respuesta con citas (necesita GEMINI_API_KEY en .env)
 python src/generate.py "¿Las prácticas se cobran?" --fragmentos   # igual, pero solo con los 5 fragmentos más parecidos
 streamlit run app.py                   # la app web en local (http://localhost:8501)
+python scripts/preparar_space.py       # carpeta space/ lista para subir a Hugging Face Spaces
 python src/evaluate_generation.py      # evalúa las respuestas con un LLM como juez -> eval/resultados/
 python src/evaluate_generation.py --calibracion   # muestra para corregir a mano -> eval/calibracion.csv
 python src/evaluate_generation.py --acuerdo       # acuerdo entre el juez y la corrección humana

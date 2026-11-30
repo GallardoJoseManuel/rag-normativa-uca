@@ -2253,3 +2253,57 @@ Probado: las funciones por separado (filtro con 8 mensajes, el limitador con una
 1 s y el tope del registro con 3 líneas) y en la app: "Muchas gracias!" recibe la respuesta
 fija y no se guarda; "¿Cuánto cuesta la matrícula del TFG?" se guarda, y la misma pregunta
 escrita sin tildes ni signos ya no se vuelve a guardar.
+
+### Parte 3: preparar el despliegue en Hugging Face Spaces
+
+**Streamlit ya no es un SDK propio de Spaces.** Desde abril de 2025, Hugging Face lo retiró
+como opción integrada: una app de Streamlit se publica como Space de tipo **Docker**. El
+código de la app no cambia; lo único nuevo es un `Dockerfile` que dice cómo montar la
+máquina donde corre (sistema, Python, librerías, archivos) y con qué comando arranca.
+
+**Qué se sube.** El Space es un repositorio aparte del de GitHub, con solo lo que la app
+necesita: `app.py`, los módulos que importa (`generate`, `retrieve`, `index` —por sus
+constantes—, `registro` y `protecciones`), el índice de Chroma, `chunks.json` y
+`sources.csv`. En total, unos 3,5 MB. Los PDFs no se suben.
+
+`scripts/preparar_space.py` monta esa carpeta, `space/` (ignorada por git), a partir de las
+plantillas de `deploy/`:
+- `Dockerfile`: Python 3.12 *slim*; usuario de id 1000, porque Spaces no ejecuta el
+  contenedor como administrador y todo lo que la app escribe (`registro/`, el índice de
+  Chroma, la caché de modelos) tiene que ser suyo; **PyTorch solo para CPU** (el hardware
+  gratuito no tiene GPU y la versión normal trae varios GB de CUDA); y **bge-m3 se descarga
+  al construir la imagen**, no al arrancar, para que el Space despierte más rápido.
+- `README.md`: la cabecera YAML que le dice a Spaces que es Docker y que la app escucha en el
+  puerto 8501, y la ficha que verán los usuarios.
+- `config.toml`: oculta el botón "Deploy" y el menú de desarrollador de Streamlit.
+- El `requirements.txt` del Space se genera desde el del proyecto, quitando `pymupdf` (solo
+  sirve para extraer los PDFs). Se fija también `huggingface_hub`, que usa el registro.
+
+`space/` se borra y se rehace entera cada vez: se ejecuta el script tras cualquier cambio en
+la app o el índice, y antes de subir.
+
+**Hugging Face Spaces ya no sirve gratis.** Al crear el Space apareció que los Spaces de
+Docker y de Gradio exigen un plan de pago (PRO, 9 $/mes) desde mediados de 2026; gratis solo
+quedan los estáticos. Se descartó cambiar bge-m3 por un modelo más ligero para caber en un
+alojamiento con poca memoria: el servidor se adapta a la herramienta, no al revés. Se eligió
+**Azure for Students** (sin tarjeta, con crédito anual renovable mientras se es estudiante),
+que ejecuta la misma imagen Docker. El registro de preguntas sigue yendo a un *dataset*
+privado de Hugging Face, que sí es gratuito.
+
+**El modelo estaba dos veces en la imagen.** La primera imagen ocupaba 6,8 GB: bge-m3 tiene
+sus pesos en `.bin` en la rama principal, y `transformers` descarga además una copia en
+`.safetensors` de una conversión publicada aparte (refs/pr/130). Borrar cualquiera de las dos
+no servía: sin el `.bin` no cargaba, y sin el `.safetensors` lo volvía a descargar al
+arrancar con conexión. Solución: **fijar la versión exacta del modelo** (`REVISIONES` y
+`cargar_modelo()` en `index.py`, usada también por `retrieve.py` y el `Dockerfile`) en el
+commit de la conversión. Se descarga una sola copia, en el formato seguro (`.bin` puede
+ejecutar código al cargarse), y el modelo no puede cambiar sin que nos enteremos. Los
+vectores de las 62 preguntas son idénticos con las dos versiones (diferencia 0,0). La imagen
+baja a 4,5 GB; el `Dockerfile` descarga el modelo antes de copiar la app, para que Docker
+reutilice esa capa si solo cambia el código.
+
+**Prueba de la imagen en local** (`docker run --env-file .env -p 8502:8501`): arranca en unos
+20 s; una pregunta de TFG responde con citas, la de la matrícula se abstiene y queda en
+`registro/` (escrito por el usuario `user`, así que los permisos están bien) y "gracias"
+recibe la respuesta fija. Memoria del contenedor con la app en uso: unos 0,8 GB, bastante
+menos de lo esperado (los pesos en `.safetensors` se leen del disco a medida que hacen falta).
