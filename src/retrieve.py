@@ -11,30 +11,32 @@ Uso (desde la raíz del proyecto, después de index.py):
     python src/retrieve.py "¿Quién forma el tribunal?" -k 3 --documento tfgm_esi
 """
 import argparse
+import json
 import re
 import sys
 
 import chromadb
 
-import json
-
 from index import CHUNKS, INDICE, MODELO, PREFIJOS, cargar_modelo, nombre_coleccion
 
 SUFIJO_PARTE = re.compile(r"_p\d+$")
 
-# Paso 8, experimento B: búsqueda diversificada por reglamento. El reglamento de la ESI usa
-# la sigla "TFG" en todas partes y tapa al reglamento marco, aunque buscando solo dentro del
-# marco su artículo correcto sale casi siempre el primero. Si entre los VENTANA primeros
-# resultados hay alguno de la ESI (la pregunta es de TFG), se reservan RESERVA_MARCO de esos
-# puestos para los mejores chunks del marco. 0 = desactivado (búsqueda normal, la de la
-# línea base de los pasos 6 y 7).
+# Paso 8, experimento B: búsqueda diversificada por reglamento. El reglamento de la ESI usa la
+# sigla "TFG" en todas partes y tapa al reglamento marco, aunque buscando solo dentro del marco
+# su artículo correcto sale casi siempre el primero. Si entre los VENTANA primeros resultados
+# hay alguno de la ESI (la pregunta es de TFG), se reservan RESERVA_MARCO de esos puestos para
+# los mejores chunks del marco. 0 = desactivado (búsqueda normal, la de la línea base de los
+# pasos 6 y 7). Solo se usa en la búsqueda por fragmentos (Buscador, opción --fragmentos de
+# generate.py); la app usa ContextoPorTema, que no la necesita.
 DOCUMENTO_ESPECIFICO = "tfgm_esi"
 DOCUMENTO_MARCO = "tfg_uca_2012"
-RESERVA_MARCO = 1  # adoptado tras el experimento B1 (0 reproduce la línea base)
-VENTANA = 5  # los chunks que recibe el LLM
+RESERVA_MARCO = 1  # el mejor valor del experimento B1 (0 reproduce la línea base)
+# Primeros resultados que se miran: en la búsqueda por fragmentos, los que recibe el LLM; en
+# ContextoPorTema, los que deciden de qué tema es la pregunta.
+VENTANA = 5
 # Cómo entran los chunks del marco: "sustituir" ocupa los últimos puestos de la ventana
 # (experimento B1); "añadir" los pone detrás de la ventana, que crece (experimento B1+).
-MODO_MARCO = "añadir"  # adoptado tras el experimento B1+
+MODO_MARCO = "añadir"  # el mejor modo del experimento B1+
 
 
 def unidad(id_chunk: str) -> str:

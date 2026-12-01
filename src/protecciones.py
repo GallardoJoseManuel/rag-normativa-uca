@@ -26,7 +26,7 @@ SALUDOS = {"hola", "buenas", "buenos dias", "buenas tardes", "buenas noches", "h
 def normalizar(texto: str) -> str:
     """Minúsculas, sin tildes ni signos y con los espacios simplificados."""
     sin_tildes = unicodedata.normalize("NFKD", texto.lower()).encode("ascii", "ignore").decode()
-    return " ".join(re.sub(r"[^a-z0-9ñ ]", " ", sin_tildes).split())
+    return " ".join(re.sub(r"[^a-z0-9 ]", " ", sin_tildes).split())  # la ñ ya es n aquí
 
 
 def es_charla(texto: str) -> str | None:

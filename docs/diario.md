@@ -2721,3 +2721,37 @@ con preguntas nuevas del registro.
 - En producción, "¿Qué significa ESI?" salió como **parcial** aunque la respuesta es completa:
   el modelo es algo conservador con la cobertura. Solo añade un aviso de más y una entrada en el
   registro; se documenta como limitación.
+
+## 2026-12-01 · Revisión antes de compartir el enlace
+
+Repaso completo del código, el README y el diario buscando incoherencias. Lo corregido:
+
+- **README, cifras:** "ambiguas correctas 91 %" era de la v1; con la v1.1 son 82 % correctas y
+  el resto parciales, ninguna incorrecta. El "~85-90 %" corregido por el sesgo del juez sale
+  de la calibración de la v1 y ahora se dice así; se añade el acuerdo del juez en el conjunto
+  de prueba (7 de 7 con la v1.1).
+- **README, Seguridad Social:** se daba por hecha una "norma estatal de 2024" sin haberla
+  comprobado. Verificado: la disposición adicional 52.ª de la Ley General de la Seguridad Social
+  (añadida por el Real Decreto-ley 2/2023) incluye desde el 1 de enero de 2024 a quienes hacen
+  prácticas formativas no remuneradas; las remuneradas ya cotizaban. Se enlaza el texto
+  consolidado en el BOE.
+- **"Qué no cubre"** (app y README): se añaden el acceso y la matrícula de los másteres y la
+  cotización de las prácticas, que es lo que más preguntan los usuarios. La privacidad de la
+  app menciona ahora que se guarda también la cobertura.
+- **Evaluación:** `evaluate_generation.py` sin opciones evalúa la búsqueda por fragmentos, no lo
+  que usa la app (`--por-tema`); el README y el docstring lo dicen ahora. `--rejuzgar` solo
+  funcionaba con resultados de la búsqueda por fragmentos: ahora reconstruye el buscador de la
+  configuración guardada del experimento (`crear_buscador`; comprobado que con los resultados
+  por tema salen los mismos fragmentos). Los resultados guardan `k`, `reserva_marco` y
+  `modo_marco` vacíos cuando no se usan.
+- **Comentarios desfasados:** en `retrieve.py`, `VENTANA` decía "los chunks que recibe el LLM"
+  (con el contexto por tema son los que deciden el tema), y la reserva del marco se daba como
+  "adoptada" aunque solo se usa con `--fragmentos`.
+- **Restos de Hugging Face Spaces:** `preparar_space.py`, el `Dockerfile` y `config.toml`
+  describen ya el despliegue real (GitHub Container Registry + Azure); se explica por qué la
+  carpeta se sigue llamando `space/`. Se borra `deploy/README.md` (la ficha del Space, sin uso
+  y con un texto de privacidad antiguo).
+- Detalles de estilo: orden de los imports en `retrieve.py`, un espacio en
+  `evaluate_generation.py` y un carácter inútil (ñ) en la expresión de `normalizar`.
+
+Los cambios de la app (textos de la barra lateral) entran en la imagen 6.

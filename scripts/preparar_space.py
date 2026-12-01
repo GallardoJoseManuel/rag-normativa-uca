@@ -1,15 +1,19 @@
-"""Paso 9, parte 3: reúne en space/ lo que hay que subir a Hugging Face Spaces.
+"""Paso 9, parte 3: reúne en space/ lo que lleva la imagen Docker de la app.
 
-El Space es un repositorio aparte del de GitHub y solo lleva lo que la app necesita para
-funcionar: el código de la app, el índice de Chroma, chunks.json (el orden de los artículos)
-y sources.csv (las URLs). Los PDFs y el texto extraído no se suben.
+space/ es el contexto de construcción de la imagen (docker build ... space): solo lo que la
+app necesita para funcionar, es decir, el código de la app, el índice de Chroma, chunks.json
+(el orden de los artículos) y sources.csv (las URLs). Los PDFs, el texto extraído y los
+conjuntos de evaluación no entran.
 
-Además copia las plantillas de deploy/ (Dockerfile, README del Space y configuración de
-Streamlit) y genera el requirements.txt del Space a partir del del proyecto, quitando lo que
-la app no usa (pymupdf, que solo sirve para extraer los PDFs).
+Además copia las plantillas de deploy/ (Dockerfile y configuración de Streamlit) y genera el
+requirements.txt de la imagen a partir del del proyecto, quitando lo que la app no usa
+(pymupdf, que solo sirve para extraer los PDFs).
+
+El nombre de la carpeta es de cuando el plan era publicar en Hugging Face Spaces; la imagen
+se publica en GitHub Container Registry y la ejecuta Azure Container Apps (ver docs/diario.md).
 
 space/ se borra y se vuelve a crear entera cada vez (está ignorada por git): ejecútalo
-después de cualquier cambio en la app o en el índice, y antes de subirla.
+después de cualquier cambio en la app o en el índice, y antes de construir la imagen.
 
 Uso (desde la raíz del proyecto, después de index.py):
     python scripts/preparar_space.py
@@ -28,7 +32,7 @@ ARCHIVOS = [
     "data/sources.csv", "data/processed/chunks.json",
 ]
 CARPETAS = ["data/index"]
-PLANTILLAS = {"Dockerfile": "Dockerfile", "README.md": "README.md", "config.toml": ".streamlit/config.toml"}
+PLANTILLAS = {"Dockerfile": "Dockerfile", "config.toml": ".streamlit/config.toml"}
 SIN_USO_EN_LA_APP = {"pymupdf"}
 
 

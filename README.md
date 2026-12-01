@@ -21,8 +21,8 @@ Sobre 62 preguntas de evaluación escritas a mano (57 con respuesta y 5 sin ella
 
 | | |
 |---|---|
-| Respuestas correctas | **95 %** según el juez (0 % incorrectas); ~85-90 % estimado corrigiendo su sesgo con contextos largos |
-| Preguntas "ambiguas" correctas (cuando el reglamento de la UCA y el de la Escuela dicen cosas distintas) | **91 %** (9 % en la primera versión) |
+| Respuestas correctas | **95 %** según el juez (0 % incorrectas). En la v1, la calibración a mano lo rebajaba a ~85-90 % por un sesgo del juez con contextos largos; para la v1.1 no se ha recalibrado |
+| Preguntas "ambiguas" (cuando el reglamento de la UCA y el de la Escuela dicen cosas distintas) | **82 %** correctas y el resto parciales, ninguna incorrecta (9 % correctas en la primera versión) |
 | Se abstiene cuando la normativa no lo dice | **80 %** (4 de 5; la quinta responde en parte, sin inventar) |
 | Dice "no lo encuentro" cuando sí está | **0 %** |
 | Fidelidad (no afirma nada que no esté en la normativa) | **100 %** |
@@ -145,6 +145,9 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
   reglamentos) y se corrigió la rúbrica.
 - Con contextos largos (G) coincide en **8 de 10**, y los dos desacuerdos son ese mismo sesgo:
   por eso la cifra real de G se estima en un 85-90 %, todavía muy por encima de B1+.
+- En el conjunto de prueba con preguntas reales: con la v1 falló en una de 7 (dio por buena una
+  abstención) y en otra tenía razón frente a una referencia mal escrita, que se corrigió; con la
+  v1.1 coincide con la revisión a mano en las 7.
 
 ## La app
 
@@ -187,7 +190,8 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
 ## Limitaciones
 
 - No cubre el calendario de entregas, la rúbrica de evaluación, normas propias de otros
-  centros o másteres ni las prácticas específicas de la ESI.
+  centros o másteres, las prácticas específicas de la ESI, el acceso y la matrícula de los
+  másteres ni la cotización de las prácticas a la Seguridad Social.
 - Cada pregunta se responde por separado: no recuerda la conversación.
 - Las cifras de desarrollo son el techo del sistema (preguntas escritas leyendo los artículos y
   usadas para decidir). El conjunto de prueba con preguntas reales es pequeño (9) y ya se ha
@@ -196,8 +200,10 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
   enrutado mira los cinco fragmentos más parecidos).
 - En las preguntas que la normativa no responde, a veces da una respuesta parcial en vez de
   abstenerse. No inventa, pero lo relacionado puede inducir a error: a "¿cotizan las prácticas
-  a la Seguridad Social?" responde que no son relación laboral, y la cotización la regula una
-  norma estatal de 2024 que no está incluida.
+  a la Seguridad Social?" responde que no son relación laboral, cuando la cotización la regula
+  la normativa estatal, que no está incluida (desde el 1 de enero de 2024 también cotizan las
+  prácticas no remuneradas, por la
+  [disposición adicional 52.ª de la Ley General de la Seguridad Social](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724)).
 - A veces marca como parcial una respuesta que es completa (por ejemplo, el significado de
   "ESI"): solo añade un aviso de más y una entrada al registro.
 - La cuota gratuita de Gemini limita cuántas preguntas por minuto puede atender.
@@ -287,11 +293,12 @@ streamlit run app.py                   # la app web en local (http://localhost:8
 # Evaluar
 python scripts/validar_preguntas.py    # comprueba el conjunto de evaluación (eval/questions.json)
 python scripts/revisar_preguntas.py    # muestra cada pregunta con el texto de sus fuentes
-python src/evaluate.py                 # mide el buscador -> eval/resultados/
-python src/evaluate_generation.py      # evalúa las respuestas con un LLM como juez -> eval/resultados/
+python src/evaluate.py                 # mide el buscador por fragmentos (con la reserva del marco) -> eval/resultados/
+python src/evaluate_generation.py --por-tema   # evalúa las respuestas como las da la app, con un LLM como juez -> eval/resultados/
+python src/evaluate_generation.py      # igual, con la búsqueda por fragmentos (B1+) en vez de los reglamentos del tema
 python src/evaluate_generation.py --calibracion   # muestra para corregir a mano -> eval/calibracion.csv
 python src/evaluate_generation.py --acuerdo       # acuerdo entre el juez y la corrección humana
-python src/evaluate_generation.py --rejuzgar      # vuelve a juzgar las mismas respuestas tras cambiar la rúbrica
+python src/evaluate_generation.py --etiqueta X --rejuzgar   # vuelve a juzgar las respuestas guardadas de X tras cambiar la rúbrica
 # Conjunto de desarrollo informal (v1.1)
 python src/evaluate_generation.py --por-tema --preguntas eval/dev_informal.json --etiqueta dev_informal
 # Conjunto de prueba (preguntas reales, solo en local: no se publica): solo para medir, nunca para ajustar

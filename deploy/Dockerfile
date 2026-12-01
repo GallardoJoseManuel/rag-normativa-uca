@@ -1,9 +1,11 @@
-# Imagen de la app para Hugging Face Spaces (SDK Docker). La genera scripts/preparar_space.py
-# en la carpeta space/ junto con el código y los datos que necesita la app.
+# Imagen de la app (la ejecuta Azure Container Apps). scripts/preparar_space.py la copia a la
+# carpeta space/ junto con el código y los datos que necesita la app, y se construye con
+#   docker build -t ghcr.io/gallardojosemanuel/normativa-uca:N space
 FROM python:3.12-slim
 
-# Spaces ejecuta el contenedor con el usuario de id 1000, no como administrador: todo lo que
-# la app tenga que escribir (registro/, el índice de Chroma, la caché de modelos) debe ser suyo.
+# La app no se ejecuta como administrador sino con un usuario normal (id 1000; era un requisito
+# de Hugging Face Spaces, el primer destino previsto, y es una buena práctica de seguridad): todo
+# lo que tenga que escribir (registro/, el índice de Chroma, la caché de modelos) debe ser suyo.
 RUN useradd -m -u 1000 user
 USER user
 ENV HOME=/home/user \
@@ -12,8 +14,8 @@ ENV HOME=/home/user \
     PYTHONUNBUFFERED=1
 WORKDIR /home/user/app
 
-# PyTorch solo para CPU: el hardware gratuito no tiene GPU y la versión normal trae varios GB
-# de librerías de CUDA que no se usarían.
+# PyTorch solo para CPU: el servidor no tiene GPU y la versión normal trae varios GB de
+# librerías de CUDA que no se usarían.
 RUN pip install --no-cache-dir --user torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 COPY --chown=user requirements.txt .
 RUN pip install --no-cache-dir --user -r requirements.txt

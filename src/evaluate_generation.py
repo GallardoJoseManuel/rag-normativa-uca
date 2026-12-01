@@ -22,10 +22,11 @@ El progreso se guarda después de cada pregunta: si el nivel gratuito corta a me
 volver a ejecutar se continúa donde se quedó (--de-nuevo para empezar de cero).
 
 Uso (desde la raíz del proyecto, después de index.py; necesita GEMINI_API_KEY en .env):
-    python src/evaluate_generation.py                # evaluar (unos 10-15 minutos)
+    python src/evaluate_generation.py --por-tema     # evaluar como la app (unos 10-15 minutos)
+    python src/evaluate_generation.py                # igual, con la búsqueda por fragmentos (B1+)
     python src/evaluate_generation.py --calibracion  # crear la muestra para corregir a mano
     python src/evaluate_generation.py --acuerdo      # comparar juez y corrección humana
-    python src/evaluate_generation.py --rejuzgar     # volver a juzgar tras cambiar la rúbrica
+    python src/evaluate_generation.py --etiqueta G_por_tema --rejuzgar   # volver a juzgar tras cambiar la rúbrica
     python src/evaluate_generation.py --etiqueta G_por_tema --calibracion --n-calibracion 10 \\
         --cuotas "ambigua=4,multi=3"                 # muestra de un experimento del paso 8
 """
@@ -232,14 +233,23 @@ def acuerdo(filas: list[dict], ruta: Path) -> None:
             print(f"  {i}: humano {h}, juez {nota(juez[i])} — {juez[i]['justificacion']}")
 
 
-def rejuzgar(filas: list[dict], cliente: genai.Client, modelo: str, reserva_marco: int) -> None:
+def crear_buscador(contexto_completo: bool, por_tema: bool, reserva_marco: int, modo_marco: str):
+    """El buscador de una configuración: contexto completo (E), por tema (G, el de la app) o
+    búsqueda por fragmentos con la reserva del marco (línea base y B)."""
+    if contexto_completo:
+        return ContextoCompleto()
+    if por_tema:
+        return ContextoPorTema()
+    return Buscador(reserva_marco=reserva_marco, modo_marco=modo_marco)
+
+
+def rejuzgar(filas: list[dict], cliente: genai.Client, modelo: str, buscador) -> None:
     """Vuelve a pasar por el juez las respuestas ya generadas, sin generarlas de nuevo.
 
     Sirve para probar cambios en la rúbrica del juez sobre las MISMAS respuestas que se
-    corrigieron a mano. Los fragmentos se reconstruyen con el buscador, que es
-    determinista: se comprueba que salen los mismos que en la evaluación original.
+    corrigieron a mano. Los fragmentos se reconstruyen con el buscador de la configuración
+    con que se evaluaron (es determinista): se comprueba que salen los mismos que entonces.
     """
-    buscador = Buscador(reserva_marco=reserva_marco)
     con = [f for f in filas if f["fuentes"]]
     for i, f in enumerate(con, start=1):
         resultados = buscador.buscar(f["pregunta"], k=5)
@@ -287,7 +297,7 @@ def main() -> None:
     args = parser.parse_args()
     PAUSA = args.pausa
 
-    sufijo =f"__{args.etiqueta}" if args.etiqueta else ""
+    sufijo = f"__{args.etiqueta}" if args.etiqueta else ""
     ruta = RESULTADOS / f"generacion_{args.modelo}{sufijo}.json"
     guardado = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() and not args.de_nuevo else {}
     filas = guardado.get("detalle", [])
@@ -307,16 +317,21 @@ def main() -> None:
     if args.rejuzgar:
         if not filas:
             sys.exit(f"✗ Primero hay que evaluar: no existe {ruta.relative_to(RAIZ)}")
-        rejuzgar(filas, genai.Client(), args.modelo, args.reserva_marco)
+        # Con la configuración guardada del experimento (por tema, contexto completo...), no
+        # con la de la línea de comandos: si no, los fragmentos no coincidirían.
+        conf = guardado.get("configuracion", {})
+        buscador = crear_buscador(conf.get("contexto_completo", args.contexto_completo),
+                                  conf.get("por_tema", args.por_tema),
+                                  conf.get("reserva_marco", args.reserva_marco) or 0,
+                                  conf.get("modo_marco", args.modo_marco) or args.modo_marco)
+        rejuzgar(filas, genai.Client(), args.modelo, buscador)
         pendientes = []
     else:
         preguntas = json.loads((RAIZ / args.preguntas).read_text(encoding="utf-8"))
         hechas = {f["id"] for f in filas}
         pendientes = [q for q in preguntas if q["id"] not in hechas]
         print(f"{len(hechas)} preguntas ya evaluadas, {len(pendientes)} pendientes")
-        buscador = (ContextoCompleto() if args.contexto_completo
-                    else ContextoPorTema() if args.por_tema
-                    else Buscador(reserva_marco=args.reserva_marco, modo_marco=args.modo_marco))
+        buscador = crear_buscador(args.contexto_completo, args.por_tema, args.reserva_marco, args.modo_marco)
         cliente = genai.Client()
 
     RESULTADOS.mkdir(parents=True, exist_ok=True)
@@ -329,12 +344,17 @@ def main() -> None:
     filas.sort(key=lambda f: f["id"])
     metricas = resumen(filas)
     imprimir(metricas, args.modelo)
+    # reserva_marco, modo_marco y k solo cuentan en la búsqueda por fragmentos: con contexto
+    # completo o por tema se guardan vacíos para no dar a entender que se usaron.
+    fragmentos = not (args.contexto_completo or args.por_tema)
     ruta.write_text(json.dumps({
         "configuracion": {"modelo": args.modelo, "juez": args.modelo, "fecha": date.today().isoformat(),
-                          "etiqueta": args.etiqueta or "linea_base", "reserva_marco": args.reserva_marco,
-                          "modo_marco": args.modo_marco, "contexto_completo": args.contexto_completo,
+                          "etiqueta": args.etiqueta or "linea_base",
+                          "reserva_marco": args.reserva_marco if fragmentos else None,
+                          "modo_marco": args.modo_marco if fragmentos else None,
+                          "contexto_completo": args.contexto_completo,
                           "por_tema": args.por_tema, "preguntas": args.preguntas,
-                          "k": 5, "n_preguntas": len(filas)},
+                          "k": 5 if fragmentos else None, "n_preguntas": len(filas)},
         "metricas": metricas, "detalle": filas}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n-> {ruta.relative_to(RAIZ)}")
 

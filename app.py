@@ -71,7 +71,8 @@ ALCANCE = """**Qué normativa consulta**
 - Reglamento de prácticas externas de la UCA (2012, con la modificación de 2015)
 
 **Qué no cubre (todavía):** el calendario de entregas, la rúbrica de evaluación, las normas \
-propias de otros centros o másteres ni las prácticas específicas de la ESI.
+propias de otros centros o másteres, las prácticas específicas de la ESI, el acceso y la \
+matrícula de los másteres ni la cotización de las prácticas a la Seguridad Social.
 
 **Consejos**
 - Haz preguntas completas: cada pregunta se responde por separado, sin tener en cuenta \
@@ -80,7 +81,8 @@ las anteriores.
 consulta con tu tutor o con la secretaría del centro.
 
 **Privacidad:** si la herramienta no encuentra la respuesta completa, la pregunta se guarda de forma \
-anónima (solo el texto y la fecha) para saber qué normativa falta añadir. Si valoras una \
+anónima (solo el texto, la fecha y si se respondió en parte o no) para saber qué normativa \
+falta añadir. Si valoras una \
 respuesta con 👍 o 👎, se guardan también de forma anónima la pregunta, la respuesta y tu \
 comentario, para mejorar la herramienta. No escribas datos personales."""
 

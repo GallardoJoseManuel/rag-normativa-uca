@@ -1,4 +1,4 @@
-# Configuración de Streamlit en el Space (se copia a space/.streamlit/config.toml).
+# Configuración de Streamlit en la imagen (preparar_space.py la copia a space/.streamlit/config.toml).
 [client]
 toolbarMode = "minimal"  # sin el botón "Deploy" ni el menú de desarrollador
 
