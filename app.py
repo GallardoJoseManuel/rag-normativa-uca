@@ -50,6 +50,11 @@ CHARLA = {
     "gracias": "¡De nada! Si tienes otra duda sobre el TFG, el TFM o las prácticas, pregúntame.",
     "saludo": "¡Hola! Respondo dudas sobre la normativa de TFG/TFM y de prácticas externas de la UCA. "
               "Escribe tu pregunta completa, por ejemplo: «¿Cuántas horas al día puedo hacer de prácticas?»",
+    "sobre_mi": "Soy un asistente que responde dudas sobre la normativa de TFG/TFM y de prácticas externas "
+                "de la UCA. Es un proyecto personal, no una herramienta oficial de la universidad: busca en "
+                "los reglamentos oficiales los artículos que tratan tu duda y un modelo de lenguaje (Gemini, de "
+                "Google) redacta la respuesta a partir de ellos, citando cada artículo. En el menú lateral tienes "
+                "qué normativa consulta y qué no cubre.",
 }
 # Aviso debajo de la respuesta según cuánto de la pregunta cubre la normativa (v1.1).
 NOTAS = {
@@ -58,7 +63,7 @@ NOTAS = {
     "ninguna": "No está en la normativa que consulta esta herramienta. "
                "Mira el apartado «Qué no cubre» o pregunta en la secretaría del centro.",
 }
-CITAS = re.compile(r"(?:,?\s*\[\d+(?:\s*,\s*\d+)*\])+")  # [3], [3], [45] o [36, 44, 46]
+CITAS = re.compile(r"(?:,?\s*\[\d+(?:\s*[,\-–]\s*\d+)*\])+")  # [3], [3], [45], [36, 44, 46] o [1-121]
 # Enlaces que escriba el LLM (alguien podría pedirle que añada uno a una web falsa): se dejan en
 # texto plano. Los únicos enlaces de la app son los de las fuentes, que salen de sources.csv.
 ENLACE_MARKDOWN = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")  # [texto](url) e imágenes ![texto](url)
@@ -203,7 +208,7 @@ def mostrar(mensaje: dict, i: int) -> None:
 def contestar(pregunta: str) -> dict:
     """Respuesta para el historial; los fallos se convierten en un mensaje para el usuario."""
     tipo = es_charla(pregunta)
-    if tipo:  # saludo o agradecimiento: respuesta fija, sin gastar cuota ni registrar nada
+    if tipo:  # saludo, agradecimiento o pregunta sobre la herramienta: respuesta fija, sin gastar cuota ni registrar nada
         return {"rol": "assistant", "texto": CHARLA[tipo]}
     espera = limitador().permitir()
     if espera:

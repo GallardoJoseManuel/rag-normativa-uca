@@ -2819,3 +2819,20 @@ el enlace, pero el mensaje del propio usuario se mostraba con `st.markdown`, as�
 que él escribe aparecía clicable en su burbuja. Ahora la pregunta se muestra con `st.text`, tal
 cual y sin interpretar markdown. Imagen 8, probada en local: en la página solo queda el enlace
 al PDF oficial de la fuente.
+
+## 2026-12-01 · Preguntas sobre la propia herramienta y citas con rango
+
+En el registro apareció "¿quién te ha hecho? ¿qué modelo eres?". Reproducida en local, la
+respuesta era una abstención correcta, pero con dos problemas:
+
+- **Gastaba cuota y llenaba el registro** con algo que no es una duda sobre la normativa. Ahora
+  `es_charla()` (`src/protecciones.py`) la reconoce como `"sobre_mi"` y la app responde con un
+  texto fijo, sin llamar a Gemini ni guardarla: qué es, que es un proyecto personal no oficial y
+  cómo funciona (busca los artículos y Gemini redacta la respuesta citándolos). Se detecta con
+  expresiones que no aparecen en una duda real ("quién te ha hecho", "qué modelo eres", "eres
+  una IA"…), solo en mensajes de hasta 10 palabras. Se descartó "qué puedes hacer": "¿qué puedes
+  hacer si suspendes el TFG?" es una duda de verdad. Comprobado con las 112 preguntas de los
+  conjuntos de evaluación y del registro: ninguna se confunde con charla.
+- **La abstención citaba "[1-121]"**, un rango que el filtro de citas de las abstenciones no
+  reconocía (solo `[3]` o `[36, 44]`), así que el usuario lo veía. `CITAS` acepta ahora rangos
+  con guion (`[1-121]`, `[3–7]`).

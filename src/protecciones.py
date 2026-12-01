@@ -1,7 +1,8 @@
 """Paso 9: protecciones de la app frente al ruido y al abuso.
 
-- es_charla(): detecta saludos, agradecimientos y mensajes sin letras ("gracias", "hola",
-  "ok", "???"). La app les da una respuesta fija sin llamar a Gemini (no gasta cuota) y sin
+- es_charla(): detecta saludos, agradecimientos, mensajes sin letras ("gracias", "hola",
+  "ok", "???") y preguntas sobre la propia herramienta ("¿quién te ha hecho?", "¿qué modelo
+  eres?"). La app les da una respuesta fija sin llamar a Gemini (no gasta cuota) y sin
   guardarlos en el registro de preguntas sin respuesta.
 - Limitador: como mucho N preguntas por minuto entre TODOS los usuarios. Un límite por
   usuario no serviría (basta con recargar la página para tener una sesión nueva); lo que hay
@@ -21,6 +22,16 @@ AGRADECIMIENTOS = {"gracias", "muchas gracias", "mil gracias", "muchisimas graci
 SALUDOS = {"hola", "buenas", "buenos dias", "buenas tardes", "buenas noches", "hey", "holi", "hola buenas",
            "adios", "hasta luego", "chao", "ok", "okay", "vale", "perfecto", "genial", "de acuerdo",
            "entendido", "si", "no", "test", "prueba"}
+# Preguntas sobre la herramienta. Se buscan dentro del mensaje (ya normalizado), pero solo en
+# mensajes cortos, y con expresiones que no aparecen en una duda sobre la normativa: así una
+# duda real no se queda sin responder por una coincidencia.
+SOBRE_MI = re.compile(
+    r"\b(?:quien te (?:ha )?(?:hecho|creado|programado|desarrollado|entrenado)"
+    r"|quien (?:eres|esta detras)|que eres|como funcionas|como te llamas"
+    r"|que modelo (?:eres|usas|utilizas)|que (?:ia|inteligencia artificial) (?:eres|usas)"
+    r"|eres (?:chatgpt|gpt|gemini|claude|una ia|una inteligencia artificial|un bot|un robot|una persona|humano)"
+    r"|que sabes hacer|para que sirves)\b")  # no "que puedes hacer": "¿qué puedes hacer si suspendes?" es una duda real
+MAX_PALABRAS_SOBRE_MI = 10
 
 
 def normalizar(texto: str) -> str:
@@ -30,12 +41,15 @@ def normalizar(texto: str) -> str:
 
 
 def es_charla(texto: str) -> str | None:
-    """'gracias' o 'saludo' si el mensaje no es una pregunta; None si lo es."""
+    """'gracias', 'saludo' o 'sobre_mi' si el mensaje no es una pregunta sobre la normativa;
+    None si lo es."""
     t = normalizar(texto)
     if t in AGRADECIMIENTOS:
         return "gracias"
     if not re.search(r"[a-z]", t) or t in SALUDOS:
         return "saludo"
+    if len(t.split()) <= MAX_PALABRAS_SOBRE_MI and SOBRE_MI.search(t):
+        return "sobre_mi"
     return None
 
 
