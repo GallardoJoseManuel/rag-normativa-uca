@@ -131,7 +131,7 @@ class ContextoCompleto:
         return list(self.resultados)  # k y filtro se ignoran: siempre va todo
 
 
-TEMAS = {"tfg": ["tfg_uca_2012", "tfgm_esi"],
+TEMAS = {"tfg": ["tfg_uca_2012", "tfgm_esi", "calendario_esi_26_27"],
          "practicas": ["practicas_uca_2012"]}
 TEMA_DE = {doc: tema for tema, docs in TEMAS.items() for doc in docs}
 
@@ -163,7 +163,10 @@ def cita(resultado: dict) -> str:
     if resultado["tipo"] == "articulo":
         texto = f"Art. {resultado['numero']}"
     else:
-        texto = resultado["titulo"].capitalize()
+        # Las disposiciones vienen en mayúsculas ("DISPOSICIÓN ADICIONAL PRIMERA"); los títulos
+        # del calendario no ("Convocatoria de enero de 2027"), y capitalize() bajaría "TFG/M".
+        titulo = resultado["titulo"]
+        texto = titulo.capitalize() if titulo.isupper() else titulo
     if resultado["apartados"]:
         plural = "s" if "-" in resultado["apartados"] else ""
         texto += f" (apartado{plural} {resultado['apartados']})"

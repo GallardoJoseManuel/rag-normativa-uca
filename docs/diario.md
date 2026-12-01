@@ -2881,3 +2881,52 @@ defensa del TFG** (6) y **cómo se entrega** (formato, tamaño; 3). Después: ot
 cotización (2), y una de evaluación, acceso al máster, precio de la matrícula y convalidación de
 prácticas. Hay 4 preguntas de seguimiento ("¿y si no fueran de empresa?") que necesitarían
 memoria de la conversación.
+
+## 2026-12-01 · v2: calendario de TFG/M de la ESI (curso 2026-27)
+
+**Por qué.** Era lo más pedido en el registro (9 de las 36 dudas reales: plazos, fechas de
+entrega y defensa). El calendario oficial ya estaba en `sources.csv` desde el primer día, pero
+fuera del RAG: es una imagen (las fechas se marcan con colores) y el texto extraído no tiene
+sentido.
+
+**Cómo.** Transcrito a mano leyendo el PDF como imagen, en `data/manual/calendario_esi_26_27.json`
+(sí va al repositorio: no se puede regenerar con un script). Una unidad por convocatoria
+(fecha límite de subida, reunión de la Comisión y periodo de defensa, con el día de la semana
+calculado para no equivocarse), una de resumen con todas las fechas límite y otra con los días
+inhábiles: 13 fragmentos nuevos. En `sources.csv` pasa a tipo `transcripcion`, y `chunks.py` lo
+lee de `data/manual/`. Entra en el tema TFG del enrutado. Regla nueva en el prompt: al dar fechas,
+citarlas y decir que son del curso 2026-27; si preguntan por otro curso, decir que solo está
+ese. **Caduca en septiembre de 2027: hay que actualizarlo cada curso.**
+
+Comprobado que los 122 fragmentos anteriores son idénticos a los de la app publicada; solo se
+añaden los 13 del calendario.
+
+**Dos fallos en la primera prueba, corregidos:** a "¿qué plazos tengo?" respondía de forma vaga
+(se añadió al resumen la lista de fechas límite), y citaba "[6]", el número de la regla del
+prompt, como si fuera un fragmento (se reformuló la regla). También se corrigió `cita()`:
+`capitalize()` pasaba a minúsculas "TFG/M" en los títulos del calendario.
+
+**Dudas reales sobre plazos y entrega:** las 6 se responden bien ("¿puedo presentar el TFG en
+enero?": subida hasta el lunes 11 de enero de 2027, defensa del 25 al 29, el 28 inhábil). La de
+"¿ocupa 6 GB, puedo subirlo?" sigue sin respuesta: el límite de la plataforma no aparece en
+ningún documento público.
+
+**Evaluación.** 6 preguntas de desarrollo nuevas sobre el calendario (d024-d029). q056 ("¿qué día
+acaba el plazo para subir el TFG en junio de este curso?") deja de ser "sin respuesta": ahora la
+respuesta está en el corpus (31 de mayo de 2027).
+
+| | Informales (29) | Desarrollo (62) |
+|---|---|---|
+| Correcta · parcial · incorrecta | 88 · 12 · 0 % | 89 · 11 · 0 % (1.ª pasada) |
+| Falsas abstenciones | 0 % | 0 % |
+| Fidelidad | 100 % | 100 % |
+
+En desarrollo, 6 preguntas pasaron de correcta a parcial por omitir un detalle, ninguna citando
+el calendario. Una segunda pasada idéntica (detenida en 43 de 62 para no gastar la cuota que
+comparte con la app) lo aclara: en esas 43 preguntas, v1.1 sin calendario 42 correctas y 1
+incorrecta; con calendario, 1.ª pasada 40 correctas y 3 parciales, 2.ª pasada 42 correctas y 1
+parcial. **Era ruido**: el calendario no empeora las respuestas que ya funcionaban.
+
+**Lección de operación:** las evaluaciones usan la misma clave de Gemini que la app publicada,
+así que comparten su cuota gratuita: una evaluación larga puede hacer que los usuarios vean
+"servicio saturado". Conviene una clave aparte (de otro proyecto de Google) para experimentar.

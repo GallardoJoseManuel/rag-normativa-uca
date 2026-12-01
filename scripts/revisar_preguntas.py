@@ -18,11 +18,12 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 PREGUNTAS = RAIZ / "eval" / "questions.json"
 CONSOLIDADO = RAIZ / "data" / "processed" / "consolidado"
+MANUAL = RAIZ / "data" / "manual"  # transcripciones a mano (el calendario de la ESI)
 
 
 def cargar_unidades() -> dict[str, dict]:
     unidades = {}
-    for ruta in sorted(CONSOLIDADO.glob("*.json")):
+    for ruta in sorted(CONSOLIDADO.glob("*.json")) + sorted(MANUAL.glob("*.json")):
         for u in json.loads(ruta.read_text(encoding="utf-8")):
             unidades[u["id"]] = u
     return unidades

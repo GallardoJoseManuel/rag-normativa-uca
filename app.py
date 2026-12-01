@@ -42,6 +42,7 @@ log = logging.getLogger("app")
 NOMBRES = {
     "tfg_uca_2012": "Reglamento marco de TFG/TFM de la UCA",
     "tfgm_esi": "Reglamento de TFG/TFM de la ESI",
+    "calendario_esi_26_27": "Calendario de TFG/TFM de la ESI (curso 2026-27)",
     "practicas_uca_2012": "Reglamento de prácticas externas de la UCA",
 }
 MAX_CARACTERES = 300       # longitud máxima de una pregunta
@@ -78,9 +79,10 @@ EJEMPLOS = [
 ALCANCE = """**Qué normativa consulta**
 - Reglamento marco de TFG y TFM de la UCA (2012, con la modificación de 2014)
 - Reglamento de TFG/TFM de la Escuela Superior de Ingeniería (ESI)
+- Calendario de TFG/TFM de la ESI del curso 2026-27 (fechas de entrega y de defensa)
 - Reglamento de prácticas externas de la UCA (2012, con la modificación de 2015)
 
-**Qué no cubre (todavía):** el calendario de entregas, la rúbrica de evaluación, las normas \
+**Qué no cubre (todavía):** el calendario de otros cursos o centros, la rúbrica de evaluación, las normas \
 propias de otros centros o másteres, las prácticas específicas de la ESI, el acceso y la \
 matrícula de los másteres ni la cotización de las prácticas a la Seguridad Social.
 

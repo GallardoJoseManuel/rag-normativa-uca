@@ -1,7 +1,9 @@
 """Paso 3: trocea los reglamentos consolidados en chunks para el buscador.
 
 Lee la versión vigente de cada reglamento (data/processed/consolidado/<id>.json,
-generada por src/consolidar.py) y la divide en chunks:
+generada por src/consolidar.py) y la divide en chunks. Los documentos de tipo
+"transcripcion" en sources.csv (v2: el calendario de TFG/M de la ESI, que es una imagen) no
+salen del PDF: se transcribieron a mano, ya divididos en unidades, en data/manual/<id>.json.
 
 - Un artículo o disposición de hasta MAX_PALABRAS palabras es un solo chunk.
 - Uno más largo se divide por sus apartados de primer nivel (los "1.", "2."... o los
@@ -31,6 +33,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 SOURCES = RAIZ / "data" / "sources.csv"
 CONSOLIDADO = RAIZ / "data" / "processed" / "consolidado"
+MANUAL = RAIZ / "data" / "manual"  # transcripciones a mano (sí van al repositorio)
 SALIDA = RAIZ / "data" / "processed" / "chunks.json"
 
 MAX_PALABRAS = 300  # ~400-450 tokens en español: cabe en modelos con límite de 512
@@ -182,11 +185,12 @@ def comprobar(unidad: dict, chunks: list[dict]) -> list[str]:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # tildes en la consola de Windows
     with open(SOURCES, encoding="utf-8", newline="") as f:
-        fuentes = {r["id"]: r for r in csv.DictReader(f) if r["tipo"] == "reglamento"}
+        fuentes = {r["id"]: r for r in csv.DictReader(f) if r["tipo"] in ("reglamento", "transcripcion")}
 
     todos, errores = [], []
     for documento, fuente in fuentes.items():
-        unidades = json.loads((CONSOLIDADO / f"{documento}.json").read_text(encoding="utf-8"))
+        carpeta = MANUAL if fuente["tipo"] == "transcripcion" else CONSOLIDADO
+        unidades = json.loads((carpeta / f"{documento}.json").read_text(encoding="utf-8"))
         chunks_doc = []
         for unidad in unidades:
             chunks = trocear(unidad, fuente)

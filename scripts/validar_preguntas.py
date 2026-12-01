@@ -28,6 +28,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 PREGUNTAS = RAIZ / "eval" / "questions.json"
 CONSOLIDADO = RAIZ / "data" / "processed" / "consolidado"
+MANUAL = RAIZ / "data" / "manual"  # transcripciones a mano (el calendario de la ESI)
 
 CAMPOS = ["id", "pregunta", "respuesta", "fuentes", "tipo"]
 TIPOS = {"directa", "parafrase", "cifra", "multi", "ambigua", "sin_respuesta"}
@@ -60,7 +61,7 @@ def solapamiento(pregunta: str, textos: list[str]) -> float:
 
 def cargar_unidades() -> dict[str, dict]:
     unidades = {}
-    for ruta in sorted(CONSOLIDADO.glob("*.json")):
+    for ruta in sorted(CONSOLIDADO.glob("*.json")) + sorted(MANUAL.glob("*.json")):
         for u in json.loads(ruta.read_text(encoding="utf-8")):
             unidades[u["id"]] = u
     return unidades
