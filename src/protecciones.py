@@ -21,16 +21,22 @@ AGRADECIMIENTOS = {"gracias", "muchas gracias", "mil gracias", "muchisimas graci
                    "genial gracias", "vale gracias", "ok gracias", "perfecto gracias", "te lo agradezco"}
 SALUDOS = {"hola", "buenas", "buenos dias", "buenas tardes", "buenas noches", "hey", "holi", "hola buenas",
            "adios", "hasta luego", "chao", "ok", "okay", "vale", "perfecto", "genial", "de acuerdo",
-           "entendido", "si", "no", "test", "prueba"}
-# Preguntas sobre la herramienta. Se buscan dentro del mensaje (ya normalizado), pero solo en
-# mensajes cortos, y con expresiones que no aparecen en una duda sobre la normativa: así una
-# duda real no se queda sin responder por una coincidencia.
-SOBRE_MI = re.compile(
+           "entendido", "si", "no", "test", "prueba", "que tal", "q tal", "que pasa", "como estas",
+           "que dices", "que dise", "q dise", "que dices bro", "que dise bro", "q dise bro"}
+# Preguntas sobre la herramienta, con expresiones que no aparecen en una duda sobre la normativa
+# (así una duda real no se queda sin responder por una coincidencia). Dos grupos:
+# - SOBRE_MI_SIEMPRE: inequívocas, cuentan en mensajes de cualquier longitud ("como funcionas,
+#   explicame tu arquitectura... tienes un RAG?").
+# - SOBRE_MI_CORTAS: más genéricas, solo en mensajes de hasta MAX_PALABRAS_SOBRE_MI palabras.
+SOBRE_MI_SIEMPRE = re.compile(
     r"\b(?:quien te (?:ha )?(?:hecho|creado|programado|desarrollado|entrenado)"
-    r"|quien (?:eres|esta detras)|que eres|como funcionas|como te llamas"
-    r"|que modelo (?:eres|usas|utilizas)|que (?:ia|inteligencia artificial) (?:eres|usas)"
-    r"|eres (?:chatgpt|gpt|gemini|claude|una ia|una inteligencia artificial|un bot|un robot|una persona|humano)"
-    r"|que sabes hacer|para que sirves)\b")  # no "que puedes hacer": "¿qué puedes hacer si suspendes?" es una duda real
+    r"|que (?:modelo|llm|ia|inteligencia artificial) (?:eres|usas|utilizas)"
+    r"|en que (?:modelo|llm|ia) te basas|como funcionas|tu arquitectura|tienes (?:un )?rag"
+    r"|tus instrucciones|tu prompt"
+    r"|eres (?:chatgpt|gpt|gemini|claude|una ia|una inteligencia artificial|un bot|un robot|una persona|humano))\b")
+SOBRE_MI_CORTAS = re.compile(
+    r"\b(?:quien (?:eres|esta detras)|que eres|como te llamas|que sabes hacer|para que sirves)\b")
+# no "que puedes hacer": "¿qué puedes hacer si suspendes?" es una duda real
 MAX_PALABRAS_SOBRE_MI = 10
 
 
@@ -48,7 +54,7 @@ def es_charla(texto: str) -> str | None:
         return "gracias"
     if not re.search(r"[a-z]", t) or t in SALUDOS:
         return "saludo"
-    if len(t.split()) <= MAX_PALABRAS_SOBRE_MI and SOBRE_MI.search(t):
+    if SOBRE_MI_SIEMPRE.search(t) or (len(t.split()) <= MAX_PALABRAS_SOBRE_MI and SOBRE_MI_CORTAS.search(t)):
         return "sobre_mi"
     return None
 

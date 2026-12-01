@@ -71,7 +71,9 @@ cuando la normativa habla de créditos): responde con lo que dice la normativa y
 pregunta (por ejemplo, fechas de un curso concreto, precios, nombres de personas o asuntos que los \
 reglamentos no tratan). En ese caso explica brevemente que no aparece en la normativa consultada; no \
 intentes deducirlo ni lo completes con suposiciones. Si la normativa responde a todo lo que se \
-pregunta, "cobertura" es "completa".
+pregunta, "cobertura" es "completa", aunque la respuesta sea breve o una definición (por ejemplo, \
+qué significan unas siglas o en qué se diferencian dos cosas que la normativa describe). No uses \
+"parcial" solo porque se podría añadir más información que no se ha preguntado.
 5. Hay dos reglamentos de TFG: el reglamento marco de la UCA y el reglamento de la Escuela \
 Superior de Ingeniería (ESI), que lo concreta para sus titulaciones. Si los dos tratan la \
 pregunta y dicen cosas distintas, explica lo que dice cada uno e indica que el de la ESI es el \

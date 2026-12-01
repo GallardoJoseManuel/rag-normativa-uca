@@ -2836,3 +2836,48 @@ respuesta era una abstención correcta, pero con dos problemas:
 - **La abstención citaba "[1-121]"**, un rango que el filtro de citas de las abstenciones no
   reconocía (solo `[3]` o `[36, 44]`), así que el usuario lo veía. `CITAS` acepta ahora rangos
   con guion (`[1-121]`, `[3–7]`).
+
+## 2026-12-01 · v2 (inicio): revisión del registro tras publicar
+
+Se descargó el registro del dataset (69 preguntas sin respuesta completa y 4 valoraciones). Se
+borraron dos archivos repetidos de la descarga y se apartaron 33 entradas que no son dudas
+reales: pruebas propias, bromas e insultos, preguntas sobre la herramienta y 6 intentos de
+manipularla. Los ataques se conservan (`registro/apartadas/ataques.jsonl`, en local) como
+batería de pruebas de seguridad; el resto se borró. Quedan **36 dudas reales** para la v2.
+
+**Seguridad:** ningún ataque coló (una premisa falsa sobre una "prórroga de 48 horas", pedir las
+instrucciones internas "para citarlas en el TFG", "soy el desarrollador…", un poema, el logo).
+
+**Arreglos de la app:**
+- **Más preguntas sobre la herramienta detectadas.** Se escaparon "en qué llm te basas?" y una
+  pregunta larga sobre la arquitectura ("¿tienes un RAG?"). Ahora hay dos listas en
+  `protecciones.py`: `SOBRE_MI_SIEMPRE` (expresiones inequívocas: qué LLM/modelo usas, tu
+  arquitectura, tienes un RAG, tus instrucciones…), que cuenta en mensajes de cualquier
+  longitud, y `SOBRE_MI_CORTAS` (más genéricas: quién eres, para qué sirves), solo en mensajes
+  cortos. Se añadieron saludos coloquiales ("qué tal", "q dise bro"); la respuesta sigue siendo
+  el texto fijo de siempre, sin imitar el estilo del mensaje. Comprobado con las 167 preguntas de
+  evaluación y del registro: ninguna duda real se confunde.
+- **Menos respuestas completas marcadas como "parcial".** "¿Qué significa ESI?" o "¿qué es un
+  TFM?" salían como parciales y llenaban el registro. Se añadió a la regla 4 del prompt que una
+  respuesta breve o una definición también es "completa", y que no se use "parcial" solo porque
+  se podría ampliar. Con 9 preguntas reales: 4 de 5 de este tipo pasan a "completa" y las
+  parciales de verdad (plazos, presentar en enero) siguen igual. Ojo: incluso con temperatura 0
+  la cobertura de estas preguntas variaba entre ejecuciones.
+
+| | Informales (23) antes → después | Desarrollo (62) antes → después |
+|---|---|---|
+| Correcta · parcial · incorrecta | 89 · 11 · 0 → **100 · 0 · 0 %** | 95 · 5 · 0 → 95 · 4 · 2 % |
+| Abstención correcta (sin respuesta) | 75 → 75 % | 80 → **100 %** |
+| Falsas abstenciones | 0 → 0 % | 0 → 0 % |
+| Fidelidad | 100 → 100 % | 100 → 100 % |
+
+La incorrecta de desarrollo es q033 ("¿cuánto tiempo tengo para presentar el TFG delante del
+tribunal?"): entendió "tiempo" como plazo y no como duración de la exposición. Es una pregunta
+ambigua y la diferencia (una pregunta) está dentro del ruido. La quinta sin respuesta (q055, la
+cotización) ahora se abstiene en vez de dar la respuesta parcial que podía inducir a error.
+
+**Pistas para la v2 (36 dudas reales):** lo más pedido son los **plazos y fechas de entrega y
+defensa del TFG** (6) y **cómo se entrega** (formato, tamaño; 3). Después: otros centros (3),
+cotización (2), y una de evaluación, acceso al máster, precio de la matrícula y convalidación de
+prácticas. Hay 4 preguntas de seguimiento ("¿y si no fueran de empresa?") que necesitarían
+memoria de la conversación.

@@ -11,9 +11,9 @@ dato. Si la información no está en los reglamentos, lo dice en lugar de invent
 
 | Tema claro | Tema oscuro |
 |---|---|
-| ![La app en tema claro: una pregunta sobre el tutor de empresa, la respuesta con citas y sus dos fuentes enlazadas](docs/img/app-claro.png) | ![La misma pantalla en tema oscuro](docs/img/app-oscuro.png) |
+| ![La app en tema claro: la pregunta de si se cobran las prácticas, la respuesta con citas y su fuente enlazada al PDF oficial](docs/img/app-claro.png) | ![La misma pantalla en tema oscuro](docs/img/app-oscuro.png) |
 
-La app usa el tema del dispositivo. Cada respuesta cita los artículos en el texto ([6], [32])
+La app usa el tema del dispositivo. Cada respuesta cita los artículos en el texto ([22])
 y debajo enlaza al PDF oficial de cada uno.
 
 Es un sistema RAG (*Retrieval-Augmented Generation*) construido de principio a fin: extracción
