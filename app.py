@@ -59,6 +59,10 @@ NOTAS = {
                "Mira el apartado «Qué no cubre» o pregunta en la secretaría del centro.",
 }
 CITAS = re.compile(r"(?:,?\s*\[\d+(?:\s*,\s*\d+)*\])+")  # [3], [3], [45] o [36, 44, 46]
+# Enlaces que escriba el LLM (alguien podría pedirle que añada uno a una web falsa): se dejan en
+# texto plano. Los únicos enlaces de la app son los de las fuentes, que salen de sources.csv.
+ENLACE_MARKDOWN = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")  # [texto](url) e imágenes ![texto](url)
+URL_SUELTA = re.compile(r"<?(?:https?://|ftp://|www\.)[^\s<>]+>?|\S+@\S+\.[a-z]{2,}", re.IGNORECASE)
 EJEMPLOS = [
     "¿Las prácticas en empresa se cobran?",
     "¿Quién forma el tribunal del TFG en la ESI?",
@@ -137,6 +141,13 @@ def mostrar_fuentes(fuentes: list[dict]) -> None:
     st.markdown("**Fuentes**  \n" + "  \n".join(lineas))
 
 
+def sin_enlaces(texto: str) -> str:
+    """Quita los enlaces del texto del LLM: [texto](url) se queda en "texto", y las direcciones
+    sueltas (que Streamlit convertiría en enlaces) desaparecen. Las citas [n] no se tocan."""
+    texto = ENLACE_MARKDOWN.sub(r"\1", texto)
+    return re.sub(r"[ \t]{2,}", " ", URL_SUELTA.sub("", texto)).strip()
+
+
 def guardar_valoracion(mensaje: dict, util: bool, comentario: str = "") -> None:
     try:
         registro().valorar(mensaje["pregunta"], mensaje["texto"],
@@ -207,6 +218,7 @@ def contestar(pregunta: str) -> dict:
         log.exception("Error al generar la respuesta")
         return {"rol": "assistant", "error": True,
                 "texto": "Ha habido un error inesperado al generar la respuesta. Prueba de nuevo."}
+    r["respuesta"] = sin_enlaces(r["respuesta"])
     registrada = False
     if r["cobertura"] != "completa":
         # Las parciales también se guardan: "¿nota mínima para aprobar?" tiene respuesta a medias
