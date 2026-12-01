@@ -2533,12 +2533,14 @@ python src/evaluate_generation.py --por-tema --preguntas eval/test.json --etique
 | | Desarrollo (62) | Prueba (9 reales) |
 |---|---|---|
 | Correcta · parcial · incorrecta (juez) | 95 · 4 · 2 % | 43 · 0 · 57 % |
-| Correcta · parcial · incorrecta (a mano) | ~85-90 % correctas | **29 · 29 · 43 %** |
+| Correcta · parcial · incorrecta (a mano) | ~85-90 % correctas | **29 · 14 · 57 %** |
 | Abstención correcta (sin respuesta) | 100 % | 100 % (2/2) |
 | Falsas abstenciones | 0 % | **86 %** (6/7) |
 
-Revisión a mano de las 7 con respuesta (el juez falló en dos: t006 le pareció correcta y t007
-incorrecta inventando un "fragmento 38" con la estructura de la memoria):
+Revisión a mano de las 7 con respuesta (el juez falló en t006, que le pareció correcta). *Corrección
+posterior:* en t007 el juez tenía razón y la referencia estaba incompleta: su "fragmento 38" es el
+art. 16 del reglamento de la ESI, que sí fija estructuras posibles de la memoria. Se corrigió la
+referencia de t007 y la tabla:
 
 | id | Qué hizo | A mano |
 |---|---|---|
@@ -2548,7 +2550,7 @@ incorrecta inventando un "fragmento 38" con la estructura de la memoria):
 | t004 siglas TFG y TFM | Abstención, aunque el art. 1 del marco lo dice | incorrecta |
 | t005 de qué hacer el TFG | Abstención; no explica quién propone los temas ni qué deben ser | incorrecta |
 | t006 TFM de profesorado | Abstención, sin mencionar el art. 1.3 | parcial |
-| t007 apartados de la memoria | "No hay información sobre los apartados", sin lo que sí dice el art. 3 | parcial |
+| t007 apartados de la memoria | "No hay información sobre los apartados", aunque el art. 16 de la ESI fija las estructuras posibles | incorrecta |
 
 ### Qué significa
 
@@ -2674,3 +2676,48 @@ En desarrollo vuelve al 95 % de la v1 y desaparece la única incorrecta. Las dos
   de responder en parte: lo relacionado puede sugerir una respuesta que la normativa incluida no
   da. Se mantiene como fallo y se resolverá en la v2 añadiendo esa norma; mientras, la app avisa
   en las parciales de que consulten el resto en la secretaría.
+
+### Conjunto de prueba con la v1.1 (una sola pasada)
+
+```
+python src/evaluate_generation.py --por-tema --preguntas eval/test.json --etiqueta test_v11
+```
+
+Al revisarlo a mano apareció un error en una referencia: la de t007 decía que los reglamentos no
+fijan los apartados de la memoria, pero el art. 16 de la ESI sí fija estructuras posibles (en la v1
+el juez lo señaló y se pensó que se lo inventaba). Se corrigió la referencia y la nota de la v1 a
+mano (t007 pasa de parcial a incorrecta). Con la referencia corregida la v1.1 sigue siendo correcta
+en t007, así que no hizo falta volver a evaluar.
+
+| | v1 (a mano) | v1.1 (a mano) |
+|---|---|---|
+| Correcta · parcial · incorrecta (7 con respuesta) | 29 · 14 · 57 % | **86 · 0 · 14 %** |
+| Abstenciones de más | 5 de 7 | **0 de 7** |
+| Abstención correcta (2 sin respuesta) | 2 de 2 | 2 de 2 |
+
+El juez coincide esta vez con la revisión a mano en las 7.
+
+- t001, t002, t005 y t006 responden ahora "la normativa no fija X; lo que establece es Y", con
+  citas (t006 explica el art. 1.3: el máster de profesorado se rige por su normativa específica).
+- t004 (las siglas) y t007 (estructura de la memoria de un TFG de software) responden completas.
+- **Sigue fallando t003** (si las prácticas se hacen después del TFG): el enrutado la manda solo a
+  los reglamentos de TFG. Es el cambio 3, que se dejó sin hacer porque en desarrollo la única
+  pregunta mixta (d011) sí iba a los dos temas.
+
+**Cautelas.** Son 9 preguntas (cada una vale un 14 %), el tipo "de concepto cercano" se sacó de
+los fallos de este conjunto (filtración leve) y la regla de las preguntas frontera se fijó
+después de ver la v1. La mejora es demasiado grande para ser ruido, pero la cifra exacta es
+optimista. A partir de aquí este conjunto ya no es de prueba: la siguiente medida limpia será
+con preguntas nuevas del registro.
+
+### Publicación de la v1.1 (imagen 5)
+
+- Prueba en local con Docker (`scripts/preparar_space.py` + `docker build ... space`): las tres
+  coberturas se muestran bien (parcial con citas y aviso, ninguna sin citas, completa sin aviso)
+  y el registro guarda la cobertura de cada pregunta. La imagen no lleva `eval/`.
+- Azure: se cambió la imagen de la Container App a `normativa-uca:5` (PATCH del contenedor por
+  la API REST, como al reiniciar) y la app arrancó bien. Incluye el límite de 10 preguntas por
+  minuto (el código tenía 5 desde el paso 9; la documentación ya decía 10).
+- En producción, "¿Qué significa ESI?" salió como **parcial** aunque la respuesta es completa:
+  el modelo es algo conservador con la cobertura. Solo añade un aviso de más y una entrada en el
+  registro; se documenta como limitación.

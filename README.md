@@ -15,27 +15,35 @@ conjunto de preguntas propio y un LLM como juez calibrado a mano, y despliegue e
 proceso completo, con cada decisión y cada problema, está en el
 [diario de desarrollo](docs/diario.md).
 
-## En cifras (versión 1)
+## En cifras (versión 1.1)
 
 Sobre 62 preguntas de evaluación escritas a mano (57 con respuesta y 5 sin ella):
 
 | | |
 |---|---|
-| Respuestas correctas | **95 %** según el juez; **~85-90 %** corrigiendo su sesgo con contextos largos |
+| Respuestas correctas | **95 %** según el juez (0 % incorrectas); ~85-90 % estimado corrigiendo su sesgo con contextos largos |
 | Preguntas "ambiguas" correctas (cuando el reglamento de la UCA y el de la Escuela dicen cosas distintas) | **91 %** (9 % en la primera versión) |
-| Se abstiene cuando la normativa no lo dice | **100 %** |
+| Se abstiene cuando la normativa no lo dice | **80 %** (4 de 5; la quinta responde en parte, sin inventar) |
 | Dice "no lo encuentro" cuando sí está | **0 %** |
 | Fidelidad (no afirma nada que no esté en la normativa) | **100 %** |
 | Tiempo de respuesta | **~1,5 s** de mediana |
 
 **Con preguntas reales de usuarios.** Gran parte de lo que preguntan los compañeros en la app
 trata de normativa que todavía no está incluida (calendario, matrícula, acceso al máster...):
-ahí se abstiene, que es lo correcto, y esas preguntas deciden qué PDFs añadir en la v2. En un
-conjunto de prueba aparte con 9 preguntas reales (copiadas tal cual, informales y con faltas),
-se abstiene bien en las 2 sin respuesta, pero de las 7 que sí se responden con la normativa
-incluida acierta **2** (y 2 parciales): se abstiene cuando no puede contestar exactamente lo
-preguntado, aunque la normativa diga algo útil. Es lo que corrige la v1.1 (ver
-[Limitaciones](#limitaciones)).
+ahí se abstiene, que es lo correcto, y esas preguntas deciden qué PDFs añadir en la v2. Para
+medir el resto se apartó un conjunto de prueba con 9 preguntas reales (informales y con faltas;
+no se publica porque son de otras personas):
+
+| 9 preguntas reales (revisadas a mano) | v1 | v1.1 |
+|---|---|---|
+| Correctas de las 7 con respuesta en la normativa incluida | 2 (y 1 parcial) | **6** |
+| Se abstiene cuando sí está | 5 de 7 | **0 de 7** |
+| Se abstiene bien en las 2 sin respuesta | 2 de 2 | 2 de 2 |
+
+La v1 se abstenía cuando no podía contestar *exactamente* lo preguntado ("¿cuántos días de
+prácticas?", y la normativa habla de horas y meses). La v1.1 responde "la normativa no fija X;
+lo que establece es Y", con citas, y lo marca como respuesta parcial. Con 9 preguntas la cifra
+es orientativa (ver [Resultados](#v11-preguntas-reales)).
 
 Cobertura: el reglamento marco de TFG/TFM de la UCA (2012, con su modificación de 2014), el
 reglamento de TFG/TFM de la Escuela Superior de Ingeniería y el reglamento de prácticas
@@ -57,7 +65,7 @@ flowchart LR
         E -.-> R
         R --> S[Reglamentos completos<br/>de ese tema]
         S --> T[Gemini 3.5 Flash-Lite<br/>salida estructurada]
-        T --> U[Respuesta con citas<br/>o abstención]
+        T --> U[Respuesta con citas:<br/>completa, parcial o abstención]
     end
 ```
 
@@ -68,8 +76,10 @@ flowchart LR
 2. **Enrutado por tema.** La pregunta se compara con los chunks y los cinco más parecidos
    dicen de qué tema es. No se usan para responder, sino para **elegir los reglamentos**.
 3. **Generación.** Gemini recibe los reglamentos completos de ese tema (unos 15 000 tokens) y
-   devuelve un JSON con la respuesta, los fragmentos que ha usado y si ha encontrado la
-   información. Las citas enlazan al PDF oficial y avisan si el artículo fue modificado.
+   devuelve un JSON con la respuesta, los fragmentos que ha usado y su **cobertura**:
+   *completa*, *parcial* (la normativa no fija el dato exacto, pero dice algo relevante) o
+   *ninguna* (abstención). Las citas enlazan al PDF oficial y avisan si el artículo fue
+   modificado.
 
 ¿Por qué reglamentos completos y no los cinco fragmentos más parecidos, como en un RAG
 clásico? Ver [Resultados](#resultados).
@@ -96,6 +106,28 @@ Cada fila es un experimento del paso 8, cambiando una sola cosa cada vez:
 - Las diferencias de 3-4 preguntas entre ejecuciones son ruido: se midió repitiendo una
   configuración sin cambios.
 
+### v1.1: preguntas reales
+
+Las 62 preguntas de desarrollo se escribieron leyendo los artículos y no mostraban el problema
+que apareció con las reales. Se escribieron 23 preguntas de desarrollo informales, entre ellas
+10 "de concepto cercano" (piden un dato que la normativa no fija, pero sobre cuyo tema sí dice
+algo), y con ellas se ajustó el prompt y el formato de salida:
+
+| | Informales (23) | Desarrollo (62) | Prueba (9 reales, a mano) |
+|---|---|---|---|
+| v1: correcta · parcial · incorrecta | 74 · 11 · 16 % | 95 · 4 · 2 % | 29 · 14 · 57 % |
+| v1.1: correcta · parcial · incorrecta | 89 · 11 · 0 % | **95 · 5 · 0 %** | **86 · 0 · 14 %** |
+| Falsas abstenciones v1 → v1.1 | 16 → 0 % | 0 → 0 % | 71 → 0 % |
+| Fidelidad v1.1 | 100 % | 100 % | 100 % |
+
+1. **Prompt:** abstenerse solo si la normativa no dice nada relevante; si no fija el dato
+   exacto, decirlo y explicar lo que sí dice.
+2. **Cobertura** completa / parcial / ninguna en vez de "encontrado" (sí/no). La app muestra las
+   parciales con sus citas y un aviso, y también las guarda en el registro.
+
+El conjunto de prueba se pasó una sola vez con la v1.1. La cifra es optimista: son 9 preguntas y
+el tipo "de concepto cercano" se sacó de sus fallos.
+
 ### Recuperación (línea base)
 
 | Acierto@1 | Acierto@5 | Recall@5 | Recall@5 en ambiguas | MRR |
@@ -120,7 +152,7 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
   modelo dentro de la imagen, fijado en una versión concreta) y publicada en **Azure Container
   Apps**, que la apaga cuando nadie la usa (de 0 a 1 réplicas).
 - **Registro anónimo** en un *dataset* privado de Hugging Face: las preguntas que no sabe
-  responder y las valoraciones 👍/👎 de los usuarios, con comentario opcional. Es la guía para
+  responder o que responde solo en parte (con su cobertura) y las valoraciones 👍/👎 de los usuarios, con comentario opcional. Es la guía para
   decidir qué normativa añadir.
 - **Protecciones:** preguntas de 300 caracteres como máximo, 10 preguntas por minuto entre todos
   los usuarios (para no agotar la cuota gratuita de Gemini), saludos y agradecimientos
@@ -137,6 +169,11 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
   código de búsqueda por fragmentos se conserva (`--fragmentos`).
 - **El evaluador también se equivoca.** Un LLM como juez es útil, pero hay que medirlo contra
   una corrección humana, y volver a hacerlo cuando cambia el tipo de respuesta.
+- **Evaluar pronto con usuarios reales.** Un conjunto de evaluación escrito por quien conoce el
+  texto mide el techo del sistema: con las preguntas de los compañeros la v1 bajó del ~90 % al
+  ~30 %. Hizo falta un conjunto de prueba aparte, usado una sola vez, para medirlo y corregirlo.
+- **Premiar demasiado "no inventar" tiene un coste.** La v1 nunca inventaba, pero se abstenía
+  ante cualquier pregunta que no pudiera contestar al pie de la letra.
 - **Un cambio cada vez y conocer el ruido.** Sin saber cuánto varía el resultado sin cambiar
   nada, cualquier diferencia de 2-3 preguntas parece una mejora.
 - **Los errores silenciosos cuestan caro.** La app mostraba "error inesperado" y no había forma
@@ -152,14 +189,17 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
 - No cubre el calendario de entregas, la rúbrica de evaluación, normas propias de otros
   centros o másteres ni las prácticas específicas de la ESI.
 - Cada pregunta se responde por separado: no recuerda la conversación.
-- El conjunto de evaluación (62 preguntas) se ha usado para tomar decisiones y se escribió
-  leyendo los artículos, así que sus cifras son el techo del sistema. Con preguntas reales
-  (`eval/test.json`, 9 preguntas) y respondibles con la normativa incluida se evaluó a mano en
-  **29 · 29 · 43 %** (correcta · parcial · incorrecta), por tres causas que no se arreglan
-  añadiendo PDFs:
-  - se abstiene si no puede contestar exactamente lo preguntado (5 de 7);
-  - cuando responde en parte, la marca como no encontrada y la app le quita las citas;
-  - una pregunta que mezcla TFG y prácticas solo busca en uno de los dos temas.
+- Las cifras de desarrollo son el techo del sistema (preguntas escritas leyendo los artículos y
+  usadas para decidir). El conjunto de prueba con preguntas reales es pequeño (9) y ya se ha
+  usado: la próxima medida limpia necesita preguntas nuevas del registro.
+- Una pregunta que mezcla TFG y prácticas puede buscarse solo en uno de los dos temas (el
+  enrutado mira los cinco fragmentos más parecidos).
+- En las preguntas que la normativa no responde, a veces da una respuesta parcial en vez de
+  abstenerse. No inventa, pero lo relacionado puede inducir a error: a "¿cotizan las prácticas
+  a la Seguridad Social?" responde que no son relación laboral, y la cotización la regula una
+  norma estatal de 2024 que no está incluida.
+- A veces marca como parcial una respuesta que es completa (por ejemplo, el significado de
+  "ESI"): solo añade un aviso de más y una entrada al registro.
 - La cuota gratuita de Gemini limita cuántas preguntas por minuto puede atender.
 
 ## Hoja de ruta
@@ -176,8 +216,9 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
 | 7 | Generación | Prompt + LLM (Gemini, nivel gratuito) → respuesta con citas, o "no lo encuentro" si no está en los documentos; evaluación con LLM como juez calibrado a mano | `src/generate.py`, `src/evaluate_generation.py` | ✅ |
 | 8 | Mejoras y experimentos | Diagnóstico de los fallos, búsqueda diversificada por reglamento, contexto completo y por tema; se adopta el contexto por tema | `src/retrieve.py`, `src/generate.py` | ✅ |
 | 9 | Interfaz y despliegue | App en Streamlit, empaquetada con Docker y publicada en Azure Container Apps; registro anónimo de preguntas sin respuesta y valoraciones | `app.py`, `deploy/` | ✅ |
-| 10 | Cierre de la v1 | Documentación y evaluación con un conjunto de prueba de preguntas reales de los usuarios | `README.md`, `eval/test.json` | ✅ |
-| 11 | v1.1 | Responder la parte que sí está en vez de abstenerse; distinguir respuesta parcial; enrutar a los dos temas en preguntas mixtas | `src/generate.py`, `src/retrieve.py` | ⏳ |
+| 10 | Cierre de la v1 | Documentación y evaluación con un conjunto de prueba de preguntas reales de los usuarios | `README.md`, `eval/test.json` (privado) | ✅ |
+| 11 | v1.1 | Responder la parte que sí está en vez de abstenerse y distinguir respuesta completa, parcial o ninguna; conjunto de desarrollo informal | `src/generate.py`, `app.py`, `eval/dev_informal.json` | ✅ |
+| 12 | v2 | Añadir la normativa que piden los usuarios (calendario, formato de la memoria de la ESI, evaluación, acceso al máster, cotización de las prácticas) y enrutar las preguntas mixtas a los dos temas | `data/sources.csv` | ⏳ |
 
 Siguiente versión: añadir la normativa que pidan las dudas reales (empezando por el calendario
 de entregas) y comprobar que no empeora lo que ya funciona.
@@ -251,9 +292,10 @@ python src/evaluate_generation.py      # evalúa las respuestas con un LLM como 
 python src/evaluate_generation.py --calibracion   # muestra para corregir a mano -> eval/calibracion.csv
 python src/evaluate_generation.py --acuerdo       # acuerdo entre el juez y la corrección humana
 python src/evaluate_generation.py --rejuzgar      # vuelve a juzgar las mismas respuestas tras cambiar la rúbrica
-# Conjunto de prueba (preguntas reales): solo para medir, nunca para ajustar
-python scripts/validar_preguntas.py eval/test.json
-python src/evaluate_generation.py --por-tema --preguntas eval/test.json --etiqueta test_v1
+# Conjunto de desarrollo informal (v1.1)
+python src/evaluate_generation.py --por-tema --preguntas eval/dev_informal.json --etiqueta dev_informal
+# Conjunto de prueba (preguntas reales, solo en local: no se publica): solo para medir, nunca para ajustar
+python src/evaluate_generation.py --por-tema --preguntas eval/test.json --etiqueta test_v11
 
 # Experimentos del paso 8 (cada uno se guarda con su etiqueta en eval/resultados/)
 python src/evaluate.py --reserva-marco 1 --etiqueta B1_reserva1           # recuperación con búsqueda diversificada
