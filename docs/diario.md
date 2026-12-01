@@ -2813,3 +2813,9 @@ enlaces de la app son los de las fuentes, que genera el código desde `sources.c
 ninguna regla al prompt sobre enlaces: el filtro es la protección fiable y una regla así solo
 daría ideas. Comprobado: el ataque se queda en texto plano, las citas `[n]` no se tocan y ninguna
 de las 521 respuestas guardadas de las evaluaciones cambia con el filtro.
+
+**Segundo hueco, encontrado al comprobarlo en producción (imagen 7).** La respuesta ya salía sin
+el enlace, pero el mensaje del propio usuario se mostraba con `st.markdown`, así que el enlace
+que él escribe aparecía clicable en su burbuja. Ahora la pregunta se muestra con `st.text`, tal
+cual y sin interpretar markdown. Imagen 8, probada en local: en la página solo queda el enlace
+al PDF oficial de la fuente.

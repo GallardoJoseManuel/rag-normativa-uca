@@ -183,6 +183,11 @@ def mostrar(mensaje: dict, i: int) -> None:
         if mensaje.get("error"):
             st.warning(mensaje["texto"])
             return
+        if mensaje["rol"] == "user":
+            # La pregunta se muestra tal cual, sin interpretar markdown: si alguien escribe un
+            # enlace, no sale como enlace que se pueda pulsar (ni en una captura de pantalla).
+            st.text(mensaje["texto"])
+            return
         st.markdown(mensaje["texto"])
         if mensaje["rol"] == "assistant":
             mostrar_fuentes(mensaje.get("fuentes", []))
