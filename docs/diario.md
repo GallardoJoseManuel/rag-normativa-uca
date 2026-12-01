@@ -2930,3 +2930,28 @@ parcial. **Era ruido**: el calendario no empeora las respuestas que ya funcionab
 **Lección de operación:** las evaluaciones usan la misma clave de Gemini que la app publicada,
 así que comparten su cuota gratuita: una evaluación larga puede hacer que los usuarios vean
 "servicio saturado". Conviene una clave aparte (de otro proyecto de Google) para experimentar.
+
+## 2026-12-01 · Cuota de Gemini agotada y salto rápido al modelo de reserva
+
+**Qué pasó.** El límite gratuito de Gemini 3.5 Flash-Lite es de 500 peticiones al día (además
+de 15 por minuto y 250 000 tokens por minuto). Las evaluaciones del día (cada pregunta son dos
+peticiones: respuesta y juez) lo agotaron, y la app comparte esa cuota. El límite diario se
+restablece a medianoche, hora del Pacífico (las 9:00 en España).
+
+**La app siguió respondiendo con el modelo de reserva** (`gemini-3.1-flash-lite`, que tiene su
+propia cuota), pero tardaba unos 90 segundos: `llamar()` reintentaba tres veces el modelo
+principal (5 + 10 + 20 s) antes de pasar al de reserva, algo útil con el límite por minuto pero
+inútil con el diario.
+
+**Arreglo** (`src/generate.py`): `limite_diario()` reconoce el 429 del límite diario por el
+mensaje de Gemini (`GenerateRequestsPerDayPerProjectPerModel`, "requests per day") y lee cuánto
+falta para que se recupere (`retryDelay`). En ese caso se salta al modelo de reserva sin
+esperar, y el principal se marca en `AGOTADOS` para no volver a intentarlo hasta entonces (es
+memoria del proceso, compartida por todos los usuarios de la app). Los 429 por minuto y los 503
+se siguen reintentando como antes. Comprobado con el error real: se detecta el límite diario
+(faltaban unas 12 horas), el principal se salta y la segunda llamada ya ni lo intenta. El
+resto de la espera es del propio modelo de reserva, que a esa hora respondía lento (5-20 s una
+llamada simple): eso depende de Google.
+
+**Pendiente:** el modelo de reserva no se ha evaluado con las 62 preguntas. Y las evaluaciones
+deberían usar una clave de otro proyecto de Google para no gastar la cuota de la app.

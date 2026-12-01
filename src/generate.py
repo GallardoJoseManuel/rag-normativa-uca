@@ -15,7 +15,9 @@ entorno GEMINI_API_KEY, que se carga del archivo .env (ignorado por git).
 
 El nivel gratuito a veces responde "alta demanda" (503) o "límite alcanzado" (429), o corta
 la conexión: se reintenta con espera creciente y, si sigue fallando, se prueba con el modelo
-de reserva.
+de reserva. Si el 429 es del límite DIARIO, reintentar no sirve (no se recupera hasta el día
+siguiente): se salta al modelo de reserva enseguida y ese modelo no se vuelve a intentar hasta
+que Gemini dice que se recupera.
 
 Uso (desde la raíz del proyecto, después de index.py):
     python src/generate.py "¿Las prácticas se cobran?"
@@ -23,6 +25,7 @@ Uso (desde la raíz del proyecto, después de index.py):
     python src/generate.py "¿Quién forma el tribunal?" --fragmentos -k 5
 """
 import argparse
+import re
 import sys
 import time
 from pathlib import Path
@@ -49,6 +52,23 @@ MODELO_LLM = "gemini-3.5-flash-lite"
 MODELOS_RESERVA = ["gemini-3.1-flash-lite"]
 K = 5
 REINTENTOS = 3
+# Modelos con el límite diario agotado -> instante (time.monotonic) hasta el que no se intentan.
+# Es memoria del proceso: la app la comparte entre todos los usuarios.
+AGOTADOS: dict[str, float] = {}
+ESPERA_DIARIA = 3600  # si Gemini no dice cuánto falta, se vuelve a probar al cabo de una hora
+
+
+def limite_diario(error: Exception) -> float | None:
+    """Segundos hasta que se recupera el modelo si el error es del límite diario; None si no lo es.
+
+    Gemini indica el límite superado en el mensaje ("...PerDay...", "requests per day") y
+    cuánto falta en RetryInfo ("retryDelay': '46280s'").
+    """
+    texto = str(error)
+    if "PerDay" not in texto and "per day" not in texto.lower():
+        return None
+    espera = re.search(r"retryDelay'?:\s*'(\d+)s'", texto)
+    return float(espera.group(1)) if espera else ESPERA_DIARIA
 
 INSTRUCCIONES = """Eres un asistente que responde dudas de estudiantes sobre la normativa de la \
 Universidad de Cádiz: Trabajos Fin de Grado y Máster (TFG/TFM) y prácticas académicas externas.
@@ -123,6 +143,8 @@ def llamar(cliente: genai.Client, modelos: list[str], prompt: str,
     )
     ultimo_error = None
     for modelo in modelos:
+        if AGOTADOS.get(modelo, 0) > time.monotonic():
+            continue  # límite diario agotado: ni se intenta
         for intento in range(REINTENTOS):
             try:
                 r = cliente.models.generate_content(model=modelo, contents=prompt, config=config)
@@ -132,6 +154,10 @@ def llamar(cliente: genai.Client, modelos: list[str], prompt: str,
                 if getattr(error, "code", None) not in (429, 503):
                     raise
                 ultimo_error = error
+                espera = limite_diario(error)
+                if espera:  # límite diario: al siguiente modelo, sin esperar
+                    AGOTADOS[modelo] = time.monotonic() + espera
+                    break
                 time.sleep(5 * 2 ** intento)  # 5 s, 10 s, 20 s
             except TransportError as error:
                 # Corte de red (el servidor cierra la conexión, tiempo agotado): también se reintenta.
