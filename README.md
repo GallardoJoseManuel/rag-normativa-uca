@@ -9,6 +9,13 @@ dato. Si la información no está en los reglamentos, lo dice en lugar de invent
 > Si nadie la ha usado en un rato, tarda alrededor de un minuto en arrancar: si ves
 > *"App port is not ready"*, espera y recarga.
 
+| Tema claro | Tema oscuro |
+|---|---|
+| ![La app en tema claro: una pregunta sobre el tutor de empresa, la respuesta con citas y sus dos fuentes enlazadas](docs/img/app-claro.png) | ![La misma pantalla en tema oscuro](docs/img/app-oscuro.png) |
+
+La app usa el tema del dispositivo. Cada respuesta cita los artículos en el texto ([6], [32])
+y debajo enlaza al PDF oficial de cada uno.
+
 Es un sistema RAG (*Retrieval-Augmented Generation*) construido de principio a fin: extracción
 y consolidación de los PDF, búsqueda con embeddings, generación con un LLM, evaluación con un
 conjunto de preguntas propio y un LLM como juez calibrado a mano, y despliegue en la nube. El
