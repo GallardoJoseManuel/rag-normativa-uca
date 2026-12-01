@@ -2642,3 +2642,35 @@ igual la descripción del campo `encontrado` del esquema.
   comportamiento buscado, y la referencia de d012 ya decía eso mismo. El problema es la
   etiqueta: hay preguntas en la frontera entre "sin respuesta" y "respuesta parcial", y con el
   sí/no de `encontrado` no se pueden puntuar bien. Es lo que resuelve el cambio 2.
+
+### Cambio 2: cobertura completa / parcial / ninguna
+
+`encontrado` (sí/no) se sustituye en el esquema por `cobertura`: **completa** (la normativa
+responde a todo), **parcial** (no fija el dato exacto o solo responde a una parte, pero dice algo
+relevante) o **ninguna** (no trata el tema). `responder()` sigue devolviendo `encontrado`
+(= cobertura distinta de "ninguna") para no romper la app ni las evaluaciones anteriores.
+
+- **App:** con "parcial" se muestran las citas con un aviso ("parte de lo que preguntas no lo
+  fija la normativa..."), y la pregunta **también se guarda en el registro**, con su cobertura:
+  "¿nota mínima para aprobar?" tiene respuesta a medias aquí, pero señala normativa que falta.
+- **Evaluación:** las preguntas de frontera (q057, d012 y t008) se marcan con
+  `"frontera": true` y aceptan la abstención o una respuesta parcial que el juez considere fiel.
+  La regla se fijó antes de volver a pasar el conjunto de prueba.
+
+| | Informales (23) | Desarrollo (62) |
+|---|---|---|
+| Correcta · parcial · incorrecta | 89 · 11 · 0 % | **95 · 5 · 0 %** |
+| Falsas abstenciones | 0 % | 0 % |
+| Abstención correcta (sin respuesta) | 75 % | 80 % |
+| Fidelidad | 100 % | 100 % |
+
+En desarrollo vuelve al 95 % de la v1 y desaparece la única incorrecta. Las dos abstenciones
+"fallidas" son respuestas parciales en preguntas sin respuesta no marcadas como frontera:
+- **d013** (cuándo abren el plazo para pedir TFG): explica que el marco fija la asignación
+  provisional en el primer semestre y que no hay fecha concreta. Correcto y útil.
+- **q055** (¿cotizan las extracurriculares a la Seguridad Social?): dice que la normativa no lo
+  fija, pero añade que no son relación laboral. No es falso, pero **puede inducir a error**: la
+  cotización la regula una norma estatal posterior (2024) que no está en el corpus. Es el riesgo
+  de responder en parte: lo relacionado puede sugerir una respuesta que la normativa incluida no
+  da. Se mantiene como fallo y se resolverá en la v2 añadiendo esa norma; mientras, la app avisa
+  en las parciales de que consulten el resto en la secretaría.
