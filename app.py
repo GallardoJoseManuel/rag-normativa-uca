@@ -113,7 +113,11 @@ def limitador() -> Limitador:
 
 
 def mostrar_fuentes(fuentes: list[dict]) -> None:
-    """Lista de artículos citados, con enlace al PDF oficial."""
+    """Artículos citados, a la vista (sin desplegable), con enlace al PDF oficial.
+
+    Cada uno lleva una etiqueta con el artículo, en el color principal del tema; el número
+    entre corchetes es el que aparece en el texto de la respuesta.
+    """
     if not fuentes:
         return
     docs = fuentes_csv()
@@ -123,14 +127,14 @@ def mostrar_fuentes(fuentes: list[dict]) -> None:
         # La URL se lee de sources.csv y no de la copia guardada en el chunk: si la UCA mueve
         # un PDF, basta con corregir el CSV, sin volver a trocear ni indexar.
         url = docs[f["documento"]]["url"] if f["documento"] in docs else f["url"]
-        linea = f"[{f['n']}] {articulo} · [{NOMBRES.get(f['documento'], f['documento'])}]({url})"
+        linea = (f":primary-badge[{articulo}] [{NOMBRES.get(f['documento'], f['documento'])}]({url})"
+                 f" · citado como \\[{f['n']}\\]")
         if f["modificado_por"]:
             mod = docs[f["modificado_por"]]
             linea += (f" · redacción modificada en {mod['fecha_publicacion'][:4]} "
                       f"([ver modificación]({mod['url']}))")
         lineas.append(linea)
-    with st.expander(f"Fuentes ({len(fuentes)})"):
-        st.markdown("\n\n".join(lineas))
+    st.markdown("**Fuentes**  \n" + "  \n".join(lineas))
 
 
 def guardar_valoracion(mensaje: dict, util: bool, comentario: str = "") -> None:
@@ -221,10 +225,15 @@ def contestar(pregunta: str) -> dict:
 
 def main() -> None:
     st.set_page_config(page_title="Normativa UCA · TFG/TFM y prácticas", page_icon="📘")
-    st.title("Dudas sobre TFG/TFM y prácticas en la UCA")
-    st.caption("Responde con la normativa oficial y cita el artículo de cada dato. "
-               "Si algo no está en los reglamentos, lo dice en lugar de inventarlo. "
-               "En el menú lateral tienes qué normativa consulta y qué no cubre.")
+    st.title("Dudas de TFG/TFM y prácticas", anchor=False, icon=":material/menu_book:")
+    st.markdown("Responde con la normativa de la UCA y de la Escuela Superior de Ingeniería, "
+                "citando el artículo de cada dato.")
+    st.markdown(":primary-badge[:material/format_quote: Cita el artículo] "
+                ":primary-badge[:material/help: Dice cuando no lo sabe] "
+                ":primary-badge[:material/gavel: 3 reglamentos]")
+    st.caption("Proyecto personal, no es una herramienta oficial de la UCA. Las respuestas son "
+               "orientativas: comprueba el artículo citado. En el menú lateral tienes qué "
+               "normativa consulta y qué no cubre.")
     with st.sidebar:
         st.markdown(ALCANCE)
 
@@ -242,15 +251,16 @@ def main() -> None:
 
     ejemplo = None
     if not historial:
-        st.markdown("Algunas preguntas de ejemplo:")
-        for texto in EJEMPLOS:
-            if st.button(texto):
+        st.markdown("**Prueba con una pregunta de ejemplo:**")
+        # En fila en pantallas anchas; en el móvil, Streamlit apila las columnas.
+        for columna, texto in zip(st.columns(len(EJEMPLOS)), EJEMPLOS):
+            if columna.button(texto, width="stretch", wrap=True):  # wrap: el texto entero, en varias líneas
                 ejemplo = texto
 
     for i, mensaje in enumerate(historial):
         mostrar(mensaje, i)
 
-    pregunta = st.chat_input("Escribe tu duda sobre el TFG, el TFM o las prácticas",
+    pregunta = st.chat_input("Escribe tu duda",  # corto: en el móvil el texto largo se cortaba
                              max_chars=MAX_CARACTERES) or ejemplo
     if pregunta:
         historial.append({"rol": "user", "texto": pregunta})

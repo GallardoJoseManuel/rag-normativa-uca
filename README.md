@@ -151,6 +151,9 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
 
 ## La app
 
+- **Interfaz:** tema claro y oscuro (cada usuario ve el de su dispositivo), las fuentes de cada
+  respuesta a la vista con enlace al PDF oficial y aviso de que es un proyecto personal, no una
+  herramienta oficial de la UCA. Solo con las opciones de tema de Streamlit, sin CSS propio.
 - **Streamlit**, empaquetada en una imagen **Docker** (Python 3.12, PyTorch solo CPU y el
   modelo dentro de la imagen, fijado en una versión concreta) y publicada en **Azure Container
   Apps**, que la apaga cuando nadie la usa (de 0 a 1 réplicas).

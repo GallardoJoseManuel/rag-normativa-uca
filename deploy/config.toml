@@ -4,3 +4,26 @@ toolbarMode = "minimal"  # sin el botón "Deploy" ni el menú de desarrollador
 
 [server]
 maxUploadSize = 1  # la app no sube archivos
+
+# Tema: uno claro (azul sobrio) y uno oscuro (grafito con acento verde azulado). Cada usuario
+# ve el que use su dispositivo, y puede cambiarlo en el menú de la app. Solo opciones oficiales
+# de Streamlit, sin CSS propio: así no se rompe al actualizar la librería.
+[theme]
+baseRadius = "0.6rem"
+headingFontSizes = ["2.25rem"]  # título algo menor (2.75rem por defecto): en el móvil ocupaba tres líneas
+
+[theme.light]
+primaryColor = "#185FA5"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F6FA"
+textColor = "#2C2C2A"
+linkColor = "#185FA5"
+borderColor = "#D9E2EC"
+
+[theme.dark]
+primaryColor = "#5DCAA5"
+backgroundColor = "#232321"
+secondaryBackgroundColor = "#33332F"
+textColor = "#F1EFE8"
+linkColor = "#5DCAA5"
+borderColor = "#44443F"

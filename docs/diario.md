@@ -2755,3 +2755,27 @@ Repaso completo del código, el README y el diario buscando incoherencias. Lo co
   `evaluate_generation.py` y un carácter inútil (ñ) en la expresión de `normalizar`.
 
 Los cambios de la app (textos de la barra lateral) entran en la imagen 6.
+
+## 2026-12-01 · Estilo de la app
+
+Se valoró si merecía la pena: sí, con moderación. Es lo primero que ve quien abre el enlace,
+pero pesa mucho menos que la evaluación. Se descartaron el CSS inyectado sobre las clases
+internas de Streamlit (se rompe con cada actualización) y rehacer el frontend en otro framework.
+
+Se compararon tres maquetas (sobrio azul, oscuro moderno y cálido coral) y se eligió la
+combinación de las dos primeras: Streamlit 1.67 admite `[theme.light]` y `[theme.dark]` en
+`config.toml`, y cada usuario ve el tema de su dispositivo (o el que elija en el menú).
+
+- **Tema** (`deploy/config.toml`): claro blanco con azul `#185FA5`; oscuro grafito `#232321`
+  con verde azulado `#5DCAA5`; bordes redondeados y título algo menor (en el móvil ocupaba tres
+  líneas). Sin fuentes externas: nada que pedir a Google Fonts.
+- **Cabecera:** título con icono, una línea de qué hace, tres etiquetas (`:primary-badge`, que
+  toma el color principal del tema) y el aviso de que es un proyecto personal, no una
+  herramienta oficial de la UCA. No se usan el logo ni los colores de la universidad, para no
+  dar a entender que es oficial.
+- **Ejemplos** en botones en fila (`st.columns`, `wrap=True` para que no se corte el texto; en
+  el móvil se apilan) y un texto corto en la caja de la pregunta.
+- **Fuentes a la vista** debajo de cada respuesta, sin desplegable: etiqueta con el artículo,
+  enlace al PDF y el número con que se cita en el texto.
+
+Probado en Docker en escritorio y en tamaño móvil, con los dos temas.
