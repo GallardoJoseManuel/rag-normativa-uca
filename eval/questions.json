@@ -226,7 +226,7 @@
   {"id": "q057", "tipo": "sin_respuesta",
    "pregunta": "¿Cuál es la nota mínima para aprobar el TFG?",
    "respuesta": "Los reglamentos no la indican: remiten a la normativa general de evaluación de la UCA.",
-   "fuentes": []},
+   "fuentes": [], "frontera": true},
   {"id": "q058", "tipo": "multi",
    "pregunta": "¿Tengo posibilidad de quedarme trabajando en la empresa de las prácticas?",
    "respuesta": "Las prácticas no crean relación laboral, pero la empresa puede contratar al alumno al terminar; debe comunicar a la UCA los contratos que haga. El tiempo de prácticas no cuenta como antigüedad ni exime del periodo de prueba, salvo que el convenio colectivo diga otra cosa.",

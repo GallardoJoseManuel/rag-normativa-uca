@@ -1,0 +1,164 @@
+[
+  {
+    "id": "d001",
+    "tipo": "parafrase",
+    "pregunta": "si ya curro en algo de lo mio me pueden convalidar las practicas?",
+    "respuesta": "Sí, se puede pedir el reconocimiento de las prácticas por experiencia profesional o laboral acreditada, siempre que esté relacionada con las competencias del título y se ajuste en tiempo y contenido al programa de prácticas de la titulación. Se pide en los plazos generales de reconocimiento de créditos y lo resuelve el centro.",
+    "fuentes": ["practicas_uca_2012_art_48"]
+  },
+  {
+    "id": "d002",
+    "tipo": "parafrase",
+    "pregunta": "me pueden echar de las practicas?",
+    "respuesta": "Sí, la práctica puede terminar antes de tiempo: por mutuo acuerdo, por incumplimiento del convenio o por voluntad de una de las partes cuando hay circunstancias justificadas que impiden desarrollarla (también por renuncia del alumno o pérdida de la condición de alumno). En esos casos tiene que intervenir el Vicerrector o el responsable de prácticas de la UCA.",
+    "fuentes": ["practicas_uca_2012_art_15"]
+  },
+  {
+    "id": "d003",
+    "tipo": "parafrase",
+    "pregunta": "en la esi puedo pedir varios tfg a la vez o solo 1",
+    "respuesta": "Puedes postularte a todas las propuestas que quieras; el profesor que propone el TFG elige a un estudiante entre los postulados y, una vez seleccionado, dejas de figurar en las demás propuestas.",
+    "fuentes": ["tfgm_esi_art_11"]
+  },
+  {
+    "id": "d004",
+    "tipo": "parafrase",
+    "pregunta": "me han cogido para unas practicas extracurriculares pero no he contestado, pasa algo?",
+    "respuesta": "Hay que aceptar la práctica firmando el documento de aceptación en el plazo que indique la UCA, antes de empezar. Si pasa el plazo sin aceptarla y sin causa justificada, se considera que renuncias y la práctica se ofrece automáticamente al suplente.",
+    "fuentes": ["practicas_uca_2012_art_42"]
+  },
+  {
+    "id": "d005",
+    "tipo": "parafrase",
+    "pregunta": "me han puesto un 5 en el tfg y creo que merecia mas, puedo hacer algo?",
+    "respuesta": "Sí, puedes presentar una reclamación sobre la calificación final, en los términos que fijan las normas de evaluación de la UCA (el procedimiento concreto está en esas normas, no en los reglamentos de TFG).",
+    "fuentes": ["tfg_uca_2012_art_8", "tfgm_esi_art_24"]
+  },
+  {
+    "id": "d006",
+    "tipo": "parafrase",
+    "pregunta": "q tengo q hacer en las practicas aparte de ir?",
+    "respuesta": "Entre otras obligaciones: seguir el proyecto formativo y las indicaciones del tutor de la empresa, mantener contacto con el tutor académico y comunicarle las incidencias, cumplir el horario y las normas de la empresa, hacer la memoria, los informes y la encuesta final en plazo, y guardar confidencialidad sobre la información interna de la empresa.",
+    "fuentes": ["practicas_uca_2012_art_26"]
+  },
+  {
+    "id": "d007",
+    "tipo": "parafrase",
+    "pregunta": "la empresa elige a quien coge o lo decide la uca?",
+    "respuesta": "En las extracurriculares, la UCA preselecciona candidatos entre los que cumplen los requisitos de la empresa (teniendo en cuenta al menos el expediente) y la empresa hace la selección final, salvo que pida que la haga la universidad. La empresa también puede proponer directamente a un alumno concreto si cumple los requisitos.",
+    "fuentes": ["practicas_uca_2012_art_41"]
+  },
+  {
+    "id": "d008",
+    "tipo": "parafrase",
+    "pregunta": "si en mi tfg hay algo copiado la culpa es mia o del tutor",
+    "respuesta": "El reglamento de la ESI dice que el estudiante es el único responsable del contenido del TFG, sin perjuicio de las responsabilidades del tutor. No habla expresamente del plagio.",
+    "fuentes": ["tfgm_esi_art_18"]
+  },
+  {
+    "id": "d009",
+    "tipo": "parafrase",
+    "pregunta": "los profes estan obligados a sacar temas de tfg?",
+    "respuesta": "Sí. En la ESI, los profesores con vinculación permanente a tiempo completo deben proponer al menos un TFG por curso, dentro de su dedicación; si no lo hacen, la Comisión lo notifica a los departamentos y a la dirección. Además, el reglamento marco obliga a todos los profesores de la UCA a tutelar TFG/TFM dentro de su dedicación.",
+    "fuentes": ["tfgm_esi_art_9", "tfg_uca_2012_art_2"]
+  },
+  {
+    "id": "d010",
+    "tipo": "parafrase",
+    "pregunta": "q es eso del proyecto formativo de las practicas",
+    "respuesta": "Es el documento que concreta cada práctica: fija los objetivos educativos (según las competencias que debe adquirir el alumno) y las actividades que va a hacer, que tienen que estar relacionadas con los estudios cursados.",
+    "fuentes": ["practicas_uca_2012_art_10"]
+  },
+  {
+    "id": "d011",
+    "tipo": "multi",
+    "pregunta": "si suspendo las practicas o el tfg hay recuperacion?",
+    "respuesta": "En las prácticas curriculares, las convocatorias son las de la normativa general de evaluación, aunque la extraordinaria depende del calendario y de las particularidades de las prácticas de cada plan. En el TFG, si suspendes recibes un informe con recomendaciones y puedes seguir con el tema y presentarte a sucesivas evaluaciones; en la ESI la Comisión fija los periodos de examen de cada convocatoria.",
+    "fuentes": ["practicas_uca_2012_art_48", "tfg_uca_2012_art_8", "tfgm_esi_art_20"]
+  },
+  {
+    "id": "d012",
+    "tipo": "sin_respuesta",
+    "pregunta": "cuantas paginas minimo tiene q tener el tfg?",
+    "respuesta": "Los reglamentos no fijan una extensión: el de la ESI solo indica las estructuras posibles, y el marco deja la extensión a las normas que elabore cada centro.",
+    "fuentes": [],
+    "frontera": true
+  },
+  {
+    "id": "d013",
+    "tipo": "sin_respuesta",
+    "pregunta": "cuando abren este año el plazo para pedir tfg?",
+    "respuesta": "Las fechas concretas de cada curso no están en los reglamentos: dependen del calendario que publica el centro.",
+    "fuentes": []
+  },
+  {
+    "id": "d014",
+    "tipo": "parafrase",
+    "pregunta": "q significa ESI?",
+    "respuesta": "Escuela Superior de Ingeniería: el reglamento de TFG/TFM de la ESI se aplica a las titulaciones que se imparten en ella.",
+    "fuentes": ["tfgm_esi_art_2"]
+  },
+  {
+    "id": "d015",
+    "tipo": "parafrase",
+    "pregunta": "cuantos alumnos de tfg puede llevar un profe como maximo?",
+    "respuesta": "Los reglamentos no fijan un máximo. Solo dicen que todos los profesores de la UCA deben tutelar TFG/TFM dentro de los límites de su dedicación y que, en la ESI, los profesores con vinculación permanente a tiempo completo deben proponer al menos uno por curso.",
+    "fuentes": ["tfg_uca_2012_art_2", "tfgm_esi_art_9"]
+  },
+  {
+    "id": "d016",
+    "tipo": "parafrase",
+    "pregunta": "cuantas horas le tengo q echar al tfg?",
+    "respuesta": "Los reglamentos no dan un número de horas: el trabajo tiene que corresponderse con los créditos que fija la memoria del título para el TFG, y en la ESI los contenidos de las propuestas deben ajustarse a esos créditos.",
+    "fuentes": ["tfg_uca_2012_art_2", "tfgm_esi_art_10"]
+  },
+  {
+    "id": "d017",
+    "tipo": "parafrase",
+    "pregunta": "q nota media necesito para q me den practicas extracurriculares?",
+    "respuesta": "No se fija una nota mínima. Para las extracurriculares hay que haber superado el 50 % de los créditos del grado, y en la preselección la UCA tiene en cuenta, al menos, el expediente académico junto con los requisitos que pida la empresa.",
+    "fuentes": ["practicas_uca_2012_art_8", "practicas_uca_2012_art_41"]
+  },
+  {
+    "id": "d018",
+    "tipo": "parafrase",
+    "pregunta": "a quien le digo si tengo un problema en las practicas?",
+    "respuesta": "Al tutor académico de la universidad: el alumno debe mantener contacto con él y comunicarle cualquier incidencia, y el tutor académico informa al órgano responsable de las prácticas de la universidad.",
+    "fuentes": ["practicas_uca_2012_art_26", "practicas_uca_2012_art_30"]
+  },
+  {
+    "id": "d019",
+    "tipo": "parafrase",
+    "pregunta": "puedo hacer las practicas en la propia uca?",
+    "respuesta": "Sí, las prácticas externas pueden hacerse en la propia universidad o en entidades colaboradoras, pero no pueden consistir en hacer tareas propias del personal de la UCA.",
+    "fuentes": ["practicas_uca_2012_art_2", "practicas_uca_2012_art_53"]
+  },
+  {
+    "id": "d020",
+    "tipo": "parafrase",
+    "pregunta": "soy de otra uni y estoy aqui de intercambio, puedo hacer practicas?",
+    "respuesta": "Sí: pueden hacer prácticas los alumnos de otras universidades españolas o extranjeras que estén cursando estudios oficiales en la UCA por un programa de movilidad o un convenio, salvo que las normas del programa digan otra cosa.",
+    "fuentes": ["practicas_uca_2012_art_7"]
+  },
+  {
+    "id": "d021",
+    "tipo": "parafrase",
+    "pregunta": "el tutor de la empresa cobra algo por tutorizarme?",
+    "respuesta": "La normativa no habla de que cobre: reconoce al tutor de la entidad colaboradora el derecho a que la UCA reconozca su actividad, a ser informado de la normativa y del proyecto formativo y a tener acceso a la universidad para recibir apoyo.",
+    "fuentes": ["practicas_uca_2012_art_27"]
+  },
+  {
+    "id": "d022",
+    "tipo": "sin_respuesta",
+    "pregunta": "quien es el coordinador de practicas de informatica?",
+    "respuesta": "Los reglamentos no dan nombres de personas: hay que consultarlo en la web del centro.",
+    "fuentes": []
+  },
+  {
+    "id": "d023",
+    "tipo": "sin_respuesta",
+    "pregunta": "hay q ir de traje a la defensa del tfg?",
+    "respuesta": "Los reglamentos no dicen nada sobre la vestimenta en la defensa.",
+    "fuentes": []
+  }
+]

@@ -11,8 +11,9 @@ Streamlit vuelve a ejecutar este script entero cada vez que el usuario hace algo
 lo lento (cargar bge-m3 y la colección de Chroma) va en una función con @st.cache_resource,
 que se ejecuta una sola vez, y el historial va en st.session_state.
 
-Cuando el LLM se abstiene, la pregunta se guarda de forma anónima con src/registro.py (en
-local o, en el Space, en un dataset privado de Hugging Face) y la app lo avisa.
+Cuando el LLM se abstiene o solo responde en parte, la pregunta se guarda de forma anónima con
+src/registro.py (en local o, en el servidor, en un dataset privado de Hugging Face) y la app lo
+avisa.
 
 Uso (desde la raíz del proyecto, después de index.py; necesita GEMINI_API_KEY en .env):
     streamlit run app.py
@@ -50,6 +51,13 @@ CHARLA = {
     "saludo": "¡Hola! Respondo dudas sobre la normativa de TFG/TFM y de prácticas externas de la UCA. "
               "Escribe tu pregunta completa, por ejemplo: «¿Cuántas horas al día puedo hacer de prácticas?»",
 }
+# Aviso debajo de la respuesta según cuánto de la pregunta cubre la normativa (v1.1).
+NOTAS = {
+    "parcial": "Parte de lo que preguntas no lo fija la normativa que consulta esta herramienta: "
+               "la respuesta explica lo que sí dice. Para el resto, pregunta en la secretaría del centro.",
+    "ninguna": "No está en la normativa que consulta esta herramienta. "
+               "Mira el apartado «Qué no cubre» o pregunta en la secretaría del centro.",
+}
 CITAS = re.compile(r"(?:,?\s*\[\d+(?:\s*,\s*\d+)*\])+")  # [3], [3], [45] o [36, 44, 46]
 EJEMPLOS = [
     "¿Las prácticas en empresa se cobran?",
@@ -71,7 +79,7 @@ las anteriores.
 - Las respuestas son orientativas. Comprueba siempre el artículo citado y, ante la duda, \
 consulta con tu tutor o con la secretaría del centro.
 
-**Privacidad:** si la herramienta no encuentra la respuesta, la pregunta se guarda de forma \
+**Privacidad:** si la herramienta no encuentra la respuesta completa, la pregunta se guarda de forma \
 anónima (solo el texto y la fecha) para saber qué normativa falta añadir. Si valoras una \
 respuesta con 👍 o 👎, se guardan también de forma anónima la pregunta, la respuesta y tu \
 comentario, para mejorar la herramienta. No escribas datos personales."""
@@ -161,9 +169,8 @@ def mostrar(mensaje: dict, i: int) -> None:
         st.markdown(mensaje["texto"])
         if mensaje["rol"] == "assistant":
             mostrar_fuentes(mensaje.get("fuentes", []))
-            if mensaje.get("encontrado") is False:
-                nota = ("No está en la normativa que consulta esta herramienta. "
-                        "Mira el apartado «Qué no cubre» o pregunta en la secretaría del centro.")
+            nota = NOTAS.get(mensaje.get("cobertura"))
+            if nota:
                 if mensaje.get("registrada"):
                     nota += " Tu pregunta se ha guardado de forma anónima para saber qué falta añadir."
                 st.caption(nota)
@@ -195,16 +202,19 @@ def contestar(pregunta: str) -> dict:
         return {"rol": "assistant", "error": True,
                 "texto": "Ha habido un error inesperado al generar la respuesta. Prueba de nuevo."}
     registrada = False
-    if not r["encontrado"]:
+    if r["cobertura"] != "completa":
+        # Las parciales también se guardan: "¿nota mínima para aprobar?" tiene respuesta a medias
+        # en estos reglamentos, pero señala normativa que falta (la de evaluación).
         try:
-            registrada = registro().anotar(pregunta)
+            registrada = registro().anotar(pregunta, r["cobertura"])
         except Exception:  # el registro nunca debe impedir que el usuario vea la respuesta
             pass
+    if r["cobertura"] == "ninguna":
         # Una abstención no cita nada. A veces el LLM añade "[1, 2, ..., 54]" (el fallo
         # degenerado que se vio en q060 del experimento E): se quita, con sus fuentes.
         r["respuesta"], r["fuentes"] = CITAS.sub("", r["respuesta"]), []
     return {"rol": "assistant", "pregunta": pregunta, "texto": r["respuesta"], "fuentes": r["fuentes"],
-            "encontrado": r["encontrado"], "registrada": registrada}
+            "encontrado": r["encontrado"], "cobertura": r["cobertura"], "registrada": registrada}
 
 
 def main() -> None:

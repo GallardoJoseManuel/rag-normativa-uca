@@ -2,8 +2,9 @@
 
 Dos cosas, cada una en su carpeta dentro de registro/ y en archivos JSON Lines (una línea JSON
 por entrada):
-- sin_respuesta/: las preguntas en las que el LLM se abstiene (texto y fecha). Sirven para
-  saber qué dudas reales se quedan sin respuesta y qué normativa convendría añadir.
+- sin_respuesta/: las preguntas en las que el LLM se abstiene o solo responde en parte (texto,
+  fecha y cobertura: "ninguna" o "parcial"). Sirven para saber qué dudas reales se quedan sin
+  respuesta completa y qué normativa convendría añadir.
 - valoraciones/: los 👍/👎 de los usuarios a cada respuesta, con la pregunta, la respuesta,
   los artículos citados y un comentario opcional. Sirven para encontrar respuestas malas.
 
@@ -83,13 +84,15 @@ class Registro:
         self.lineas[tipo] += 1
         return True
 
-    def anotar(self, pregunta: str) -> bool:
-        """Guarda una pregunta sin respuesta; False si no se guarda (repetida o tope alcanzado)."""
+    def anotar(self, pregunta: str, cobertura: str = "ninguna") -> bool:
+        """Guarda una pregunta sin respuesta completa ("ninguna" o "parcial"); False si no se
+        guarda (repetida o tope alcanzado)."""
         clave = normalizar(pregunta)
         with self.cerrojo:
             if clave in self.vistas:
                 return False
-            guardada = self._escribir("sin_respuesta", {"fecha": ahora(), "pregunta": pregunta})
+            guardada = self._escribir("sin_respuesta", {"fecha": ahora(), "pregunta": pregunta,
+                                                        "cobertura": cobertura})
             if guardada:
                 self.vistas.add(clave)
         return guardada

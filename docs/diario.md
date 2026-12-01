@@ -2500,6 +2500,11 @@ probado (17 tras quitar el ruido y los mensajes de broma). Se copian **literalme
 faltas y su estilo informal, porque eso es
 justo lo que se quiere medir.
 
+**Privacidad:** aunque son anónimas, las preguntas son de otras personas, así que el conjunto
+de prueba no se publica: `eval/test.json` y sus resultados (`eval/resultados/*__test_*.json`)
+están en `.gitignore` y se borraron del historial del repositorio. En este diario se describen
+sin citarlas literalmente.
+
 Se quedan 9 (`eval/test.json`, ids `t001`-`t009`): 7 con respuesta y 2 sin ella. Se descartaron:
 - **Casi iguales a una del conjunto de desarrollo** (la matrícula, q052; el tribunal, q044; la
   Seguridad Social, q055): medirían lo mismo que ya se ha medido.
@@ -2592,3 +2597,48 @@ Corregir las tres causas con el **conjunto de desarrollo** (las 62 más, si hace
 reales nuevas para desarrollo), vigilando que las 5 sin respuesta no empiecen a recibir
 respuestas inventadas. Este conjunto de prueba se usará una sola vez al final para medir la
 v1.1; si se mira para ajustar, habrá que hacer otro con preguntas nuevas del registro.
+
+## 2026-12-01 · v1.1: menos abstenciones de más
+
+### Un conjunto de desarrollo informal (`eval/dev_informal.json`)
+
+Con las 62 preguntas de desarrollo no se puede ver la mejora (ya tienen 0 % de falsas
+abstenciones) y el conjunto de prueba no se puede usar para ajustar. Se escribieron
+preguntas nuevas de desarrollo (ids `d`), sintéticas, con el estilo de las reales:
+
+- **Primera tanda (d001-d013): no reprodujo el problema.** Estilo informal ("q", sin tildes,
+  coloquial), pero cada una apuntaba a un artículo que la responde directamente: la v1 acertó
+  el 82 %. Conclusión: al modelo no le afectan las faltas ni el tono, sino **qué** se pide.
+- **Segunda tanda (d014-d023): preguntas "de concepto cercano".** Piden un dato concreto que
+  la normativa no fija pero sobre cuyo tema sí dice algo ("¿cuántos alumnos de TFG puede llevar
+  un profe como máximo?": no hay máximo, pero tutelan "dentro de su dedicación"). La v1 se
+  abstiene en unas y responde en otras del mismo tipo: no es consistente.
+
+**Filtración leve:** el patrón "de concepto cercano" se sacó de los fallos del conjunto de
+prueba (no las preguntas, solo el tipo). La cifra final en prueba será algo optimista; la medida
+limpia será otro conjunto de prueba con preguntas nuevas del registro.
+
+### Cambio 1: el prompt
+
+Las reglas 3 ("si no está, abstente") y 4 ("si está en parte, responde esa parte") chocaban.
+Ahora la 3 pide buscar si la normativa trata el tema aunque sea con otras palabras y, si no fija
+el dato exacto pero dice algo útil, responder "la normativa no fija X; lo que establece es Y
+[n]" (con dos ejemplos de forma, sin datos de ninguna pregunta). La 4 reserva la abstención para
+cuando no hay nada relevante (fechas de un curso, precios, nombres de personas...). Se cambió
+igual la descripción del campo `encontrado` del esquema.
+
+| | Informales v1 | Informales prompt nuevo | Desarrollo v1 (G) | Desarrollo prompt nuevo |
+|---|---|---|---|---|
+| Correcta · parcial · incorrecta | 74 · 11 · 16 % | **95 · 5 · 0 %** | 95 · 4 · 2 % | 91 · 7 · 2 % |
+| Falsas abstenciones | 16 % | **0 %** | 0 % | 0 % |
+| Abstención correcta (sin respuesta) | 100 % | 75 % | 100 % | 80 % |
+| Fidelidad | 84 % | **100 %** | 100 % | 100 % |
+
+- En desarrollo, 4 preguntas pasan de correcta a parcial y 2 de parcial a correcta: una
+  diferencia de 2 netas, dentro del ruido medido (3-4 preguntas entre ejecuciones iguales).
+- **Las dos "abstenciones fallidas" no son invenciones.** q057 ("nota mínima para aprobar el
+  TFG") y d012 ("páginas mínimas del TFG") ahora responden "la normativa no fija una nota / un
+  número de páginas; lo que sí dice es..." con citas y fidelidad del 100 %. Es justo el
+  comportamiento buscado, y la referencia de d012 ya decía eso mismo. El problema es la
+  etiqueta: hay preguntas en la frontera entre "sin respuesta" y "respuesta parcial", y con el
+  sí/no de `encontrado` no se pueden puntuar bien. Es lo que resuelve el cambio 2.

@@ -5,8 +5,9 @@
    --fragmentos se usan solo los k chunks más parecidos (Buscador, el RAG por fragmentos).
 2. Se monta UN texto con los chunks numerados [1]..[n] y la pregunta, y se envía al LLM
    junto con las instrucciones (system prompt).
-3. El LLM devuelve una salida estructurada (JSON): si ha encontrado la información, la
-   respuesta con citas [n] y los números de los fragmentos que ha usado.
+3. El LLM devuelve una salida estructurada (JSON): cuánto de la pregunta cubre la normativa
+   (completa, parcial o ninguna), la respuesta con citas [n] y los números de los fragmentos
+   que ha usado.
 
 El LLM no busca nada por su cuenta ni tiene memoria entre preguntas: solo lee lo que le
 mandamos. El proveedor es Gemini (nivel gratuito); la clave se lee de la variable de
@@ -25,6 +26,7 @@ import argparse
 import sys
 import time
 from pathlib import Path
+from typing import Literal
 
 from dotenv import load_dotenv
 from google import genai
@@ -55,9 +57,21 @@ Reglas:
 1. Responde ÚNICAMENTE con la información de los fragmentos de normativa que se te dan. No uses \
 conocimientos propios ni normativa de otras universidades, aunque creas saber la respuesta.
 2. Cita cada dato con el número de su fragmento entre corchetes, por ejemplo [2].
-3. Si los fragmentos no contienen la respuesta, pon "encontrado" a false y explica brevemente que \
-no aparece en la normativa consultada. No intentes deducirla ni la completes con suposiciones.
-4. Si la respuesta está solo en parte, responde esa parte y di claramente qué falta.
+3. Antes de decir que algo no está, busca si la normativa trata el tema de la pregunta, aunque sea \
+con otras palabras o de forma indirecta. Si no fija exactamente lo que se pregunta (un número, un \
+máximo, una nota, una lista, una definición) pero sí dice algo relacionado que le sirve al \
+estudiante, NO te abstengas: pon "cobertura" a "parcial", di claramente que ese dato concreto no lo \
+fija la normativa y explica lo que sí dice, con sus citas. Usa también "parcial" si la pregunta tiene \
+varias partes y solo alguna está en la normativa. Por ejemplo:
+   - "¿Cuántos X como máximo?" y la normativa no pone máximo: "La normativa no fija un máximo; lo \
+que establece es que ... [n]".
+   - La pregunta usa una medida o un término distinto al de la normativa (por ejemplo, semanas \
+cuando la normativa habla de créditos): responde con lo que dice la normativa y aclara la diferencia.
+4. Pon "cobertura" a "ninguna" solo si los fragmentos no dicen nada relevante sobre el tema de la \
+pregunta (por ejemplo, fechas de un curso concreto, precios, nombres de personas o asuntos que los \
+reglamentos no tratan). En ese caso explica brevemente que no aparece en la normativa consultada; no \
+intentes deducirlo ni lo completes con suposiciones. Si la normativa responde a todo lo que se \
+pregunta, "cobertura" es "completa".
 5. Hay dos reglamentos de TFG: el reglamento marco de la UCA y el reglamento de la Escuela \
 Superior de Ingeniería (ESI), que lo concreta para sus titulaciones. Si los dos tratan la \
 pregunta y dicen cosas distintas, explica lo que dice cada uno e indica que el de la ESI es el \
@@ -70,7 +84,11 @@ al estudiante. No copies los artículos enteros."""
 
 class Respuesta(BaseModel):
     """Formato que debe devolver el LLM (salida estructurada)."""
-    encontrado: bool = Field(description="true si los fragmentos contienen la respuesta, aunque sea en parte")
+    # v1.1: antes era encontrado (sí/no), que no distinguía "la normativa no fija ese dato, pero
+    # dice esto otro" de una respuesta completa ni de una abstención.
+    cobertura: Literal["completa", "parcial", "ninguna"] = Field(
+        description="completa: la normativa responde a todo lo preguntado; parcial: no fija el dato "
+                    "exacto o solo responde a una parte, pero dice algo relevante; ninguna: no trata el tema")
     respuesta: str = Field(description="respuesta al estudiante, con citas [n]")
     fuentes: list[int] = Field(description="números de los fragmentos usados en la respuesta")
 
@@ -129,7 +147,9 @@ def responder(pregunta: str, buscador: Buscador, cliente: genai.Client,
 
     # Solo se aceptan números de fragmento que existan (el LLM podría inventarse un [7]).
     usadas = [n for n in dict.fromkeys(salida.fuentes) if 1 <= n <= len(resultados)]
-    return {"pregunta": pregunta, "encontrado": salida.encontrado, "respuesta": salida.respuesta,
+    # "encontrado" se mantiene (no es una abstención) para la app y las evaluaciones anteriores.
+    return {"pregunta": pregunta, "cobertura": salida.cobertura,
+            "encontrado": salida.cobertura != "ninguna", "respuesta": salida.respuesta,
             "modelo": modelo_usado,
             "fuentes": [{"n": n, "id": resultados[n - 1]["id"], "unidad": resultados[n - 1]["unidad"],
                          "cita": cita(resultados[n - 1]), "url": resultados[n - 1]["url"],
@@ -158,8 +178,8 @@ def main() -> None:
     print(f"\n{resultado['respuesta']}\n")
     for f in resultado["fuentes"]:
         print(f"  [{f['n']}] {f['cita']}")
-    if not resultado["encontrado"]:
-        print("  (no encontrado en la normativa)")
+    if resultado["cobertura"] != "completa":
+        print(f"  (cobertura {resultado['cobertura']})")
     print(f"\n  modelo: {resultado['modelo']}")
 
 

@@ -16,6 +16,7 @@ evaluación sale inflada. Avisa de las preguntas que no son "directa" y pasan de
 Uso (desde la raíz del proyecto, después de consolidar.py):
     python scripts/validar_preguntas.py                  # eval/questions.json
     python scripts/validar_preguntas.py eval/test.json   # el conjunto de prueba
+    python scripts/validar_preguntas.py eval/dev_informal.json   # el de desarrollo informal
 """
 import json
 import re
@@ -30,7 +31,7 @@ CONSOLIDADO = RAIZ / "data" / "processed" / "consolidado"
 
 CAMPOS = ["id", "pregunta", "respuesta", "fuentes", "tipo"]
 TIPOS = {"directa", "parafrase", "cifra", "multi", "ambigua", "sin_respuesta"}
-ID = re.compile(r"^[qt]\d{3}$")  # q: conjunto de desarrollo; t: conjunto de prueba (eval/test.json)
+ID = re.compile(r"^[qdt]\d{3}$")  # q: desarrollo; d: desarrollo informal (eval/dev_informal.json); t: prueba (eval/test.json)
 UMBRAL_SOLAPAMIENTO = 0.6
 
 # Palabras muy frecuentes que no dicen nada del tema (sin tildes: se comparan normalizadas).

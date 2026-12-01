@@ -235,3 +235,7 @@ registro/
 
 # Carpeta que se sube a Hugging Face Spaces (la genera scripts/preparar_space.py)
 space/
+
+# Conjunto de prueba: preguntas reales de usuarios (anónimas, pero de otras personas). Solo en local.
+eval/test.json
+eval/resultados/*__test_*.json

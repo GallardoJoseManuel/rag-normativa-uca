@@ -3,7 +3,9 @@
 Para cada pregunta genera la respuesta con generate.py y mide:
 
 - Abstención (con código, exacto): en las preguntas "sin_respuesta" el sistema debe decir
-  que no lo encuentra (encontrado = false); en las demás, no debe abstenerse.
+  que no lo encuentra (cobertura "ninguna"); en las demás, no debe abstenerse. Las marcadas
+  "frontera": true (la normativa no fija el dato pero trata el tema) también aceptan una
+  respuesta "parcial" si el juez la considera fiel.
 - Citas (con código, exacto): de los artículos que cita, cuántos están entre las fuentes
   correctas de la pregunta.
 - Corrección y fidelidad (con un LLM como juez): el juez recibe la pregunta, la respuesta
@@ -103,11 +105,21 @@ def evaluar_una(q: dict, buscador: Buscador, cliente: genai.Client, modelo: str)
     segundos = time.perf_counter() - inicio  # búsqueda + LLM (incluye esperas por reintentos)
     fila = {"id": q["id"], "tipo": q["tipo"], "pregunta": q["pregunta"], "referencia": q["respuesta"],
             "fuentes": q["fuentes"], "respuesta": r["respuesta"], "encontrado": r["encontrado"],
+            "cobertura": r["cobertura"],
             "citadas": [f["unidad"] for f in r["fuentes"]], "recuperados": r["recuperados"],
             "modelo": r["modelo"], "segundos": round(segundos, 2)}
 
-    if not q["fuentes"]:  # sin_respuesta: lo correcto es abstenerse; no hace falta juez
+    if not q["fuentes"]:  # sin_respuesta: lo correcto es abstenerse
         fila["abstencion_correcta"] = not r["encontrado"]
+        # Preguntas "frontera" (v1.1): la normativa no fija el dato, pero dice algo relacionado
+        # ("¿nota mínima para aprobar?"). También vale una respuesta parcial que diga que no lo
+        # fija y explique lo que sí dice, siempre que sea fiel: lo comprueba el juez.
+        if q.get("frontera") and r["cobertura"] == "parcial":
+            time.sleep(PAUSA)
+            veredicto, modelo_juez = juzgar(cliente, modelo, q, r)
+            fila.update(veredicto.model_dump())
+            fila["modelo_juez"] = modelo_juez
+            fila["abstencion_correcta"] = veredicto.fiel
         return fila
 
     fila["abstencion_correcta"] = r["encontrado"]  # aquí lo correcto es NO abstenerse
