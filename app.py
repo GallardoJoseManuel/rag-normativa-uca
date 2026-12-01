@@ -45,7 +45,7 @@ NOMBRES = {
     "practicas_uca_2012": "Reglamento de prácticas externas de la UCA",
 }
 MAX_CARACTERES = 300       # longitud máxima de una pregunta
-PREGUNTAS_POR_MINUTO = 5   # entre todos los usuarios: protege la cuota gratuita de Gemini
+PREGUNTAS_POR_MINUTO = 10  # entre todos los usuarios: protege la cuota gratuita de Gemini
 CHARLA = {
     "gracias": "¡De nada! Si tienes otra duda sobre el TFG, el TFM o las prácticas, pregúntame.",
     "saludo": "¡Hola! Respondo dudas sobre la normativa de TFG/TFM y de prácticas externas de la UCA. "
