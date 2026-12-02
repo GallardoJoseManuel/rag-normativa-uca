@@ -96,8 +96,8 @@ propias de otros centros o másteres, las prácticas específicas de la ESI ni l
 plazos).
 
 **Consejos**
-- Haz preguntas completas: cada pregunta se responde por separado, sin tener en cuenta \
-las anteriores.
+- Puedes seguir con la pregunta anterior ("¿y en marzo?"): solo se tiene en cuenta la \
+última, y verás cómo se ha entendido. Si cambias de tema, haz la pregunta completa.
 - Las respuestas son orientativas. Comprueba siempre el artículo citado y, ante la duda, \
 consulta con tu tutor o con la secretaría del centro.
 
