@@ -131,9 +131,22 @@ class ContextoCompleto:
         return list(self.resultados)  # k y filtro se ignoran: siempre va todo
 
 
+# v2: cada documento nuevo va en su propio tema, para que una pregunta solo cargue con lo que
+# necesita (cada tema se manda entero al LLM).
 TEMAS = {"tfg": ["tfg_uca_2012", "tfgm_esi", "calendario_esi_26_27"],
-         "practicas": ["practicas_uca_2012"]}
+         "practicas": ["practicas_uca_2012", "cotizacion_practicas_lgss"],  # + la cotización (BOE)
+         "evaluacion": ["evaluacion_uca_2024"],             # notas, convocatorias, reclamaciones
+         "master": ["acceso_master_dua_26_27"],             # acceso a máster en Andalucía (2026-27)
+         "reconocimiento": ["reconocimiento_creditos_uca"]}  # convalidar créditos
 TEMA_DE = {doc: tema for tema, docs in TEMAS.items() for doc in docs}
+# Partes de otro tema que también recibe un tema. Los reglamentos de TFG remiten a otros para la
+# nota, las reclamaciones y las convalidaciones ("¿nota mínima para aprobar el TFG?", "¿puedo
+# convalidar el TFG?"), pero esas preguntas se enrutan solo a TFG. Van con él los capítulos de
+# calificación (III) y de revisión y reclamación (IV) del reglamento de evaluación (unos 3 000
+# tokens) y los fragmentos del de reconocimiento que hablan del TFG, no los reglamentos enteros.
+EXTRA_TEMA = {"tfg": lambda r: (r["documento"] == "evaluacion_uca_2024"
+                                and r["seccion"].startswith(("CAPÍTULO III", "CAPÍTULO IV")))
+              or (r["documento"] == "reconocimiento_creditos_uca" and "Trabajo Fin de Grado" in r["texto"])}
 
 
 class ContextoPorTema:
@@ -155,13 +168,15 @@ class ContextoPorTema:
 
     def buscar(self, pregunta: str, k: int = 5, filtro: dict | None = None) -> list[dict]:
         temas = self.temas(pregunta)
-        return [r for r in self.todos if TEMA_DE[r["documento"]] in temas]  # k y filtro se ignoran
+        extras = [EXTRA_TEMA[t] for t in temas if t in EXTRA_TEMA]
+        return [r for r in self.todos  # k y filtro se ignoran
+                if TEMA_DE[r["documento"]] in temas or any(extra(r) for extra in extras)]
 
 
 def cita(resultado: dict) -> str:
     """Referencia legible de un chunk: 'Art. 22 (apartados 7-14) · practicas_uca_2012'."""
     if resultado["tipo"] == "articulo":
-        texto = f"Art. {resultado['numero']}"
+        texto = f"Art. {resultado['numero']}" + (f" {resultado['sufijo']}" if resultado.get("sufijo") else "")
     else:
         # Las disposiciones vienen en mayúsculas ("DISPOSICIÓN ADICIONAL PRIMERA"); los títulos
         # del calendario no ("Convocatoria de enero de 2027"), y capitalize() bajaría "TFG/M".

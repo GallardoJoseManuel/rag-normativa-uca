@@ -100,7 +100,9 @@ def aplicar(unidades: list[dict], parche: dict) -> None:
 
 def ordenar(unidades: list[dict]) -> list[dict]:
     """Artículos por número y, después, las disposiciones en su orden original."""
-    articulos = sorted((u for u in unidades if u["tipo"] == "articulo"), key=lambda u: u["numero"])
+    # El "bis" justo detrás de su artículo (sorted es estable y False < True).
+    articulos = sorted((u for u in unidades if u["tipo"] == "articulo"),
+                       key=lambda u: (u["numero"], bool(u.get("sufijo"))))
     disposiciones = [u for u in unidades if u["tipo"] != "articulo"]
     return articulos + disposiciones
 
@@ -110,7 +112,8 @@ def consolidar(reglamento: str, parches: list[dict]) -> list[dict]:
     originales = json.loads((ARTICULOS / f"{reglamento}.json").read_text(encoding="utf-8"))
     # Copia de cada unidad solo con los campos de salida (sin "encabezado", que es el
     # texto del PDF y dejaría de cuadrar al renumerar).
-    unidades = [{**{c: u.get(c) for c in CAMPOS if c != "modificado_por"}, "modificado_por": []}
+    unidades = [{**{c: u.get(c) for c in CAMPOS if c != "modificado_por"}, "modificado_por": [],
+                 **({"sufijo": u["sufijo"]} if u.get("sufijo") else {})}
                 for u in originales]
 
     for parche in parches:
@@ -119,10 +122,11 @@ def consolidar(reglamento: str, parches: list[dict]) -> list[dict]:
         aplicar(unidades, parche)
 
     unidades = ordenar(unidades)
-    numeros = [u["numero"] for u in unidades if u["tipo"] == "articulo"]
+    numeros = [u["numero"] for u in unidades if u["tipo"] == "articulo" and not u.get("sufijo")]
     if numeros != list(range(1, len(numeros) + 1)):
         raise ErrorParche(f"{reglamento}: los artículos no van del 1 al N sin huecos: {numeros}")
-    return [{c: u[c] for c in CAMPOS} for u in unidades]
+    return [{**{c: u[c] for c in CAMPOS}, **({"sufijo": u["sufijo"]} if u.get("sufijo") else {})}
+            for u in unidades]
 
 
 def main() -> None:

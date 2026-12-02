@@ -44,6 +44,10 @@ NOMBRES = {
     "tfgm_esi": "Reglamento de TFG/TFM de la ESI",
     "calendario_esi_26_27": "Calendario de TFG/TFM de la ESI (curso 2026-27)",
     "practicas_uca_2012": "Reglamento de prácticas externas de la UCA",
+    "evaluacion_uca_2024": "Reglamento de evaluación de los alumnos de la UCA",
+    "acceso_master_dua_26_27": "Acuerdo de admisión en másteres de Andalucía (curso 2026-27)",
+    "reconocimiento_creditos_uca": "Reglamento de reconocimiento y transferencia de créditos de la UCA",
+    "cotizacion_practicas_lgss": "Ley General de la Seguridad Social (cotización de las prácticas)",
 }
 MAX_CARACTERES = 300       # longitud máxima de una pregunta
 PREGUNTAS_POR_MINUTO = 10  # entre todos los usuarios: protege la cuota gratuita de Gemini
@@ -81,10 +85,14 @@ ALCANCE = """**Qué normativa consulta**
 - Reglamento de TFG/TFM de la Escuela Superior de Ingeniería (ESI)
 - Calendario de TFG/TFM de la ESI del curso 2026-27 (fechas de entrega y de defensa)
 - Reglamento de prácticas externas de la UCA (2012, con la modificación de 2015)
+- Reglamento de evaluación de los alumnos de la UCA (2024): notas, convocatorias y reclamaciones
+- Acuerdo de admisión en los másteres de las universidades públicas andaluzas (curso 2026-27)
+- Reglamento de reconocimiento y transferencia de créditos de la UCA (convalidaciones)
+- Cotización de las prácticas a la Seguridad Social (Ley General de la Seguridad Social, BOE)
 
 **Qué no cubre (todavía):** el calendario de otros cursos o centros, la rúbrica de evaluación, las normas \
-propias de otros centros o másteres, las prácticas específicas de la ESI, el acceso y la \
-matrícula de los másteres ni la cotización de las prácticas a la Seguridad Social.
+propias de otros centros o másteres, las prácticas específicas de la ESI ni la matrícula (precios y \
+plazos).
 
 **Consejos**
 - Haz preguntas completas: cada pregunta se responde por separado, sin tener en cuenta \

@@ -123,7 +123,7 @@ def rango(marcas: list[str]) -> str:
 def encabezado(unidad: dict, titulo_documento: str, apartados: list[str]) -> str:
     """Contexto que se antepone al texto: documento > sección > artículo."""
     if unidad["tipo"] == "articulo":
-        articulo = f"Art. {unidad['numero']}"
+        articulo = f"Art. {unidad['numero']}" + (f" {unidad['sufijo']}" if unidad.get("sufijo") else "")
         if unidad["titulo"]:
             articulo += f". {unidad['titulo']}"
     else:
@@ -141,7 +141,8 @@ def trocear(unidad: dict, fuente: dict, max_palabras: int = MAX_PALABRAS) -> lis
     base = {"documento": unidad["documento"], "titulo_documento": fuente["titulo"],
             "url": fuente["url"], "tipo": unidad["tipo"], "numero": unidad["numero"],
             "titulo": unidad["titulo"], "seccion": unidad["seccion"],
-            "modificado_por": unidad["modificado_por"]}
+            "modificado_por": unidad["modificado_por"],
+            **({"sufijo": unidad["sufijo"]} if unidad.get("sufijo") else {})}  # "bis"
 
     intro, apartados = bloques(unidad["texto"])
     if contar(unidad["texto"]) <= max_palabras or len(apartados) < 2:

@@ -172,7 +172,8 @@ def resumen(filas: list[dict]) -> dict:
 def imprimir(m: dict, modelo: str) -> None:
     print(f"\nModelo {modelo} · {m['n_con_respuesta']} preguntas con respuesta, "
           f"{m['n_sin_respuesta']} sin respuesta\n")
-    print(f"Abstención correcta en preguntas sin respuesta: {m['abstencion_bien_sin_respuesta']:.0%}")
+    abst = m["abstencion_bien_sin_respuesta"]  # None si el conjunto no tiene preguntas sin respuesta
+    print(f"Abstención correcta en preguntas sin respuesta: {'—' if abst is None else f'{abst:.0%}'}")
     print(f"Falsas abstenciones (dice que no está, pero sí está): {m['falsas_abstenciones']:.0%}")
     print(f"Precisión de las citas (citadas que son correctas): {m['precision_citas']:.0%}")
     print(f"Cita al menos un artículo correcto: {m['cita_alguna_correcta']:.0%}")

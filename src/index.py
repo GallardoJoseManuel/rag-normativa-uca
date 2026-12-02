@@ -64,6 +64,8 @@ def metadatos(chunk: dict) -> dict:
     datos["modificado_por"] = ", ".join(chunk["modificado_por"])  # lista -> texto
     if chunk["numero"] is not None:  # las disposiciones no tienen número
         datos["numero"] = chunk["numero"]
+    if chunk.get("sufijo"):  # "Artículo 1 bis"
+        datos["sufijo"] = chunk["sufijo"]
     return datos
 
 

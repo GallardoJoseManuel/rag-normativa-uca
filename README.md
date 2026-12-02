@@ -22,15 +22,16 @@ conjunto de preguntas propio y un LLM como juez calibrado a mano, y despliegue e
 proceso completo, con cada decisión y cada problema, está en el
 [diario de desarrollo](docs/diario.md).
 
-## En cifras (versión 1.1)
+## En cifras (versión 2)
 
-Sobre 62 preguntas de evaluación escritas a mano (57 con respuesta y 5 sin ella):
+Sobre 62 preguntas de evaluación escritas a mano (60 con respuesta y 2 sin ella; con la v2 hay
+tres que ya tienen respuesta en el corpus):
 
 | | |
 |---|---|
-| Respuestas correctas | **95 %** según el juez (0 % incorrectas). En la v1, la calibración a mano lo rebajaba a ~85-90 % por un sesgo del juez con contextos largos; para la v1.1 no se ha recalibrado |
+| Respuestas correctas | **97 %** según el juez (0 % incorrectas). En la v1, la calibración a mano lo rebajaba a ~85-90 % por un sesgo del juez con contextos largos; para la v2 no se ha recalibrado |
 | Preguntas "ambiguas" (cuando el reglamento de la UCA y el de la Escuela dicen cosas distintas) | **82 %** correctas y el resto parciales, ninguna incorrecta (9 % correctas en la primera versión) |
-| Se abstiene cuando la normativa no lo dice | **80 %** (4 de 5; la quinta responde en parte, sin inventar) |
+| Se abstiene cuando la normativa no lo dice | **100 %** (2 de 2) |
 | Dice "no lo encuentro" cuando sí está | **0 %** |
 | Fidelidad (no afirma nada que no esté en la normativa) | **100 %** |
 | Tiempo de respuesta | **~1,5 s** de mediana |
@@ -52,9 +53,18 @@ prácticas?", y la normativa habla de horas y meses). La v1.1 responde "la norma
 lo que establece es Y", con citas, y lo marca como respuesta parcial. Con 9 preguntas la cifra
 es orientativa (ver [Resultados](#v11-preguntas-reales)).
 
-Cobertura: el reglamento marco de TFG/TFM de la UCA (2012, con su modificación de 2014), el
-reglamento de TFG/TFM de la Escuela Superior de Ingeniería y el reglamento de prácticas
-externas de la UCA (2012, con su modificación de 2015).
+Cobertura (v2):
+- TFG/TFM: reglamento marco de la UCA (2012, con su modificación de 2014), reglamento de la
+  Escuela Superior de Ingeniería y el **calendario de TFG/M de la ESI del curso 2026-27**
+  (transcrito a mano: es una imagen).
+- Prácticas: reglamento de prácticas externas de la UCA (2012, con su modificación de 2015) y la
+  **cotización a la Seguridad Social** (disposición adicional 52.ª de la Ley General de la
+  Seguridad Social, BOE).
+- **Evaluación**: reglamento de evaluación de los alumnos de la UCA (2024): notas,
+  convocatorias, revisión y reclamación.
+- **Acceso a máster**: acuerdo del Distrito Único Universitario de Andalucía para el curso
+  2026-27.
+- **Reconocimiento de créditos**: reglamento de la UCA (texto consolidado hasta 2019).
 
 ## Cómo funciona
 
@@ -135,6 +145,24 @@ algo), y con ellas se ajustó el prompt y el formato de salida:
 El conjunto de prueba se pasó una sola vez con la v1.1. La cifra es optimista: son 9 preguntas y
 el tipo "de concepto cercano" se sacó de sus fallos.
 
+### v2: la normativa que piden los usuarios
+
+El registro de la app (dudas sin respuesta completa) decidió qué añadir: lo más pedido eran los
+plazos de entrega y defensa del TFG, y después las notas, la cotización y el acceso a máster.
+Cada documento nuevo va en su propio tema del enrutado, para que una pregunta no cargue con
+todo; las de TFG reciben además las partes de otros documentos a las que remiten sus
+reglamentos (calificación, reclamaciones y que el TFG no se convalida).
+
+| | v1.1 | v2 |
+|---|---|---|
+| Desarrollo (62): correcta · parcial · incorrecta | 95 · 5 · 0 % | **97 · 3 · 0 %** |
+| Informales (38 en la v2): correcta · parcial · incorrecta | 100 · 0 · 0 % (23) | **97 · 3 · 0 %** |
+| Fidelidad | 100 % | 100 % |
+
+Las preguntas que antes no tenían respuesta y ahora sí ("¿es sobre 10?", "¿nota mínima para
+aprobar el TFG?", "¿cotizan las prácticas?", "¿qué día acaba el plazo de junio?") se responden
+bien. Los fragmentos que ya existían no cambian: se comprobó que son idénticos.
+
 ### Recuperación (línea base)
 
 | Acierto@1 | Acierto@5 | Recall@5 | Recall@5 en ambiguas | MRR |
@@ -199,9 +227,11 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
 
 ## Limitaciones
 
-- No cubre el calendario de entregas, la rúbrica de evaluación, normas propias de otros
-  centros o másteres, las prácticas específicas de la ESI, el acceso y la matrícula de los
-  másteres ni la cotización de las prácticas a la Seguridad Social.
+- No cubre el calendario de otros cursos o centros, la rúbrica de evaluación, normas propias de
+  otros centros o másteres, las prácticas específicas de la ESI ni la matrícula (precios y
+  plazos).
+- El calendario de la ESI y el acuerdo de acceso a máster son del curso 2026-27: hay que
+  actualizarlos cada curso.
 - Cada pregunta se responde por separado: no recuerda la conversación.
 - Las cifras de desarrollo son el techo del sistema (preguntas escritas leyendo los artículos y
   usadas para decidir). El conjunto de prueba con preguntas reales es pequeño (9) y ya se ha
@@ -209,11 +239,8 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
 - Una pregunta que mezcla TFG y prácticas puede buscarse solo en uno de los dos temas (el
   enrutado mira los cinco fragmentos más parecidos).
 - En las preguntas que la normativa no responde, a veces da una respuesta parcial en vez de
-  abstenerse. No inventa, pero lo relacionado puede inducir a error: a "¿cotizan las prácticas
-  a la Seguridad Social?" responde que no son relación laboral, cuando la cotización la regula
-  la normativa estatal, que no está incluida (desde el 1 de enero de 2024 también cotizan las
-  prácticas no remuneradas, por la
-  [disposición adicional 52.ª de la Ley General de la Seguridad Social](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724)).
+  abstenerse. No inventa, pero lo relacionado puede inducir a error. (El caso que lo mostró,
+  la cotización de las prácticas, ya está cubierto en la v2.)
 - A veces marca como parcial una respuesta que es completa (por ejemplo, el significado de
   "ESI"): solo añade un aviso de más y una entrada al registro.
 - La cuota gratuita de Gemini limita cuántas preguntas por minuto puede atender.
@@ -234,10 +261,8 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
 | 9 | Interfaz y despliegue | App en Streamlit, empaquetada con Docker y publicada en Azure Container Apps; registro anónimo de preguntas sin respuesta y valoraciones | `app.py`, `deploy/` | ✅ |
 | 10 | Cierre de la v1 | Documentación y evaluación con un conjunto de prueba de preguntas reales de los usuarios | `README.md`, `eval/test.json` (privado) | ✅ |
 | 11 | v1.1 | Responder la parte que sí está en vez de abstenerse y distinguir respuesta completa, parcial o ninguna; conjunto de desarrollo informal | `src/generate.py`, `app.py`, `eval/dev_informal.json` | ✅ |
-| 12 | v2 | Añadir la normativa que piden los usuarios (calendario, formato de la memoria de la ESI, evaluación, acceso al máster, cotización de las prácticas) y enrutar las preguntas mixtas a los dos temas | `data/sources.csv` | ⏳ |
-
-Siguiente versión: añadir la normativa que pidan las dudas reales (empezando por el calendario
-de entregas) y comprobar que no empeora lo que ya funciona.
+| 12 | v2 | Añadir la normativa que piden los usuarios: calendario de TFG/M de la ESI, evaluación, acceso a máster, reconocimiento de créditos y cotización de las prácticas | `data/sources.csv`, `data/manual/` | ✅ |
+| 13 | v2.1 | Enrutar las preguntas mixtas a los dos temas y entender las preguntas de seguimiento | `src/retrieve.py`, `app.py` | ⏳ |
 
 ## Datos
 

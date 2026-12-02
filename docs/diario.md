@@ -2955,3 +2955,58 @@ llamada simple): eso depende de Google.
 
 **Pendiente:** el modelo de reserva no se ha evaluado con las 62 preguntas. Y las evaluaciones
 deberían usar una clave de otro proyecto de Google para no gastar la cuota de la app.
+
+## 2026-12-02 · v2: evaluación, acceso a máster, reconocimiento de créditos y cotización
+
+**Clave aparte para evaluar.** Las evaluaciones agotaron ayer la cuota diaria que comparten con
+la app. Ahora usan una clave de Gemini de otro proyecto de Google (solo en el `.env` local); la
+app de Azure sigue con la suya. La primera clave nueva resultó estar en el mismo proyecto (daba
+el mismo límite diario agotado) y hubo que crearla en uno nuevo.
+
+**Qué se buscó y qué se descartó.** Además del reglamento de evaluación, se revisaron las
+instrucciones de 2025 y 2026 sobre él (detalles de llamamientos y copias de examen que nadie ha
+preguntado: fuera), un borrador de modificación de 2026 (sin aprobar: fuera) y el reglamento de
+admisión y matriculación de la UCA: no responde a "¿puedo entrar al máster con el TFG
+pendiente?", porque su art. 3 remite a los acuerdos anuales del Distrito Único Andaluz. Se metió
+ese acuerdo en su lugar.
+
+| Documento | Fuente | Tema | Ajustes del pipeline |
+|---|---|---|---|
+| Reglamento de evaluación (UCA/CG03/2024, texto completo) | BOUCA 409, págs. 63-77 | evaluación | Artículos "bis" (1 bis, 10 bis) como unidades propias; números de página sueltos fuera |
+| Acuerdo de admisión en másteres (DUA, curso 2026-27) | BOJA 84 | máster | "página 5796/N" fuera; anexos como unidades propias (las fechas del procedimiento) |
+| Reconocimiento y transferencia de créditos (consolidado hasta 2019) | Atención al Alumnado | reconocimiento | Desde la pág. 3, para saltar el índice; notas al pie con la redacción anterior fuera |
+| DA 52.ª de la Ley General de la Seguridad Social | API de datos abiertos del BOE | prácticas | Transcripción (`data/manual/`) del texto vigente, sin las notas editoriales |
+
+**Cambios en el pipeline, sin tocar lo anterior.** Los "bis" llevan un campo `sufijo` que solo
+existe en ellos (artículos, consolidación, chunks, metadatos del índice y citas: "Art. 1 bis").
+El filtro de números de página sueltos quitaba también los números de los requisitos del BOJA
+("4 Estar cursando un Grado…"): ahora solo actúa en la primera o la última línea de la página.
+Tras cada cambio se comprobó que los textos, los artículos y los 135 fragmentos de la versión
+publicada siguen idénticos.
+
+**Enrutado.** Cada documento en su tema, para que una pregunta solo cargue con lo que necesita
+(cada tema se manda entero al LLM). Fallaban dos preguntas de TFG que dependen de otros
+documentos ("¿nota mínima para aprobar el TFG?", "¿puedo convalidar el TFG?"): se enrutaban
+solo a TFG. Se añadió `EXTRA_TEMA`: con el tema TFG van también los capítulos de calificación y
+reclamación del reglamento de evaluación (unos 3 000 tokens) y los fragmentos del de
+reconocimiento que hablan del TFG. Prompt: reglas sobre el reglamento de evaluación (no
+confundir sus convocatorias de asignaturas con las fechas del TFG de la ESI) y sobre el acuerdo
+de máster (es del curso 2026-27).
+
+**Evaluación** (con la clave nueva). 9 preguntas de desarrollo nuevas (d030-d038). Cambian de
+etiqueta, porque ahora la respuesta está en el corpus: q055, q057, t008 y t009.
+
+| | Desarrollo (62) | Informales (38) | Prueba (9, ya usado) |
+|---|---|---|---|
+| Correcta · parcial · incorrecta | **97 · 3 · 0 %** | **97 · 3 · 0 %** | 67 · 22 · 11 % (juez) |
+| Abstención correcta (sin respuesta) | 100 % (2/2) | 67 % (4/6) | — |
+| Fidelidad | 100 % | 100 % | 100 % |
+
+- Las dos "abstenciones fallidas" informales responden en parte sin inventar: d013 (cuándo se
+  abre el plazo para pedir TFG: explica las convocatorias) y d038 (precio del crédito de máster:
+  dice que lo fija el decreto de precios de la Junta, que cita el reglamento de reconocimiento).
+- Prueba, revisada a mano: t005 es correcta (el juez dice que omite quién propone los temas, pero
+  lo menciona) y t009 casi (solo omite la excepción de los grados PARS). Queda t003, la pregunta
+  que mezcla prácticas y TFG: el enrutado la sigue mandando solo a TFG. Es lo pendiente de la
+  v2.1, junto con las preguntas de seguimiento.
+- Arreglado de paso: `imprimir()` fallaba con conjuntos sin preguntas sin respuesta.

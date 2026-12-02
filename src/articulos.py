@@ -39,6 +39,7 @@ MAYUSCULA = "A-ZÁÉÍÓÚÜÑ"
 # "Artículo 1.º. Objeto.-", "Art. 4.º El tutor", "Art. 10. Desarrollo", "Artículo 4.  TFG/M"
 TITULO_ARTICULO = re.compile(
     r"^(?:Artículo|Art\.)\s*(?P<numero>\d+)"   # "Artículo 12" o "Art. 12"
+    r"(?:\s+(?P<bis>bis))?"                     # "Artículo 1 bis" (reglamento de evaluación)
     r"\s*(?:\.\s*º|º)?"                         # ".º" o "º" (opcional)
     r"\s*\.?(?!\d)"                             # "." opcional, sin un dígito detrás ("12.2" no)
     r"\s*-?\s*"                                 # "-" opcional
@@ -51,6 +52,9 @@ TITULO_DISPOSICION = re.compile(
     r"^(?:Disposici[oó]n|DISPOSICI[OÓ]N)(?:es|ES)?\s+"
     r"(?i:adicional|transitoria|derogatoria|final)"
 )
+# "ANEXO I": unidad propia (en el acuerdo de acceso a máster, las fechas del procedimiento).
+# Su título es la línea siguiente.
+TITULO_ANEXO = re.compile(r"^ANEXO\s+[IVXL]+\.?$")
 # Marca de apartado al principio de línea: "1. ", "a)", "iii. ", "3.b)", "•"
 INICIO_APARTADO = re.compile(r"^(?:\d+\.(?:\s|$)|\d+\.[a-z]\)|[a-zñ]\)|[ivx]+\.(?:\s|$)|•)")
 # Número romano solo ("II.") que podría parecer un encabezado en mayúsculas.
@@ -79,6 +83,7 @@ def es_encabezado_seccion(linea: str) -> bool:
         and linea == linea.upper()
         and not ROMANO_SOLO.match(linea)
         and not TITULO_DISPOSICION.match(linea)
+        and not TITULO_ANEXO.match(linea)
     )
 
 
@@ -133,6 +138,7 @@ def dividir(documento: str, texto: str) -> tuple[list[dict], list[str], list[str
     actual: dict | None = None     # unidad que se está rellenando
     siguiente = 1                  # número del próximo artículo esperado
     n_disposiciones = 0
+    n_anexos = 0
     anterior_fue_seccion = False   # la línea anterior era un encabezado de sección
 
     def cerrar_actual() -> None:
@@ -156,23 +162,41 @@ def dividir(documento: str, texto: str) -> tuple[list[dict], list[str], list[str
             or (len(linea.split()) >= 2 and (not anterior or not posterior))
         )
 
-        # 1. ¿Título de artículo?
-        if m_art and int(m_art["numero"]) != siguiente:
+        # 1. ¿Título de artículo? Un "bis" va detrás del artículo con su mismo número.
+        if m_art and m_art["bis"] and int(m_art["numero"]) != siguiente - 1:
+            avisos.append(f"línea {i + 1}: {linea!r} (bis de un artículo que no es el anterior)")
+            m_art = None
+        elif m_art and not m_art["bis"] and int(m_art["numero"]) != siguiente:
             avisos.append(f"línea {i + 1}: {linea!r} (se esperaba el artículo {siguiente})")
             m_art = None
-        if m_art or TITULO_DISPOSICION.match(linea):
+        es_anexo = not m_art and bool(TITULO_ANEXO.match(linea))
+        if m_art or TITULO_DISPOSICION.match(linea) or es_anexo:
             cabecera = [linea]
             titulo = m_art["titulo"] if m_art else linea
+            if es_anexo and i + 1 < len(lineas) and lineas[i + 1]:
+                i += 1  # "ANEXO I" + "Fechas y plazos para la admisión del curso 2026/2027"
+                cabecera.append(lineas[i])
+                titulo = f"{linea}. {lineas[i]}"
             # El título puede seguir en la línea siguiente (Art. 9.º del reglamento marco).
-            while not es_titulo_completo(titulo) and i + 1 < len(lineas) and lineas[i + 1]:
+            while not es_anexo and not es_titulo_completo(titulo) and i + 1 < len(lineas) and lineas[i + 1]:
                 i += 1
                 cabecera.append(lineas[i])
                 titulo += " " + lineas[i]
             cerrar_actual()
-            if m_art:
+            extra = {}
+            if m_art and m_art["bis"]:
+                numero = int(m_art["numero"])
+                id_unidad, tipo = f"{documento}_art_{numero}_bis", "articulo"
+                extra = {"sufijo": "bis"}  # solo existe en los "bis": el resto de unidades no cambia
+            elif m_art:
                 numero = int(m_art["numero"])
                 id_unidad, tipo = f"{documento}_art_{numero}", "articulo"
                 siguiente += 1
+            elif es_anexo:
+                numero = None
+                n_anexos += 1
+                id_unidad, tipo = f"{documento}_anexo_{n_anexos}", "anexo"
+                secciones = []
             else:
                 numero = None
                 n_disposiciones += 1
@@ -187,6 +211,7 @@ def dividir(documento: str, texto: str) -> tuple[list[dict], list[str], list[str
                 "seccion": " > ".join(secciones),
                 "encabezado": " ".join(cabecera),
                 "_lineas": [],
+                **extra,
             }
 
         # 2. ¿Encabezado de sección?
@@ -210,7 +235,7 @@ def dividir(documento: str, texto: str) -> tuple[list[dict], list[str], list[str
         else:
             descartadas.append(linea)
 
-        anterior_fue_seccion = es_seccion and not (m_art or TITULO_DISPOSICION.match(linea))
+        anterior_fue_seccion = es_seccion and not (m_art or TITULO_DISPOSICION.match(linea) or es_anexo)
         i += 1
 
     cerrar_actual()
@@ -238,7 +263,7 @@ def comprobar(texto: str, unidades, descartadas, lineas_seccion) -> list[str]:
         sobran = repartido - original
         errores.append(f"palabras perdidas: {dict(faltan)} / duplicadas: {dict(sobran)}")
 
-    numeros = [u["numero"] for u in unidades if u["tipo"] == "articulo"]
+    numeros = [u["numero"] for u in unidades if u["tipo"] == "articulo" and not u.get("sufijo")]
     if numeros != list(range(1, len(numeros) + 1)):
         errores.append(f"artículos no consecutivos desde 1: {numeros}")
     vacias = [u["id"] for u in unidades if not u["texto"]]

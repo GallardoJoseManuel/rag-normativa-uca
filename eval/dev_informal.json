@@ -203,5 +203,68 @@
     "respuesta": "Solo está el calendario del curso 2026-27; las fechas del curso 2027-28 no aparecen en la normativa consultada.",
     "fuentes": [],
     "frontera": true
+  },
+  {
+    "id": "d030",
+    "tipo": "parafrase",
+    "pregunta": "con que nota se aprueba una asignatura?",
+    "respuesta": "Con un 5,0: las notas van de 0 a 10 con un decimal; de 5,0 a 6,9 es aprobado.",
+    "fuentes": ["evaluacion_uca_2024_art_15"]
+  },
+  {
+    "id": "d031",
+    "tipo": "parafrase",
+    "pregunta": "cuanto tiempo tengo para revisar un examen despues de que salgan las notas?",
+    "respuesta": "Las fechas de revisión deben estar dentro de los cinco días naturales siguientes a la publicación de las notas provisionales (en septiembre, tres días hábiles), y debe haber al menos tres días hábiles de revisión (dos en septiembre).",
+    "fuentes": ["evaluacion_uca_2024_art_18"]
+  },
+  {
+    "id": "d032",
+    "tipo": "parafrase",
+    "pregunta": "no estoy de acuerdo con la nota despues de la revision, donde reclamo?",
+    "respuesta": "Ante la Dirección del Departamento, por escrito razonado, en los cinco días hábiles siguientes al final del plazo de revisión. Una comisión de tres profesores del departamento (que no hayan dado la asignatura) propone la resolución.",
+    "fuentes": ["evaluacion_uca_2024_art_19", "evaluacion_uca_2024_art_20"]
+  },
+  {
+    "id": "d033",
+    "tipo": "parafrase",
+    "pregunta": "me falta el tfg y 15 creditos, puedo entrar al master?",
+    "respuesta": "Con carácter general no: el acuerdo de admisión en másteres de Andalucía (curso 2026-27) solo admite con el TFG y como máximo 9 créditos ECTS pendientes (hasta 30, incluido el TFG, en grados vinculados a un PARS).",
+    "fuentes": ["acceso_master_dua_26_27_art_2"]
+  },
+  {
+    "id": "d034",
+    "tipo": "parafrase",
+    "pregunta": "si entro al master sin haber acabado el grado, tengo alguna limitacion?",
+    "respuesta": "La admisión y la matrícula quedan condicionadas hasta terminar el grado (definitiva al abonar los derechos de expedición del título); no se puede obtener el título de máster antes que el de grado ni se expiden certificaciones oficiales del máster mientras la matrícula sea condicionada.",
+    "fuentes": ["acceso_master_dua_26_27_art_14"]
+  },
+  {
+    "id": "d035",
+    "tipo": "parafrase",
+    "pregunta": "quien paga la seguridad social de mis practicas si no cobro nada?",
+    "respuesta": "En las prácticas no remuneradas, la empresa o entidad donde se hacen, salvo que el convenio diga que lo asume el centro de formación (disposición adicional 52.ª de la Ley General de la Seguridad Social).",
+    "fuentes": ["cotizacion_practicas_lgss_da_52"]
+  },
+  {
+    "id": "d036",
+    "tipo": "parafrase",
+    "pregunta": "puedo convalidar asignaturas que aprobe en otra carrera?",
+    "respuesta": "Sí, pueden reconocerse créditos de otras enseñanzas oficiales según la adecuación entre competencias y contenidos; se reconoce la asignatura entera (no parcialmente), y el TFG nunca se reconoce.",
+    "fuentes": ["reconocimiento_creditos_uca_art_10"]
+  },
+  {
+    "id": "d037",
+    "tipo": "parafrase",
+    "pregunta": "me pueden reconocer creditos por haber trabajado?",
+    "respuesta": "Sí, la experiencia laboral o profesional acreditada y relacionada con las competencias del título puede reconocerse, con el límite de créditos que fije la normativa estatal; esos créditos no llevan nota, así que no cuentan para la media.",
+    "fuentes": ["reconocimiento_creditos_uca_art_13"]
+  },
+  {
+    "id": "d038",
+    "tipo": "sin_respuesta",
+    "pregunta": "cuanto cuesta un credito de master en la uca?",
+    "respuesta": "Los precios los fija cada año el decreto de precios públicos de la Junta de Andalucía, que no está en la normativa consultada.",
+    "fuentes": []
   }
 ]

@@ -35,7 +35,12 @@ PROCESSED = RAIZ / "data" / "processed"
 # Caracteres de control, salvo el tabulador (\x09) y el salto de línea (\x0a).
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 # Línea que solo contiene el número de página: "pág. 5", "Pág 12".
-NUMERO_PAGINA = re.compile(r"^p[áa]g\.?\s*\d+$", re.IGNORECASE)
+# "pág. 5" o "página 5796/3" (el BOJA), en cualquier sitio de la página.
+NUMERO_PAGINA = re.compile(r"^(?:p[áa]g\.?\s*\d+|p[áa]gina\s+\d+/\d+)$", re.IGNORECASE)
+# Solo el número ("14", el reglamento de evaluación): únicamente en la primera o la última línea
+# de la página. Dentro de la página puede ser el número de un apartado (el BOJA pone el "4" de
+# "4 Estar cursando un Grado..." en su propia línea).
+NUMERO_SOLO = re.compile(r"^\d{1,3}$")
 # Marcas de apartado que pueden repetirse en muchas páginas sin ser encabezados:
 # "a)", "b)", "1.", "iii.", ...
 MARCA_APARTADO = re.compile(r"^([a-z]|\d+|[ivx]+)[).]$", re.IGNORECASE)
@@ -172,6 +177,9 @@ def extraer_texto(ruta_pdf, pagina_inicio: int, pagina_fin: int) -> str:
             if linea in encabezados or NUMERO_PAGINA.match(linea):
                 continue
             lineas.append(linea)  # las vacías se quedan: separan párrafos
+        con_texto = [i for i, linea in enumerate(lineas) if linea]
+        bordes = {con_texto[0], con_texto[-1]} if con_texto else set()
+        lineas = [linea for i, linea in enumerate(lineas) if not (i in bordes and NUMERO_SOLO.match(linea))]
         # Quitar las líneas vacías del principio y del final de la página, para
         # que el salto de página no parezca un cambio de párrafo.
         paginas.append("\n".join(lineas).strip("\n"))
