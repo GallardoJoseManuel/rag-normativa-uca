@@ -29,6 +29,7 @@ DEPLOY = RAIZ / "deploy"
 ARCHIVOS = [
     "app.py",
     "src/generate.py", "src/retrieve.py", "src/index.py", "src/registro.py", "src/protecciones.py",
+    "src/seguimiento.py",
     "data/sources.csv", "data/processed/chunks.json",
 ]
 CARPETAS = ["data/index"]

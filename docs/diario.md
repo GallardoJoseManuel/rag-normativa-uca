@@ -2960,8 +2960,7 @@ deberían usar una clave de otro proyecto de Google para no gastar la cuota de l
 
 **Clave aparte para evaluar.** Las evaluaciones agotaron ayer la cuota diaria que comparten con
 la app. Ahora usan una clave de Gemini de otro proyecto de Google (solo en el `.env` local); la
-app de Azure sigue con la suya. La primera clave nueva resultó estar en el mismo proyecto (daba
-el mismo límite diario agotado) y hubo que crearla en uno nuevo.
+app de Azure sigue con la suya.
 
 **Qué se buscó y qué se descartó.** Además del reglamento de evaluación, se revisaron las
 instrucciones de 2025 y 2026 sobre él (detalles de llamamientos y copias de examen que nadie ha
@@ -3010,3 +3009,39 @@ etiqueta, porque ahora la respuesta está en el corpus: q055, q057, t008 y t009.
   que mezcla prácticas y TFG: el enrutado la sigue mandando solo a TFG. Es lo pendiente de la
   v2.1, junto con las preguntas de seguimiento.
 - Arreglado de paso: `imprimir()` fallaba con conjuntos sin preguntas sin respuesta.
+
+## v2.1: preguntas de seguimiento
+
+**El problema.** Cada pregunta se respondía por separado. En una conversación real la gente
+pregunta "¿y en marzo?" o "¿y eso cuenta para la nota media?", y sin la pregunta anterior el
+sistema no sabe de qué se habla: busca "marzo" en toda la normativa.
+
+**Opciones.** (A) Reescribir la pregunta de seguimiento como pregunta completa antes de
+buscar, y responderla como siempre. (B) Mandar el historial entero al LLM junto con el
+contexto. Se eligió **A**: la búsqueda (que decide el tema) también necesita la pregunta
+completa, y con B cambiaría lo que ya se ha evaluado. Con A el resto del sistema queda igual, y
+lo único nuevo se puede probar aparte. En la literatura se llama *query rewriting* o
+*condensación de la pregunta*.
+
+**Cómo funciona** (`src/seguimiento.py`).
+1. `es_seguimiento()`: reglas sin coste, solo si hay pregunta anterior. Es seguimiento si
+   empieza por "y"/"e", usa palabras que apuntan atrás ("eso", "esos", "allí", "lo mismo"…) o
+   tiene 3 palabras o menos.
+2. `reescribir()`: una llamada pequeña a Gemini con la pregunta anterior, su respuesta (hasta
+   800 caracteres) y la nueva; devuelve solo la pregunta completa (salida estructurada). Si ya
+   se entiende sola, la devuelve igual.
+3. En la app, si la reescrita cambia algo, se muestra "Entendido como: «…»" encima de la
+   respuesta, para que el usuario vea qué se ha respondido. Si la reescritura falla, se usa la
+   pregunta original. Al registro va la pregunta reescrita, que es la que se ha respondido.
+
+**Prueba** (`scripts/probar_seguimiento.py`, `eval/seguimiento.json`, con la clave separada).
+- Detección: las 8 parejas bien (7 de seguimiento, 1 autónoma). De las 109 preguntas de los
+  conjuntos de evaluación, que se entienden solas, 4 se tomarían por seguimiento ("q significa
+  ESI?", "q es eso del proyecto formativo…", "…allí mismo", "ya he dicho que no…"). Reescritas
+  tras una pregunta de otro tema, salen iguales o con retoques de forma: no se cuela nada de la
+  conversación.
+- Reescritura: las 7 correctas, y la respuesta a cada una también. Ejemplos: "¿y en marzo?" →
+  "¿Puedo presentar el TFG en marzo?"; "y eso cuenta para la nota media?" → "las prácticas
+  convalidadas por experiencia laboral cuentan para la nota media del expediente?" (no: el
+  reconocimiento no lleva calificación).
+- Coste: una llamada más a Gemini solo en las preguntas de seguimiento.

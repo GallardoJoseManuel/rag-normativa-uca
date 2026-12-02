@@ -32,9 +32,10 @@ sys.path.insert(0, str(RAIZ / "src"))  # para importar los módulos del pipeline
 from google import genai  # noqa: E402
 
 from generate import responder  # noqa: E402  (carga también el .env)
-from protecciones import Limitador, es_charla  # noqa: E402
+from protecciones import Limitador, es_charla, normalizar  # noqa: E402
 from registro import MAX_COMENTARIO, Registro  # noqa: E402
 from retrieve import ContextoPorTema  # noqa: E402
+from seguimiento import es_seguimiento, reescribir  # noqa: E402
 
 log = logging.getLogger("app")
 
@@ -204,6 +205,8 @@ def mostrar(mensaje: dict, i: int) -> None:
             # enlace, no sale como enlace que se pueda pulsar (ni en una captura de pantalla).
             st.text(mensaje["texto"])
             return
+        if mensaje.get("entendida"):  # pregunta de seguimiento: cómo se ha interpretado
+            st.caption(f"Entendido como: «{mensaje['entendida']}»")
         st.markdown(mensaje["texto"])
         if mensaje["rol"] == "assistant":
             mostrar_fuentes(mensaje.get("fuentes", []))
@@ -216,8 +219,17 @@ def mostrar(mensaje: dict, i: int) -> None:
                 pedir_valoracion(mensaje, i)
 
 
-def contestar(pregunta: str) -> dict:
-    """Respuesta para el historial; los fallos se convierten en un mensaje para el usuario."""
+def ultima_respuesta(historial: list[dict]) -> dict | None:
+    """La última respuesta del LLM de la conversación (no saludos ni errores), o None."""
+    return next((m for m in reversed(historial) if "pregunta" in m), None)
+
+
+def contestar(pregunta: str, anterior: dict | None = None) -> dict:
+    """Respuesta para el historial; los fallos se convierten en un mensaje para el usuario.
+
+    anterior es la última respuesta del LLM: si la pregunta parece de seguimiento ("¿y si no
+    fueran de empresa?"), se reescribe con ella como pregunta completa antes de responder.
+    """
     tipo = es_charla(pregunta)
     if tipo:  # saludo, agradecimiento o pregunta sobre la herramienta: respuesta fija, sin gastar cuota ni registrar nada
         return {"rol": "assistant", "texto": CHARLA[tipo]}
@@ -226,8 +238,17 @@ def contestar(pregunta: str) -> dict:
         return {"rol": "assistant", "error": True,
                 "texto": f"Hay muchas preguntas a la vez. Prueba de nuevo en {espera:.0f} segundos."}
     buscador, cliente = cargar()
+    entendida = None
+    if anterior and es_seguimiento(pregunta, anterior["pregunta"]):
+        try:
+            reescrita = sin_enlaces(reescribir(pregunta, anterior["pregunta"], anterior["texto"], cliente))
+            if normalizar(reescrita) != normalizar(pregunta):
+                entendida = reescrita
+        except Exception:  # si falla, se responde la pregunta tal cual: no merece un error
+            log.exception("No se ha podido reescribir la pregunta de seguimiento")
+    consulta = entendida or pregunta
     try:
-        r = responder(pregunta, buscador, cliente)
+        r = responder(consulta, buscador, cliente)
     except RuntimeError:  # llamar() agotó los reintentos: límite gratuito, saturación o red
         log.exception("Gemini no ha respondido tras los reintentos")
         return {"rol": "assistant", "error": True,
@@ -245,15 +266,16 @@ def contestar(pregunta: str) -> dict:
         # Las parciales también se guardan: "¿nota mínima para aprobar?" tiene respuesta a medias
         # en estos reglamentos, pero señala normativa que falta (la de evaluación).
         try:
-            registrada = registro().anotar(pregunta, r["cobertura"])
+            registrada = registro().anotar(consulta, r["cobertura"])  # la completa, si se reescribió
         except Exception:  # el registro nunca debe impedir que el usuario vea la respuesta
             pass
     if r["cobertura"] == "ninguna":
         # Una abstención no cita nada. A veces el LLM añade "[1, 2, ..., 54]" (el fallo
         # degenerado que se vio en q060 del experimento E): se quita, con sus fuentes.
         r["respuesta"], r["fuentes"] = CITAS.sub("", r["respuesta"]), []
-    return {"rol": "assistant", "pregunta": pregunta, "texto": r["respuesta"], "fuentes": r["fuentes"],
-            "encontrado": r["encontrado"], "cobertura": r["cobertura"], "registrada": registrada}
+    return {"rol": "assistant", "pregunta": consulta, "entendida": entendida, "texto": r["respuesta"],
+            "fuentes": r["fuentes"], "encontrado": r["encontrado"], "cobertura": r["cobertura"],
+            "registrada": registrada}
 
 
 def main() -> None:
@@ -263,7 +285,7 @@ def main() -> None:
                 "citando el artículo de cada dato.")
     st.markdown(":primary-badge[:material/format_quote: Cita el artículo] "
                 ":primary-badge[:material/help: Dice cuando no lo sabe] "
-                ":primary-badge[:material/gavel: 3 reglamentos]")
+                ":primary-badge[:material/gavel: 8 documentos]")
     st.caption("Proyecto personal, no es una herramienta oficial de la UCA. Las respuestas son "
                "orientativas: comprueba el artículo citado. En el menú lateral tienes qué "
                "normativa consulta y qué no cubre.")
@@ -296,10 +318,11 @@ def main() -> None:
     pregunta = st.chat_input("Escribe tu duda",  # corto: en el móvil el texto largo se cortaba
                              max_chars=MAX_CARACTERES) or ejemplo
     if pregunta:
+        anterior = ultima_respuesta(historial)  # antes de añadir la pregunta nueva
         historial.append({"rol": "user", "texto": pregunta})
         mostrar(historial[-1], len(historial) - 1)
         with st.spinner("Consultando la normativa..."):
-            historial.append(contestar(pregunta))
+            historial.append(contestar(pregunta, anterior))
         mostrar(historial[-1], len(historial) - 1)
 
 

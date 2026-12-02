@@ -1,0 +1,58 @@
+[
+  {
+    "id": "s001",
+    "anterior": "¿Las prácticas en empresa se cobran?",
+    "respuesta_anterior": "Pueden cobrarse como bolsa o ayuda al estudio: en las curriculares la entidad puede abonarla y en las extracurriculares abona la cantidad prevista en la oferta [22].",
+    "pregunta": "¿y si son curriculares?",
+    "esperada": "¿Se cobran las prácticas curriculares en empresa?"
+  },
+  {
+    "id": "s002",
+    "anterior": "¿Cuántas horas a la semana se hacen de prácticas?",
+    "respuesta_anterior": "Con carácter general, 25 horas semanales [15].",
+    "pregunta": "y en las extracurriculares?",
+    "esperada": "¿Cuántas horas a la semana se hacen en las prácticas extracurriculares?"
+  },
+  {
+    "id": "s003",
+    "anterior": "puedo presentar el tfg en enero?",
+    "respuesta_anterior": "Sí: en la convocatoria de enero de 2027 la fecha límite de subida es el lunes 11 de enero y la defensa del 25 al 29 de enero [59].",
+    "pregunta": "¿y en marzo?",
+    "esperada": "¿Puedo presentar el TFG en marzo?"
+  },
+  {
+    "id": "s004",
+    "anterior": "¿Quién forma el tribunal del TFG en la ESI?",
+    "respuesta_anterior": "Tres miembros titulares y dos suplentes designados por la Comisión de TFG/M [41].",
+    "pregunta": "y puede estar mi tutor?",
+    "esperada": "¿Puede estar mi tutor en el tribunal del TFG en la ESI?"
+  },
+  {
+    "id": "s005",
+    "anterior": "¿Qué plazos tengo para presentar el TFG?",
+    "respuesta_anterior": "En el curso 2026-27 las fechas límite de subida son el 5 de octubre, el 9 y el 30 de noviembre de 2026, el 11 de enero, el 1 de febrero, el 2 de marzo, el 5 de abril, el 3 y el 31 de mayo, el 28 de junio y el 6 de septiembre de 2027 [55].",
+    "pregunta": "cual es la defensa de esa del 31 de mayo?",
+    "esperada": "¿Cuándo es el periodo de defensa del TFG de la convocatoria con fecha límite de subida el 31 de mayo de 2027?"
+  },
+  {
+    "id": "s006",
+    "anterior": "¿Qué significan las siglas TFG?",
+    "respuesta_anterior": "Trabajo Fin de Grado [1].",
+    "pregunta": "¿Y TFM?",
+    "esperada": "¿Qué significan las siglas TFM?"
+  },
+  {
+    "id": "s007",
+    "anterior": "¿Las prácticas en empresa se cobran?",
+    "respuesta_anterior": "Pueden cobrarse como bolsa o ayuda al estudio [22].",
+    "pregunta": "¿Quién forma el tribunal del TFG en la ESI?",
+    "esperada": "¿Quién forma el tribunal del TFG en la ESI?"
+  },
+  {
+    "id": "s008",
+    "anterior": "me pueden convalidar las practicas si ya trabajo en algo de lo mio?",
+    "respuesta_anterior": "Sí, puedes pedir el reconocimiento por experiencia laboral relacionada con el título, en los plazos generales de reconocimiento de créditos [51].",
+    "pregunta": "y eso cuenta para la nota media?",
+    "esperada": "¿El reconocimiento de las prácticas por experiencia laboral cuenta para la nota media?"
+  }
+]

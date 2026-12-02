@@ -195,6 +195,10 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
 - **Registro anónimo** en un *dataset* privado de Hugging Face: las preguntas que no sabe
   responder o que responde solo en parte (con su cobertura) y las valoraciones 👍/👎 de los usuarios, con comentario opcional. Es la guía para
   decidir qué normativa añadir.
+- **Preguntas de seguimiento** (v2.1): si una pregunta parece depender de la anterior ("¿y en
+  marzo?", "¿y eso cuenta para la nota media?"), se reescribe como pregunta completa con una
+  llamada pequeña al LLM y la app muestra cómo la ha entendido. El resto del sistema no cambia:
+  cada pregunta se sigue respondiendo por separado.
 - **Protecciones:** preguntas de 300 caracteres como máximo, 10 preguntas por minuto entre todos
   los usuarios (para no agotar la cuota gratuita de Gemini), saludos y agradecimientos
   respondidos sin llamar al LLM, y topes en el registro. Alerta de presupuesto en Azure.
@@ -232,7 +236,9 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
   plazos).
 - El calendario de la ESI y el acuerdo de acceso a máster son del curso 2026-27: hay que
   actualizarlos cada curso.
-- Cada pregunta se responde por separado: no recuerda la conversación.
+- De la conversación solo usa la pregunta y la respuesta anteriores, y solo cuando la nueva
+  parece de seguimiento (empieza por "y", usa "eso", "allí"… o tiene 3 palabras o menos). Una
+  pregunta incompleta sin esas señales se responde tal cual.
 - Las cifras de desarrollo son el techo del sistema (preguntas escritas leyendo los artículos y
   usadas para decidir). El conjunto de prueba con preguntas reales es pequeño (9) y ya se ha
   usado: la próxima medida limpia necesita preguntas nuevas del registro.
@@ -262,7 +268,7 @@ La corrección la puntúa un LLM con una rúbrica, y ese juez se **calibró a ma
 | 10 | Cierre de la v1 | Documentación y evaluación con un conjunto de prueba de preguntas reales de los usuarios | `README.md`, `eval/test.json` (privado) | ✅ |
 | 11 | v1.1 | Responder la parte que sí está en vez de abstenerse y distinguir respuesta completa, parcial o ninguna; conjunto de desarrollo informal | `src/generate.py`, `app.py`, `eval/dev_informal.json` | ✅ |
 | 12 | v2 | Añadir la normativa que piden los usuarios: calendario de TFG/M de la ESI, evaluación, acceso a máster, reconocimiento de créditos y cotización de las prácticas | `data/sources.csv`, `data/manual/` | ✅ |
-| 13 | v2.1 | Enrutar las preguntas mixtas a los dos temas y entender las preguntas de seguimiento | `src/retrieve.py`, `app.py` | ⏳ |
+| 13 | v2.1 | Entender las preguntas de seguimiento (✅) y enrutar las preguntas mixtas a los dos temas (⏳) | `src/seguimiento.py`, `app.py`, `src/retrieve.py` | ⏳ |
 
 ## Datos
 
@@ -292,6 +298,7 @@ src/evaluate_generation.py  calidad de las respuestas (código + LLM como juez) 
 app.py                   interfaz web (Streamlit) sobre src/generate.py
 src/registro.py          registro anónimo: preguntas sin respuesta y valoraciones (dataset privado)
 src/protecciones.py      filtro de saludos y límite de preguntas por minuto de la app
+src/seguimiento.py       detecta y reescribe las preguntas de seguimiento ("¿y en marzo?")
 ```
 
 | Script | Qué hace |
@@ -301,6 +308,7 @@ src/protecciones.py      filtro de saludos y límite de preguntas por minuto de 
 | `scripts/borrador_parches.py` | Borrador de los parches de una modificación nueva, para revisarlo a mano |
 | `scripts/validar_preguntas.py` | Comprueba el formato y las fuentes del conjunto de evaluación |
 | `scripts/revisar_preguntas.py` | Muestra cada pregunta junto al texto de sus fuentes, para revisarla |
+| `scripts/probar_seguimiento.py` | Mide la detección de preguntas de seguimiento y revisa las reescrituras de `eval/seguimiento.json` |
 | `scripts/preparar_space.py` | Reúne en `space/` lo que lleva la imagen Docker de la app (código, índice y plantillas de `deploy/`) |
 
 ## Uso
